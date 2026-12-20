@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LoverQuest</title>
-<meta name="claude:search" content="Сборник игр для пары в мягких тёплых тонах: карточки с вопросами и заданиями на четырёх уровнях, правда или действие с заданиями в реальной жизни и уровнем 18+, недорогие случайные свидания, кто из нас, я никогда не, купоны любви с профилями пары и живые игры из TikTok. Меню открывается кнопкой с тремя полосками.">
+<meta name="description" content="LoverQuest — бесплатные игры для пар онлайн: 2000 вопросов и заданий «Войди аккуратно», правда или действие, идеи свиданий, жребий дня, челленджи. Для пар рядом и на расстоянии.">
+<link rel="canonical" href="https://loverquest.onrender.com/">
+<meta property="og:title" content="LoverQuest — игры для пар"><meta property="og:description" content="Вопросы, задания, правда или действие и свидания для двоих — рядом и на расстоянии."><meta property="og:type" content="website"><meta property="og:url" content="https://loverquest.onrender.com/"><meta property="og:image" content="https://loverquest.onrender.com/icon-512.png"><meta property="og:locale" content="ru_RU">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14060b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LoverQuest">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +99,8 @@ section{display:none;gap:16px}section.show{display:grid}
 .phead{display:flex;gap:16px;align-items:center}.code{font:700 22px Unbounded,sans-serif;color:var(--acc);letter-spacing:2px}
 .btnlike{display:grid;place-items:center;min-height:44px;border-radius:16px;background:var(--sf2);cursor:pointer;font-weight:700}
 .sec{background:var(--sf2);border-radius:16px;padding:12px 14px}.sec summary{font-weight:800;cursor:pointer}.sec[open]{display:grid;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--sf2);border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font:700 24px Unbounded,sans-serif;color:#ff5c7a}.stats span{font-size:12px;color:var(--mute)}
+.req.ban{opacity:.6}.req small{color:var(--mute);font-weight:400}.chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:600!important}.chk input{width:22px;height:22px;flex:none}
 .danger{background:#b5524c!important;color:#fff}
 .mode{display:flex;background:var(--sf);border-radius:14px;padding:3px}.mode button{min-height:36px;padding:6px 10px;font-size:13px;background:none;border-radius:11px}
 @media(max-width:420px){.mode button{padding:6px 7px;font-size:12px}.top h1{font-size:17px}}
@@ -134,12 +138,16 @@ section{display:none;gap:16px}section.show{display:grid}
 <section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p>
 <div class="box" id="acc"><p class="msg">Загружаю профиль…</p></div></section>
 
+<section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
 <section id="download">
 <div class="box"><h2>Android</h2><p class="msg">Открой сайт в Chrome и нажми кнопку — сайт установится как приложение со значком.</p><button class="pri" id="dl">Скачать на Android</button><p class="msg" id="dlmsg"></p></div>
 <div class="box"><h2>iPhone</h2><ol><li>Открой ссылку на сайт в Safari.</li><li>Нажми «Поделиться» — квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и нажми «Добавить».</li><li>На экране появится значок — сайт открывается одним касанием.</li></ol></div>
 </section>
 </main>
 
+<style>#gate[hidden]{display:none!important}#gate{position:fixed;inset:0;z-index:50;background:#14060bf2;display:grid;place-items:center;padding:24px}#gate div{max-width:420px;background:var(--sf);border:1px solid #ff5c7a55;border-radius:28px;padding:28px;display:grid;gap:14px;text-align:center}#gate h2{font-size:24px}</style>
+<div id="gate" hidden><div><h2>LoverQuest 18+</h2><p class="lead">Сайт для взрослых пар: здесь есть откровенные вопросы и задания. Тебе есть 18 лет?</p><button class="pri" id="g18">Да, мне есть 18</button><a href="https://www.google.com" class="btnlike" style="text-decoration:none;color:inherit">Нет, уйти</a></div></div>
+<script>try{if(localStorage.getItem('va_adult')!=='1')document.getElementById('gate').hidden=false}catch(e){document.getElementById('gate').hidden=false}document.getElementById('g18').onclick=()=>{try{localStorage.setItem('va_adult','1')}catch(e){}document.getElementById('gate').hidden=true}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -149,12 +157,12 @@ section{display:none;gap:16px}section.show{display:grid}
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['download','Скачать','Android и iPhone']];
-$('links').innerHTML=G.map(g=>`<a href="#${g[0]}" data-g="${g[0]}">${g[1]}<small>${g[2]}</small></a>`).join('');
+const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
+$('links').innerHTML=G.map(g=>`<a href="#${g[0]}" data-g="${g[0]}">${g[1]}<small>${g[2]}</small></a>`).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
 $('burg').onclick=()=>menu(true);$('dim').onclick=()=>menu(false);
-function route(){const id=G.some(g=>g[0]==location.hash.slice(1))?location.hash.slice(1):'cards';document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id==id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.g==id));$('ttl').textContent=G.find(g=>g[0]==id)[1];$('mode').style.visibility=['cards','truth','date','play','coupons'].includes(id)?'':'hidden';menu(false);scrollTo(0,0)}
-addEventListener('hashchange',route);
+function route(){const id=G.some(g=>g[0]==location.hash.slice(1))?location.hash.slice(1):'cards';document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id==id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.g==id));$('ttl').textContent=G.find(g=>g[0]==id)[1];if(id=='owner'&&!isAdminUI())location.hash='#cards';$('mode').style.visibility=['cards','truth','date','play','coupons'].includes(id)?'':'hidden';menu(false);scrollTo(0,0)}
+addEventListener('hashchange',route);const isAdminUI=()=>document.querySelector('a[data-g="owner"]')?.style.display!='none';
 const chips=(el,arr,i,cb)=>{el.innerHTML=arr.map((t,k)=>`<button data-i="${k}" class="${k==i?'on':''}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.classList.toggle('on',x==b));cb(+b.dataset.i)}};
 const name=n=>($(n?'p2':'p1').value.trim()||('Игрок '+(n+1)));
 ['p1','p2'].forEach(k=>{$(k).value=store.get(k,$(k).value);$(k).oninput=()=>store.set(k,$(k).value)});
@@ -197,102 +205,135 @@ function start(D){
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(ti);ti=null;tv=+b.dataset.t;$('tmv').textContent=fmt(tv);$('tgo').textContent='Старт'});
  $('tgo').onclick=()=>{if(ti){clearInterval(ti);ti=null;$('tgo').textContent='Старт';return}if(tv<=0)tv=30;$('tgo').textContent='Пауза';ti=setInterval(()=>{tv--;$('tmv').textContent=fmt(tv);if(tv<=0){clearInterval(ti);ti=null;$('tgo').textContent='Старт';$('tmv').textContent='Время!';try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}}},1000)};
 
- // ---------- coupons + accounts (Firebase) ----------
- let fb=null,me=null,profiles={},used={},localUsed=store.get('used2',{}),unsubC=null,unsubP=null;
- const P=()=>profiles[me]||null;
- const partner=()=>{const p=P();if(!p||!p.pairWith)return null;const o=profiles[p.pairWith];return o&&o.pairWith==me?p.pairWith:null};
+ // ---------- accounts, pair, lots, owner (Firebase) ----------
+ const ADMIN='ramalmamedov1805@gmail.com';
+ let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';
+ const hidden=new Set(store.get('declined',[]));
+ const partner=()=>my&&my.pairWith&&part&&part.pairWith==me?my.pairWith:null;
  const pairKey=()=>{const o=partner();return o?[me,o].sort().join('+'):null};
- const nick=id=>(profiles[id]&&profiles[id].nick)||'Кто-то';
+ const nick=id=>id==me?(my&&my.nick)||'Я':id==partId&&part?part.nick:'Кто-то';
  const H16=16*3600e3,LOTS=D.lots;let localLots=store.get('lots',{}),rolling=-1;
  const left=at=>{const ms=at+H16-Date.now();if(ms<=0)return '';const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);return h?`${h} ч ${m} мин`:`${m} мин`};
  const pname=(x,pk)=>pk?nick(x.who):name(x.who);
  function drawC(){
   const pk=pairKey();
-  if(pk)$('cpmode').innerHTML=`Жребий общий для <b>${esc(nick(me))}</b> и <b>${esc(nick(partner()))}</b>: что выпало одному, видит и второй.`;
+  if(pk)$('cpmode').innerHTML=`Жребий общий для <b>${esc(nick(me))}</b> и <b>${esc(nick(partId))}</b>: что выпало одному, видит и второй.`;
   else $('cpmode').innerHTML=`Сейчас жребий тянется между <b>${esc(name(0))}</b> и <b>${esc(name(1))}</b> на этом устройстве. <a href="#account">Войдите и станьте парой</a>, чтобы он был общим.`;
   $('cps').innerHTML=LOTS.map((t,i)=>{if(mode=='far'&&!D.far.lots.includes(i))return '';const x=pk?used[i]:localLots[i],act=x&&left(x.at);
    return `<button class="cp ${act?'used':''}" data-i="${i}">${esc(t)}<span>${i===rolling?'Тянем жребий…':act?'Выпало: '+esc(pname(x,pk))+' · ещё '+act:'Нажми — решит жребий'}</span></button>`}).join('')}
  $('cps').onclick=async e=>{const b=e.target.closest('.cp');if(!b||rolling>=0)return;const i=+b.dataset.i,pk=pairKey(),x=pk?used[i]:localLots[i];
   if(x&&left(x.at)){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');return}
-  rolling=i;const span=b.querySelector('span'),names=pk?[nick(me),nick(partner())]:[name(0),name(1)];let k=0;
+  rolling=i;const span=b.querySelector('span'),names=pk?[nick(me),nick(partId)]:[name(0),name(1)];let k=0;
   const iv=setInterval(()=>{span.textContent='Тянем жребий: '+names[k++%2]},120);
   const pick=Math.random()<.5?0:1;await new Promise(r=>setTimeout(r,1400));clearInterval(iv);
-  try{if(pk){const who=pick?partner():me,ref=fb.db.collection('coupons').doc(pk+'_'+i);
+  try{if(pk){const who=pick?partId:me,ref=fb.db.collection('coupons').doc(pk+'_'+i);
     await fb.db.runTransaction(async tx=>{const s=await tx.get(ref);const d=s.exists?s.data():null;if(d&&d.at+H16>Date.now())return;tx.set(ref,{who,at:Date.now(),pair:pk,i,members:pk.split('+')})})}
    else{localLots[i]={who:pick,at:Date.now()};store.set('lots',localLots)}}catch(err){$('cpmode').textContent='Не получилось сохранить, проверь интернет.'}
   rolling=-1;drawC()};
  setInterval(()=>{if(location.hash=='#coupons'&&rolling<0)drawC()},30000);
  onMode.push(()=>drawC());
- function subCoupons(){const pk=pairKey();if(unsubC){unsubC();unsubC=null}used={};if(!pk)return;unsubC=fb.db.collection('coupons').where('members','array-contains',me).onSnapshot(s=>{used={};s.docs.forEach(d=>{const x=d.data();if(x.pair==pk&&x.who)used[x.i]=x});drawC()},()=>{})}
+ let lastPk=null;
+ function subCoupons(){const pk=pairKey();if(pk===lastPk)return;lastPk=pk;if(unsubC){unsubC();unsubC=null}used={};if(!pk)return drawC();unsubC=fb.db.collection('coupons').where('members','array-contains',me).onSnapshot(s=>{used={};s.docs.forEach(d=>{const x=d.data();if(x.pair==pk&&x.who)used[x.i]=x});drawC()},()=>{})}
  drawC();
- const errRu=e=>({'auth/email-already-in-use':'Эта почта уже зарегистрирована','auth/invalid-email':'Неверная почта','auth/weak-password':'Пароль слишком короткий — минимум 6 символов','auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет','auth/too-many-requests':'Слишком много попыток, подожди немного','auth/network-request-failed':'Нет интернета'}[e&&e.code]||'Ошибка: '+(e&&e.message||e));
- let authMode='login',flash='';
- const genCode=async()=>{for(let t=0;t<20;t++){const c=String(1000+Math.floor(Math.random()*9000));const q=await fb.db.collection('users').where('code','==',c).get();if(q.empty)return c}return String(Date.now()).slice(-4)};
+ const errRu=e=>({'auth/email-already-in-use':'Эта почта уже зарегистрирована','auth/invalid-email':'Неверная почта','auth/weak-password':'Пароль слишком короткий — минимум 6 символов','auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет','auth/too-many-requests':'Слишком много попыток, подожди немного','auth/network-request-failed':'Нет интернета','auth/requires-recent-login':'Войди заново и повтори'}[e&&e.code]||'Ошибка: '+(e&&e.message||e));
+ const U=id=>fb.db.collection('users').doc(id),PUB=c=>fb.db.collection('public').doc(c);
  const ava=(p,sz)=>p&&p.photo?`<img class="ava" style="width:${sz}px;height:${sz}px" src="${esc(p.photo)}" alt="">`:`<span class="ava" style="width:${sz}px;height:${sz}px;font-size:${sz*.45}px">${esc(((p&&p.nick)||'?')[0].toUpperCase())}</span>`;
- const myRef=()=>fb.db.collection('users').doc(me);
  const reauth=async pw=>{const u=fb.auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw))};
+ async function claimCode(nickV,photo){for(let t=0;t<25;t++){const c=String(1000+Math.floor(Math.random()*9000));try{await PUB(c).set({uid:me,nick:nickV,photo:photo||null});return c}catch(e){}}throw new Error('Не удалось выдать ID')}
+ const updMe=async data=>{await U(me).update(data);if(my&&my.code&&('nick' in data||'photo' in data))await PUB(my.code).set({uid:me,nick:data.nick??my.nick,photo:('photo' in data?data.photo:my.photo)||null})};
  function drawAcc(){
-  const a=$('acc'),ae=document.activeElement;if(me&&P()&&ae&&a.contains(ae)&&ae.tagName=='INPUT'&&ae.type!='file')return;
+  const a=$('acc'),ae=document.activeElement;if(my&&ae&&a.contains(ae)&&ae.tagName=='INPUT'&&ae.type!='file')return;
   if(!fb){a.innerHTML='<p class="msg">Вход недоступен: нет интернета. Жребий сохраняется на устройстве.</p>';$('mebadge').innerHTML='';return}
+  if(banned){a.innerHTML='<h2>Аккаунт заблокирован</h2><p class="msg">Владелец сайта заблокировал этот аккаунт.</p><button id="logout">Выйти</button>';$('logout').onclick=()=>fb.auth.signOut();$('mebadge').innerHTML='';return}
   if(!me){$('mebadge').innerHTML='';
    const reg=authMode=='reg';
    a.innerHTML=`<div class="chips"><button id="am1" class="${reg?'':'on'}">Вход</button><button id="am2" class="${reg?'on':''}">Регистрация</button></div>
-   ${reg?'<label>Имя<input id="rnick" maxlength="30" placeholder="например, Рамусик" autocomplete="nickname"></label>':''}
+   ${reg?'<label>Имя<input id="rnick" maxlength="30" autocomplete="nickname"></label>':''}
    <label>Почта<input id="rmail" type="email" maxlength="80" autocomplete="email"></label>
    <label>Пароль<input id="rpass" type="password" maxlength="64" autocomplete="${reg?'new-password':'current-password'}"></label>
+   ${reg?'<label class="chk"><input type="checkbox" id="ragree"> Мне есть 18 лет, я согласен(на) с <a href="privacy.html" target="_blank">политикой конфиденциальности</a></label>':''}
    <button class="pri" id="rgo">${reg?'Зарегистрироваться':'Войти'}</button>${reg?'':'<button id="rforgot">Забыл(а) пароль</button>'}<p class="msg" id="rmsg"></p>`;
    $('am1').onclick=()=>{authMode='login';drawAcc()};$('am2').onclick=()=>{authMode='reg';drawAcc()};
    if($('rforgot'))$('rforgot').onclick=async()=>{const m=$('rmail').value.trim();if(!m){$('rmsg').textContent='Сначала напиши почту';return}try{await fb.auth.sendPasswordResetEmail(m);$('rmsg').textContent='Письмо для смены пароля отправлено'}catch(e){$('rmsg').textContent=errRu(e)}};
-   $('rgo').onclick=async()=>{const m=$('rmail').value.trim(),pw=$('rpass').value;$('rmsg').textContent='Подожди…';
-    try{if(reg){const n=$('rnick').value.trim();if(!n){$('rmsg').textContent='Напиши имя';return}
-      const c=await fb.auth.createUserWithEmailAndPassword(m,pw);
-      await fb.db.collection('users').doc(c.user.uid).set({nick:n,nickLower:n.toLowerCase(),email:m,code:await genCode(),photo:null,pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,at:Date.now()})}
-     else await fb.auth.signInWithEmailAndPassword(m,pw)}catch(e){$('rmsg').textContent=errRu(e)}};
+   $('rgo').onclick=async()=>{const m=$('rmail').value.trim(),pw=$('rpass').value;
+    try{if(reg){const n=$('rnick').value.trim();if(!n){$('rmsg').textContent='Напиши имя';return}if(!$('ragree').checked){$('rmsg').textContent='Подтверди, что тебе есть 18';return}
+      $('rmsg').textContent='Подожди…';pendingNick=n;await fb.auth.createUserWithEmailAndPassword(m,pw)}
+     else{$('rmsg').textContent='Подожди…';await fb.auth.signInWithEmailAndPassword(m,pw)}}catch(e){$('rmsg').textContent=errRu(e)}};
    return}
-  const p=P();if(!p){a.innerHTML='<p class="msg">Загружаю профиль…</p>';return}
-  $('mebadge').innerHTML=ava(p,32)+`<span>${esc(p.nick)}</span>`;
-  const o=partner(),po=o&&profiles[o],inc=Object.entries(profiles).filter(([id,x])=>id!=me&&x.reqTo==me&&p.pairWith!=id);
-  let h=`<div class="phead">${ava(p,84)}<div><h2>${esc(p.nick)}</h2><p class="msg">Твой ID: <b class="code">${esc(p.code||'…')}</b></p></div></div>
+  if(!my){a.innerHTML='<p class="msg">Загружаю профиль…</p>';return}
+  $('mebadge').innerHTML=ava(my,32)+`<span>${esc(my.nick)}</span>`;
+  const o=partner(),inc=Object.entries(incoming).filter(([id,x])=>id!=my.pairWith&&!hidden.has(id));
+  let h=`<div class="phead">${ava(my,84)}<div><h2>${esc(my.nick)}</h2><p class="msg">Твой ID: <b class="code">${esc(my.code||'…')}</b></p></div></div>
   <label class="btnlike">Загрузить фото<input id="pphoto" type="file" accept="image/*" hidden></label>
-  <label>Имя<input id="pname" maxlength="30" value="${esc(p.nick)}"></label><button id="psave">Сохранить имя</button>
-  <h2>Пара</h2>`;
-  if(o){h+=`<div class="req">${ava(po,44)}<span>${esc(po.nick)} · ID ${esc(po.code||'')}</span></div>`;
-   if(po.unpairReq&&!p.unpairReq&&p.unpairNo!==po.unpairReq)h+=`<div class="req"><span>${esc(po.nick)} предлагает разорвать пару</span><button class="pri" id="uyes">Согласиться</button><button id="uno">Отказаться</button></div>`;
-   else if(p.unpairReq)h+=`<p class="msg">Ты предложил(а) разорвать пару. Ждём согласия ${esc(po.nick)}.</p><button id="ucancel">Отменить</button>`;
+  <label>Имя<input id="pname" maxlength="30" value="${esc(my.nick)}"></label><button id="psave">Сохранить имя</button><h2>Пара</h2>`;
+  if(o){h+=`<div class="req">${ava(part,44)}<span>${esc(part.nick)} · ID ${esc(part.code||'')}</span></div>`;
+   if(part.unpairReq&&!my.unpairReq&&my.unpairNo!==part.unpairReq)h+=`<div class="req"><span>${esc(part.nick)} предлагает разорвать пару</span><button class="pri" id="uyes">Согласиться</button><button id="uno">Отказаться</button></div>`;
+   else if(my.unpairReq)h+=`<p class="msg">Ты предложил(а) разорвать пару. Ждём согласия ${esc(part.nick)}.</p><button id="ucancel">Отменить</button>`;
    else h+=`<button id="ureq">Предложить разорвать пару</button><p class="msg">Пара разрывается, только если согласны оба.</p>`}
   else{h+=inc.map(([id,x])=>`<div class="req">${ava(x,40)}<span>${esc(x.nick)} (ID ${esc(x.code||'')}) хочет быть твоей парой</span><button class="pri" data-acc="${esc(id)}">Принять</button><button data-dec="${esc(id)}">Отклонить</button></div>`).join('');
-   const sent=p.reqTo&&profiles[p.reqTo];
-   h+=sent?`<p class="msg">Заявка отправлена: <b>${esc(sent.nick)}</b> (ID ${esc(sent.code||'')}). Ждём, когда примет.</p><button id="cancel">Отменить заявку</button>`:`<label>ID пары (4 цифры)<input id="pcode" inputmode="numeric" maxlength="4" placeholder="1234"></label><button class="pri" id="psend">Отправить заявку</button>`}
+   h+=my.reqTo?`<p class="msg">Заявка отправлена: <b>${esc(my.reqNick||'')}</b> (ID ${esc(my.reqCode||'')}). Ждём, когда примет.</p><button id="cancel">Отменить заявку</button>`:`<label>ID пары (4 цифры)<input id="pcode" inputmode="numeric" maxlength="4" placeholder="1234"></label><button class="pri" id="psend">Отправить заявку</button>`}
   h+=`<p class="msg" id="amsg">${esc(flash)}</p><details class="sec"><summary>Сменить пароль</summary><label>Старый пароль<input id="opw" type="password" autocomplete="current-password"></label><label>Новый пароль<input id="npw" type="password" autocomplete="new-password"></label><button id="pwgo">Сменить пароль</button></details>
   <details class="sec"><summary>Удалить аккаунт</summary><p class="msg">Профиль, фото и пара удалятся навсегда.</p><label>Пароль<input id="dpw" type="password" autocomplete="current-password"></label><button id="delgo" class="danger">Удалить аккаунт навсегда</button></details>
-  <button id="logout">Выйти</button>`;
+  <button id="logout">Выйти</button><p class="msg"><a href="privacy.html" target="_blank">Политика конфиденциальности</a></p>`;
   a.innerHTML=h;flash='';
   const say=t=>{$('amsg').textContent=t};
-  const upd=async data=>{try{await myRef().update(data)}catch(err){say('Не получилось сохранить')}};
-  $('pphoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;say('Загружаю фото…');try{const img=await createImageBitmap(f),S=200,c=document.createElement('canvas');c.width=c.height=S;const k=Math.max(S/img.width,S/img.height),w=img.width*k,hh=img.height*k;c.getContext('2d').drawImage(img,(S-w)/2,(S-hh)/2,w,hh);await upd({photo:c.toDataURL('image/jpeg',.8)});flash='Фото обновлено'}catch(err){say('Не получилось открыть фото')}};
-  $('psave').onclick=async()=>{const n=$('pname').value.trim();if(!n)return say('Напиши имя');await upd({nick:n,nickLower:n.toLowerCase()});flash='Имя сохранено'};
-  a.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>upd({pairWith:b.dataset.acc,reqTo:b.dataset.acc,unpairReq:null,unpairNo:null}));
-  a.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>b.closest('.req').remove());
-  if($('cancel'))$('cancel').onclick=()=>upd({reqTo:null,pairWith:null});
-  if($('psend'))$('psend').onclick=()=>{const c=$('pcode').value.trim();if(!/^\d{4}$/.test(c))return say('ID — это 4 цифры');if(c==p.code)return say('Это твой ID');const f=Object.entries(profiles).find(([id,x])=>id!=me&&x.code==c);if(!f)return say('Такого ID нет');upd({reqTo:f[0],pairWith:f[0],unpairReq:null,unpairNo:null})};
+  const upd=async data=>{try{await updMe(data)}catch(err){say('Не получилось сохранить')}};
+  $('pphoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;say('Загружаю фото…');try{const img=await createImageBitmap(f),S=200,c=document.createElement('canvas');c.width=c.height=S;const k=Math.max(S/img.width,S/img.height),w=img.width*k,hh=img.height*k;c.getContext('2d').drawImage(img,(S-w)/2,(S-hh)/2,w,hh);flash='Фото обновлено';await upd({photo:c.toDataURL('image/jpeg',.8)})}catch(err){say('Не получилось открыть фото')}};
+  $('psave').onclick=async()=>{const n=$('pname').value.trim();if(!n)return say('Напиши имя');flash='Имя сохранено';await upd({nick:n})};
+  a.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>upd({pairWith:b.dataset.acc,reqTo:b.dataset.acc,reqNick:incoming[b.dataset.acc].nick,reqCode:incoming[b.dataset.acc].code||'',unpairReq:null,unpairNo:null}));
+  a.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{hidden.add(b.dataset.dec);store.set('declined',[...hidden]);drawAcc()});
+  if($('cancel'))$('cancel').onclick=()=>upd({reqTo:null,pairWith:null,paired:false});
+  if($('psend'))$('psend').onclick=async()=>{const c=$('pcode').value.trim();if(!/^\d{4}$/.test(c))return say('ID — это 4 цифры');if(c==my.code)return say('Это твой ID');
+   try{const s=await PUB(c).get();if(!s.exists)return say('Такого ID нет');const x=s.data();await updMe({reqTo:x.uid,pairWith:x.uid,reqNick:x.nick,reqCode:c,unpairReq:null,unpairNo:null,paired:false})}catch(e){say('Такого ID нет')}};
   if($('ureq'))$('ureq').onclick=()=>upd({unpairReq:Date.now()});
   if($('ucancel'))$('ucancel').onclick=()=>upd({unpairReq:null});
-  if($('uyes'))$('uyes').onclick=()=>upd({pairWith:null,reqTo:null,unpairReq:null,unpairNo:null});
-  if($('uno'))$('uno').onclick=()=>upd({unpairNo:po.unpairReq});
+  if($('uyes'))$('uyes').onclick=()=>upd({pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false});
+  if($('uno'))$('uno').onclick=()=>upd({unpairNo:part.unpairReq});
   $('pwgo').onclick=async()=>{try{await reauth($('opw').value);await fb.auth.currentUser.updatePassword($('npw').value);say('Пароль изменён')}catch(e){say(errRu(e))}};
-  $('delgo').onclick=async()=>{try{await reauth($('dpw').value);await myRef().delete();await fb.auth.currentUser.delete()}catch(e){say(errRu(e))}};
+  $('delgo').onclick=async()=>{try{await reauth($('dpw').value);const c=my.code;stopSubs();if(c)await PUB(c).delete().catch(()=>{});await fb.db.collection('private').doc(me).delete().catch(()=>{});await U(me).delete();await fb.auth.currentUser.delete()}catch(e){say(errRu(e))}};
   $('logout').onclick=()=>fb.auth.signOut();
  }
- function housekeep(){const p=P();if(!p)return;
-  if(!p.code&&!housekeep.busy){housekeep.busy=1;genCode().then(c=>myRef().update({code:c})).finally(()=>housekeep.busy=0)}
-  if(p.unpairReq&&p.pairWith){const o=profiles[p.pairWith];
-   if(!o||o.pairWith!=me){flash='Пара разорвана по общему согласию';myRef().update({pairWith:null,reqTo:null,unpairReq:null,unpairNo:null})}
-   else if(o.unpairNo===p.unpairReq){flash=(o.nick||'Пара')+' отказался(ась) разрывать пару';myRef().update({unpairReq:null})}}}
+ let pendingNick=null;
+ function stopSubs(){subs.forEach(f=>f());subs=[];if(unsubPart){unsubPart();unsubPart=null}if(unsubC){unsubC();unsubC=null}lastPk=null}
+ function partnerGone(){if(my&&my.paired){flash=my.unpairReq?'Пара разорвана по общему согласию':'Пара больше недоступна';U(me).update({pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false})}}
+ function watchPartner(){const id=my&&my.pairWith||null;if(id===partId)return;if(unsubPart){unsubPart();unsubPart=null}partId=id;part=null;if(!id){subCoupons();return}
+  unsubPart=U(id).onSnapshot(s=>{if(!s.exists){part=null;partnerGone()}else{part=s.data();
+    if(part.pairWith==me&&!my.paired)U(me).update({paired:true});
+    if(part.pairWith!=me&&my.paired)partnerGone();
+    if(my.unpairReq&&part.unpairNo===my.unpairReq){flash=part.nick+' отказался(ась) разрывать пару';U(me).update({unpairReq:null})}}
+   drawAcc();subCoupons();drawC()},()=>{part=null;partnerGone();drawAcc();subCoupons();drawC()})}
+ async function housekeep(){if(housekeep.busy||!my)return;housekeep.busy=1;try{
+   if(my.email)await U(me).update({email:firebase.firestore.FieldValue.delete()});
+   let ok=false;if(my.code){const s=await PUB(my.code).get().catch(()=>null);ok=s&&s.exists&&s.data().uid==me;if(s&&!s.exists){try{await PUB(my.code).set({uid:me,nick:my.nick,photo:my.photo||null});ok=true}catch(e){}}}
+   if(!ok){const c=await claimCode(my.nick,my.photo);await U(me).update({code:c})}
+   await fb.db.collection('private').doc(me).set({email:fb.auth.currentUser.email},{merge:true})}catch(e){}housekeep.done=1;housekeep.busy=0}
+ // owner
+ let ownerUsers=[],ownerBans=new Set(),ownerQ='';
+ async function loadOwner(){if(!isAdmin)return;$('own').innerHTML='<p class="msg">Загружаю…</p>';
+  try{const [us,bs,ps]=await Promise.all([fb.db.collection('users').get(),fb.db.collection('bans').get(),fb.db.collection('private').get()]);
+   const em={};ps.docs.forEach(d=>em[d.id]=d.data().email);ownerBans=new Set(bs.docs.map(d=>d.id));
+   ownerUsers=us.docs.map(d=>({id:d.id,...d.data(),email:em[d.id]||''})).sort((a,b)=>(b.at||0)-(a.at||0));drawOwner()}catch(e){$('own').innerHTML='<p class="msg">Нет доступа: '+esc(e.message)+'</p>'}}
+ function drawOwner(){const q=ownerQ.toLowerCase(),L=ownerUsers.filter(u=>!q||(u.nick||'').toLowerCase().includes(q)||(u.code||'').includes(q)||(u.email||'').toLowerCase().includes(q));
+  const pairs=ownerUsers.filter(u=>u.paired).length/2;
+  $('own').innerHTML=`<div class="stats"><div><b>${ownerUsers.length}</b><span>пользователей</span></div><div><b>${Math.floor(pairs)}</b><span>пар</span></div><div><b>${ownerBans.size}</b><span>в бане</span></div></div>
+  <input id="oq" placeholder="Поиск: имя, ID или почта" value="${esc(ownerQ)}"><button id="oreload">Обновить</button>
+  ${L.map(u=>`<div class="req ${ownerBans.has(u.id)?'ban':''}">${ava(u,40)}<span>${esc(u.nick||'—')} · ID ${esc(u.code||'—')}<br><small>${esc(u.email)}${u.at?' · '+new Date(u.at).toLocaleDateString('ru-RU'):''}${u.paired?' · в паре':''}</small></span>${u.id==me?'<small>это ты</small>':`<button class="${ownerBans.has(u.id)?'':'danger'}" data-ban="${esc(u.id)}">${ownerBans.has(u.id)?'Разбанить':'Забанить'}</button>`}</div>`).join('')}`;
+  $('oq').oninput=e=>{ownerQ=e.target.value;const p=e.target.selectionStart;drawOwner();$('oq').focus();$('oq').setSelectionRange(p,p)};
+  $('oreload').onclick=loadOwner;
+  $('own').querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ban,r=fb.db.collection('bans').doc(id);try{if(ownerBans.has(id)){await r.delete();ownerBans.delete(id)}else{await r.set({at:Date.now()});ownerBans.add(id)}drawOwner()}catch(e){alert('Ошибка')}})}
  try{if(window.firebase){firebase.initializeApp({apiKey:"AIzaSyDKqMNFKrjIMry9eWWsIN_ICEJ0Uq4gkVU",authDomain:"voydi-akkuratno.firebaseapp.com",projectId:"voydi-akkuratno",storageBucket:"voydi-akkuratno.firebasestorage.app",messagingSenderId:"349205286178",appId:"1:349205286178:web:13ef17a06640b4c09d297b"});fb={auth:firebase.auth(),db:firebase.firestore()}}}catch(e){fb=null}
  drawAcc();
- if(fb){let lastPk=null;fb.auth.onAuthStateChanged(u=>{me=u?u.uid:null;if(unsubP){unsubP();unsubP=null}profiles={};lastPk=null;subCoupons();
-  if(me)unsubP=fb.db.collection('users').onSnapshot(s=>{profiles={};s.docs.forEach(d=>profiles[d.id]=d.data());housekeep();drawAcc();const pk=pairKey();if(pk!==lastPk){lastPk=pk;subCoupons()}drawC()},()=>{});
-  drawAcc();drawC()})}
+ if(fb)fb.auth.onAuthStateChanged(async u=>{stopSubs();me=u?u.uid:null;my=null;part=null;partId=null;incoming={};banned=false;housekeep.done=0;
+  isAdmin=!!(u&&u.email&&u.email.toLowerCase()==ADMIN);document.querySelector('a[data-g="owner"]').style.display=isAdmin?'':'none';
+  if(!u){drawAcc();drawC();return}
+  try{const b=await fb.db.collection('bans').doc(me).get();banned=b.exists}catch(e){}
+  if(banned){drawAcc();drawC();return}
+  if(pendingNick){const n=pendingNick;pendingNick=null;try{const c=await claimCode(n,null);await U(me).set({nick:n,code:c,photo:null,pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false,adult:true,at:Date.now()})}catch(e){}}
+  subs.push(U(me).onSnapshot(s=>{my=s.exists?s.data():null;if(my&&!housekeep.done)housekeep();watchPartner();drawAcc();drawC()},()=>{}));
+  subs.push(fb.db.collection('users').where('reqTo','==',me).onSnapshot(s=>{incoming={};s.docs.forEach(d=>{if(d.id!=me)incoming[d.id]=d.data()});drawAcc()},()=>{}));
+  if(isAdmin&&location.hash=='#owner')loadOwner();
+  drawAcc();drawC()});
+ addEventListener('hashchange',()=>{if(location.hash=='#owner')loadOwner()});
 
  // ---------- install / download ----------
  let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
