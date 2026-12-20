@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Войди аккуратно</title>
+<title>LoverQuest</title>
 <meta name="claude:search" content="Сборник игр для пары в мягких тёплых тонах: карточки с вопросами и заданиями на четырёх уровнях, правда или действие с заданиями в реальной жизни и уровнем 18+, недорогие случайные свидания, кто из нас, я никогда не, купоны любви с профилями пары и живые игры из TikTok. Меню открывается кнопкой с тремя полосками.">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14060b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Войди аккуратно">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14060b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LoverQuest">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14060b;--sf:#2a0c16;--sf2:#3d1423;--ink:#fbe9ee;--mute:#c79aa8;--acc:#e0244f;--acc2:#7a0f2e;--sh:#00000080}
@@ -21,7 +21,7 @@ input{font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1p
 .burg i{display:block;width:22px;height:2.5px;border-radius:2px;background:var(--ink)}
 .top h1{font-size:20px;flex:1}
 
-nav{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);z-index:10;background:var(--sf);padding:20px 14px;transform:translateX(-105%);transition:transform .3s;box-shadow:0 0 40px var(--sh);overflow-y:auto}
+nav{overscroll-behavior:contain;position:fixed;inset:0 auto 0 0;width:min(300px,85vw);z-index:10;background:var(--sf);padding:20px 14px;transform:translateX(-105%);transition:transform .3s;box-shadow:0 0 40px var(--sh);overflow-y:auto}
 nav.open{transform:none}
 nav h2{font-size:22px;margin:4px 8px 16px}
 nav a{display:block;padding:12px 14px;border-radius:14px;color:inherit;text-decoration:none;font-weight:700}
@@ -29,10 +29,11 @@ nav a small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 nav a.cur{background:var(--sf2)}
 .dim{position:fixed;inset:0;z-index:9;background:#3a242833;opacity:0;pointer-events:none;transition:opacity .3s}
 .dim.open{opacity:1;pointer-events:auto}
+body.lock{overflow:hidden}
 </style>
 <header class="top"><button class="burg" id="burg" aria-label="Меню игр"><i></i><i></i><i></i></button><h1 id="ttl">Войди аккуратно</h1><div class="mode" id="mode"><button data-m="near">Рядом</button><button data-m="far">На расстоянии</button></div></header>
 <div style="max-width:640px;margin:0 auto;padding:4px 16px 0"><a href="#account" class="me" id="mebadge" style="color:inherit;text-decoration:none"></a></div>
-<nav id="nav"><h2>Игры для нас</h2><div id="links"></div></nav><div class="dim" id="dim"></div>
+<nav id="nav"><h2>LoverQuest</h2><div id="links"></div></nav><div class="dim" id="dim"></div>
 
 <style>
 main{max-width:640px;margin:0 auto;padding:8px 16px 48px}
@@ -148,9 +149,9 @@ section{display:none;gap:16px}section.show{display:grid}
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['account','Профиль','фото, имя, ID, пара'],['download','Скачать','Android и iPhone']];
+const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['download','Скачать','Android и iPhone']];
 $('links').innerHTML=G.map(g=>`<a href="#${g[0]}" data-g="${g[0]}">${g[1]}<small>${g[2]}</small></a>`).join('');
-const menu=o=>{$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
+const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
 $('burg').onclick=()=>menu(true);$('dim').onclick=()=>menu(false);
 function route(){const id=G.some(g=>g[0]==location.hash.slice(1))?location.hash.slice(1):'cards';document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id==id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.g==id));$('ttl').textContent=G.find(g=>g[0]==id)[1];$('mode').style.visibility=['cards','truth','date','play','coupons'].includes(id)?'':'hidden';menu(false);scrollTo(0,0)}
 addEventListener('hashchange',route);
