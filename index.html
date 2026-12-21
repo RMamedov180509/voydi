@@ -236,6 +236,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
 <section id="download">
+<div class="box"><h2>🔗 Ссылка на сайт</h2><p class="msg">Отправь её партнёру или друзьям — сайт открывается в любом браузере.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sitelink" readonly value="https://loverquest.onrender.com" style="flex:1;min-width:200px"><button class="pri" id="sitecopy">📋 Копировать</button><button id="siteshare">📤 Поделиться</button></div><p class="msg" id="sitemsg"></p></div>
 <div class="box"><h2>Android</h2><p class="msg">Открой сайт в Chrome и нажми кнопку — сайт установится как приложение со значком.</p><button class="pri" id="dl">Скачать на Android</button><p class="msg" id="dlmsg"></p></div>
 <div class="box"><h2>iPhone</h2><ol><li>Открой ссылку на сайт в Safari.</li><li>Нажми «Поделиться» — квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и нажми «Добавить».</li><li>На экране появится значок — сайт открывается одним касанием.</li></ol></div>
 </section>
@@ -686,6 +687,8 @@ function start(D){
  addEventListener('scroll',()=>artDraw(cur&&cur.t=='b'?cur:null),{passive:true});addEventListener('resize',()=>artDraw());addEventListener('hashchange',()=>setTimeout(artDraw,50));
  $('pushgo').onclick=async()=>{const r=await pushSub(true);if(r=='ok')$('pushtest').hidden=false;$('pushmsg').textContent={ok:'✅ Включено: звонки и сообщения будут приходить, даже когда сайт закрыт.',denied:'Уведомления запрещены в настройках браузера — разреши их для сайта.',nosupport:/iPhone|iPad/.test(navigator.userAgent)?'На iPhone сначала добавь сайт на главный экран (Поделиться → На экран «Домой») и открой его оттуда.':'Этот браузер не поддерживает уведомления.',err:'Не получилось, попробуй ещё раз.'}[r]||''};
  $('demogo').onclick=()=>window.__demoStart();setInterval(()=>{const b=$('demogo');if(b)b.hidden=!(isAdmin&&my&&!my.pairWith&&!demoOn())},1500);
+ $('sitecopy').onclick=async()=>{try{await navigator.clipboard.writeText($('sitelink').value);$('sitemsg').textContent='✅ Ссылка скопирована'}catch(e){$('sitelink').select();document.execCommand('copy');$('sitemsg').textContent='✅ Ссылка скопирована'}};
+ $('siteshare').onclick=async()=>{const u=$('sitelink').value;if(navigator.share){try{await navigator.share({title:'LoverQuest',text:'Игры и квесты для пар 💞',url:u})}catch(e){}}else{$('sitecopy').click()}};
  $('pushtest').onclick=()=>{$('pushmsg').textContent='Сверни браузер — через 5 секунд придёт уведомление.';setTimeout(()=>pushTo({t:'test',title:'🔔 LoverQuest',body:'Уведомления работают! Звонки и сообщения будут приходить сюда.'}),5000)};
  $('artgo').onclick=()=>{artMode(true);$('artshow').checked=true;try{localStorage.setItem('va_artshow','1')}catch(e){}};
  $('artshow').checked=artShow();$('artshow').onchange=e=>{try{localStorage.setItem('va_artshow',e.target.checked?'1':'0')}catch(x){}artDraw()};
