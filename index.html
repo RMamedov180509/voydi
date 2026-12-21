@@ -144,6 +144,16 @@ section{display:none;gap:16px}section.show{display:grid}
 <div class="chips" id="mk"></div><div class="chips" id="mg"></div>
 <div class="big" id="mbox" style="min-height:170px"><small id="mtag">Случайный выбор</small><p id="mtxt">Не можете выбрать? Нажмите кнопку</p><em id="mdesc" style="position:static;display:block;margin-top:10px;font-size:15px"></em></div>
 <div class="row"><button class="pri" id="mgo">Что посмотреть?</button></div><div class="mv" id="mlist"></div></section>
+<style>.days{text-align:center}.days b{display:block;font:700 64px/1 Unbounded,sans-serif;color:#ff5c7a}.days span{color:var(--mute)}
+.ms{display:grid;gap:8px}.ms div,.wi{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sf2);border-radius:14px;padding:12px 14px}.ms div{display:grid;gap:2px}.ms span,.wi small{color:var(--mute);font-size:13px;display:block}
+.wi div{display:grid;gap:2px}.wi a{font-size:13px}.wi.res{opacity:.65}.wi button{flex:none}
+textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid #ffffff22;background:#00000040;color:var(--ink);width:100%;resize:vertical}
+#capover{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 20%,#4a0d22,#14060b 70%);display:grid;place-items:center;padding:24px;overflow:auto}#capover[hidden]{display:none}
+#capover div{max-width:560px;width:100%;display:grid;gap:16px;text-align:center}#capover h2{font-size:clamp(26px,6vw,40px)}#captext{white-space:pre-wrap;text-align:left;font-size:18px;line-height:1.6;background:var(--sf);border:1px solid #ff5c7a55;border-radius:24px;padding:22px;margin:0}
+</style>
+<section id="pair"><p class="lead">Сколько вы вместе и что подарить друг другу.</p><div id="pairbox" style="display:grid;gap:16px"></div></section>
+<section id="capsule"><p class="lead">Напиши письмо паре или себе — оно откроется через неделю, месяц, год или когда скажешь.</p><div id="capbox" style="display:grid;gap:16px"></div></section>
+<div id="capover" hidden><div><small style="color:#ff5c7a;font-weight:800">Капсула времени открылась</small><h2 id="capfrom"></h2><p id="captext"></p><button class="pri" id="capclose">Закрыть</button></div></div>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
 <section id="download">
 <div class="box"><h2>Android</h2><p class="msg">Открой сайт в Chrome и нажми кнопку — сайт установится как приложение со значком.</p><button class="pri" id="dl">Скачать на Android</button><p class="msg" id="dlmsg"></p></div>
@@ -163,7 +173,7 @@ section{display:none;gap:16px}section.show{display:grid}
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
+const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['pair','Наша пара','дни вместе и вишлисты'],['capsule','Капсула времени','письма в будущее'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
 $('links').innerHTML=G.map(g=>`<a href="#${g[0]}" data-g="${g[0]}">${g[1]}<small>${g[2]}</small></a>`).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
 $('burg').onclick=()=>menu(true);$('dim').onclick=()=>menu(false);
@@ -248,7 +258,7 @@ function start(D){
  setInterval(()=>{if(location.hash=='#coupons'&&rolling<0)drawC()},30000);
  onMode.push(()=>drawC());
  let lastPk=null;
- function subCoupons(){const pk=pairKey();if(pk===lastPk)return;lastPk=pk;if(unsubC){unsubC();unsubC=null}used={};if(!pk)return drawC();unsubC=fb.db.collection('coupons').where('members','array-contains',me).onSnapshot(s=>{used={};s.docs.forEach(d=>{const x=d.data();if(x.pair==pk&&x.who)used[x.i]=x});drawC()},()=>{})}
+ function subCoupons(){const pk=pairKey();if(pk===lastPk)return;lastPk=pk;onPair(pk);if(unsubC){unsubC();unsubC=null}used={};if(!pk)return drawC();unsubC=fb.db.collection('coupons').where('members','array-contains',me).onSnapshot(s=>{used={};s.docs.forEach(d=>{const x=d.data();if(x.pair==pk&&x.who)used[x.i]=x});drawC()},()=>{})}
  drawC();
  const errRu=e=>({'auth/email-already-in-use':'Эта почта уже зарегистрирована','auth/invalid-email':'Неверная почта','auth/weak-password':'Пароль слишком короткий — минимум 6 символов','auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет','auth/too-many-requests':'Слишком много попыток, подожди немного','auth/network-request-failed':'Нет интернета','auth/requires-recent-login':'Войди заново и повтори'}[e&&e.code]||'Ошибка: '+(e&&e.message||e));
  const U=id=>fb.db.collection('users').doc(id),PUB=c=>fb.db.collection('public').doc(c);
@@ -309,7 +319,7 @@ function start(D){
   $('logout').onclick=()=>fb.auth.signOut();
  }
  let pendingNick=null;
- function stopSubs(){subs.forEach(f=>f());subs=[];if(unsubPart){unsubPart();unsubPart=null}if(unsubC){unsubC();unsubC=null}lastPk=null}
+ function stopSubs(){subs.forEach(f=>f());subs=[];unsubCap.forEach(f=>f());unsubCap=[];if(unsubPair){unsubPair();unsubPair=null}if(unsubW){unsubW();unsubW=null}if(unsubPart){unsubPart();unsubPart=null}if(unsubC){unsubC();unsubC=null}lastPk=null}
  function partnerGone(){if(my&&my.paired){flash=my.unpairReq?'Пара разорвана по общему согласию':'Пара больше недоступна';U(me).update({pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false})}}
  function watchPartner(){const id=my&&my.pairWith||null;if(id===partId)return;if(unsubPart){unsubPart();unsubPart=null}partId=id;part=null;if(!id){subCoupons();return}
   unsubPart=U(id).onSnapshot(s=>{if(!s.exists){part=null;partnerGone()}else{part=s.data();
@@ -322,6 +332,77 @@ function start(D){
    let ok=false;if(my.code){const s=await PUB(my.code).get().catch(()=>null);ok=s&&s.exists&&s.data().uid==me;if(s&&!s.exists){try{await PUB(my.code).set({uid:me,nick:my.nick,photo:my.photo||null});ok=true}catch(e){}}}
    if(!ok){const c=await claimCode(my.nick,my.photo);await U(me).update({code:c})}
    await fb.db.collection('private').doc(me).set({email:fb.auth.currentUser.email},{merge:true})}catch(e){}housekeep.done=1;housekeep.busy=0}
+ // ---------- pair page: counter + wishlist ----------
+ let pairDoc=null,wishes=[],unsubPair=null,unsubW=null;
+ const DAY=864e5,fmtD=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1==1?a:c};
+ function onPair(pk){if(unsubPair){unsubPair();unsubPair=null}if(unsubW){unsubW();unsubW=null}pairDoc=null;wishes=[];
+  if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;drawPair()},()=>{});
+   unsubW=fb.db.collection('wishes').where('members','array-contains',me).onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.pair==pk).sort((a,b)=>a.at-b.at);drawPair()},()=>{})}
+  drawPair()}
+ function milestones(since){const now=Date.now(),out=[],s=new Date(since);
+  for(const n of [100,200,300,500,1000,1500,2000,2500,3000,5000]){const t=since+n*DAY;if(t>now)out.push([t,n+' '+plural(n,'день','дня','дней')+' вместе'])}
+  for(let y=1;y<60;y++){const d=new Date(s);d.setFullYear(s.getFullYear()+y);if(d>now){out.push([+d,y+' '+plural(y,'год','года','лет')+' вместе']);break}}
+  for(let m=1;m<720;m++){const d=new Date(s);d.setMonth(s.getMonth()+m);if(d>now){if(m%12)out.push([+d,m+' '+plural(m,'месяц','месяца','месяцев')+' вместе']);break}}
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,3)}
+ function drawPair(){const el=$('pairbox');if(!el)return;const pk=pairKey();
+  if(!fb||!me){el.innerHTML='<p class="msg"><a href="#account">Войди в профиль</a>, чтобы открыть страницу пары.</p>';return}
+  if(!pk){el.innerHTML='<p class="msg">Сначала станьте парой: <a href="#account">отправь заявку по ID</a> в профиле.</p>';return}
+  const since=pairDoc&&pairDoc.since,ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName=='INPUT')return;
+  let h=`<div class="box"><h2>${esc(nick(me))} + ${esc(nick(partId))}</h2>`;
+  if(since){const days=Math.floor((Date.now()-since)/DAY),s=new Date(since),n=new Date();let y=n.getFullYear()-s.getFullYear(),mo=n.getMonth()-s.getMonth(),dd=n.getDate()-s.getDate();if(dd<0){mo--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(mo<0){y--;mo+=12}
+   h+=`<div class="days"><b>${days}</b><span>${plural(days,'день','дня','дней')} вместе</span></div><p class="msg" style="text-align:center">${y?y+' '+plural(y,'год','года','лет')+' ':''}${mo?mo+' '+plural(mo,'месяц','месяца','месяцев')+' ':''}${dd} ${plural(dd,'день','дня','дней')} · с ${fmtD(since)}</p>
+   <div class="ms">${milestones(since).map(([t,l])=>{const d=Math.ceil((t-Date.now())/DAY);return `<div><b>${esc(l)}</b><span>${fmtD(t)} · через ${d} ${plural(d,'день','дня','дней')}</span></div>`}).join('')}</div>`}
+  else h+='<p class="msg">Укажи дату, когда вы начали встречаться, — и здесь появится счётчик.</p>';
+  h+=`<label>Дата начала отношений<input id="since" type="date" value="${since?new Date(since-new Date(since).getTimezoneOffset()*6e4).toISOString().slice(0,10):''}"></label><button id="sincego">Сохранить дату</button></div>`;
+  const mine=wishes.filter(w=>w.owner==me),theirs=wishes.filter(w=>w.owner!=me);
+  const item=(w,own)=>`<div class="wi ${!own&&w.reservedBy?'res':''}"><div><b>${esc(w.title)}</b>${w.link&&/^https:\/\//.test(w.link)?`<a href="${esc(w.link)}" target="_blank" rel="noopener">ссылка</a>`:''}${!own&&w.reservedBy?`<small>${w.reservedBy==me?'Ты подаришь это':'Уже кто-то дарит'}</small>`:''}</div>${own?`<button data-wdel="${esc(w.id)}">Удалить</button>`:w.reservedBy==me?`<button data-wun="${esc(w.id)}">Отменить</button>`:w.reservedBy?'':`<button class="pri" data-wres="${esc(w.id)}">Я подарю</button>`}</div>`;
+  h+=`<div class="box"><h2>Мой вишлист</h2><p class="msg">Пиши, что хочешь в подарок. ${esc(nick(partId))} увидит список, а ты не узнаешь, что из него уже выбрали.</p>${mine.map(w=>item(w,1)).join('')||'<p class="msg">Пока пусто.</p>'}
+  <label>Что хочешь<input id="wt" maxlength="120" placeholder="Например, плед с рукавами"></label><label>Ссылка (необязательно)<input id="wl" maxlength="400" placeholder="https://..."></label><button class="pri" id="wadd">Добавить</button></div>
+  <div class="box"><h2>Вишлист: ${esc(nick(partId))}</h2>${theirs.map(w=>item(w,0)).join('')||'<p class="msg">Пока пусто.</p>'}</div>`;
+  el.innerHTML=h;
+  const pref=fb.db.collection('pairs').doc(pk),members=pk.split('+'),W=fb.db.collection('wishes');
+  $('sincego').onclick=async()=>{const v=$('since').value;if(!v)return;const [y,m,d]=v.split('-').map(Number);await pref.set({members,since:+new Date(y,m-1,d)},{merge:true}).catch(()=>{})};
+  $('wadd').onclick=async()=>{const t=$('wt').value.trim(),l=$('wl').value.trim();if(!t)return;$('wt').value='';$('wl').value='';await W.add({pair:pk,members,owner:me,title:t,link:/^https:\/\//.test(l)?l:'',reservedBy:null,at:Date.now()}).catch(()=>{})};
+  el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>W.doc(b.dataset.wdel).delete().catch(()=>{}));
+  el.querySelectorAll('[data-wres]').forEach(b=>b.onclick=()=>W.doc(b.dataset.wres).update({reservedBy:me}).catch(()=>{}));
+  el.querySelectorAll('[data-wun]').forEach(b=>b.onclick=()=>W.doc(b.dataset.wun).update({reservedBy:null}).catch(()=>{}));
+ }
+ // ---------- time capsule ----------
+ let caps=[],unsubCap=[],capDays=7,capTo='pair',shown=new Set();
+ function subCaps(){unsubCap.forEach(f=>f());unsubCap=[];caps=[];if(!me)return drawCap();const C=fb.db.collection('capsules'),m={};
+  const go=()=>{caps=Object.values(m).sort((a,b)=>a.openAt-b.openAt);drawCap();checkCaps()};
+  unsubCap.push(C.where('to','==',me).onSnapshot(s=>{for(const k in m)if(m[k].to==me&&m[k].from!=me)delete m[k];s.docs.forEach(d=>m[d.id]={id:d.id,...d.data()});go()},()=>{}));
+  unsubCap.push(C.where('from','==',me).onSnapshot(s=>{s.docs.forEach(d=>m[d.id]={id:d.id,...d.data()});go()},()=>{}))}
+ async function checkCaps(){const due=caps.find(c=>c.to==me&&!c.opened&&c.openAt<=Date.now()&&!shown.has(c.id));if(!due||!$('capover').hidden)return;shown.add(due.id);
+  try{const t=await fb.db.collection('capsuleText').doc(due.id).get();if(!t.exists)return;openLetter(due,t.data().text);fb.db.collection('capsules').doc(due.id).update({opened:true}).catch(()=>{})}catch(e){shown.delete(due.id)}}
+ function openLetter(c,text){$('capfrom').textContent=(c.from==me?'Письмо от тебя прошлого':'Письмо от '+(c.fromNick||'твоей пары'))+' · написано '+fmtD(c.at);$('captext').textContent=text;$('capover').hidden=false}
+ $('capclose').onclick=()=>{$('capover').hidden=true;checkCaps()};
+ setInterval(()=>{if(me)checkCaps();if(location.hash=='#capsule')drawCap()},60000);
+ function drawCap(){const el=$('capbox');if(!el)return;
+  if(!fb||!me){el.innerHTML='<p class="msg"><a href="#account">Войди в профиль</a>, чтобы писать письма в будущее.</p>';return}
+  const ae=document.activeElement;if(ae&&el.contains(ae)&&(ae.tagName=='TEXTAREA'||ae.tagName=='INPUT'))return;
+  const pk=pairKey(),now=Date.now();
+  const inbox=caps.filter(c=>c.to==me&&c.from!=me),self=caps.filter(c=>c.from==me&&c.to==me),sent=caps.filter(c=>c.from==me&&c.to!=me);
+  const row=c=>{const open=c.openAt<=now,d=Math.ceil((c.openAt-now)/DAY);return `<div class="wi"><div><b>${c.to==me&&c.from!=me?'От '+esc(c.fromNick||'пары'):c.to==me?'Себе':'Для '+esc(c.toNick||'пары')}</b><small>${open?'Открыто · '+fmtD(c.openAt):'Откроется '+fmtD(c.openAt)+' · через '+d+' '+plural(d,'день','дня','дней')}</small></div>${open&&c.to==me?`<button data-read="${esc(c.id)}">Прочитать</button>`:''}</div>`};
+  el.innerHTML=`<div class="box"><h2>Новое письмо</h2>
+  <div class="chips" id="capto"><button data-t="pair" class="${capTo=='pair'?'on':''}" ${pk?'':'disabled'}>Паре${pk?': '+esc(nick(partId)):' (нет пары)'}</button><button data-t="self" class="${capTo=='self'?'on':''}">Себе</button></div>
+  <textarea id="captx" rows="6" maxlength="5000" placeholder="Напиши то, что хочешь, чтобы прочитали в будущем…"></textarea>
+  <div class="chips" id="capd">${[[7,'Неделя'],[30,'Месяц'],[365,'Год']].map(([d,l])=>`<button data-d="${d}" class="${capDays==d?'on':''}">${l}</button>`).join('')}</div>
+  <label>Или своё количество дней<input id="capn" type="number" min="1" max="3650" inputmode="numeric" value="${capDays}"></label>
+  <button class="pri" id="capgo">Запечатать капсулу</button><p class="msg" id="capmsg">Письмо нельзя прочитать раньше времени — даже тому, кому оно адресовано. Когда время придёт, оно откроется на весь экран при входе на сайт.</p></div>
+  <div class="box"><h2>Ждут открытия и открытые</h2>${[...inbox,...self].map(row).join('')||'<p class="msg">Пока нет писем.</p>'}</div>
+  <div class="box"><h2>Отправленные</h2>${sent.map(row).join('')||'<p class="msg">Пока нет.</p>'}</div>`;
+  if(capTo=='pair'&&!pk)capTo='self',drawCap();
+  $('capto').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){capTo=b.dataset.t;drawCap()}};
+  $('capd').onclick=e=>{const b=e.target.closest('button');if(b){capDays=+b.dataset.d;drawCap()}};
+  $('capn').oninput=e=>{capDays=Math.max(1,Math.min(3650,+e.target.value||1));[...$('capd').children].forEach(x=>x.classList.toggle('on',+x.dataset.d==capDays))};
+  el.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{const c=caps.find(x=>x.id==b.dataset.read);try{const t=await fb.db.collection('capsuleText').doc(c.id).get();openLetter(c,t.data().text)}catch(e){}});
+  $('capgo').onclick=async()=>{const text=$('captx').value.trim();if(!text)return $('capmsg').textContent='Напиши письмо';
+   const to=capTo=='pair'&&pk?partId:me,id=fb.db.collection('capsules').doc().id,at=Date.now(),openAt=at+capDays*DAY;
+   try{await fb.db.collection('capsuleText').doc(id).set({from:me,to,openAt,text});await fb.db.collection('capsules').doc(id).set({from:me,to,fromNick:nick(me),toNick:to==me?'':nick(partId),at,openAt,opened:false});$('captx').value='';$('capmsg').textContent='Капсула запечатана! Откроется '+fmtD(openAt)}catch(e){$('capmsg').textContent='Не получилось сохранить'}};
+ }
+ drawPair();drawCap();
  // owner
  let ownerUsers=[],ownerBans=new Set(),ownerQ='';
  async function loadOwner(){if(!isAdmin)return;$('own').innerHTML='<p class="msg">Загружаю…</p>';
@@ -340,15 +421,16 @@ function start(D){
  drawAcc();
  if(fb)fb.auth.onAuthStateChanged(async u=>{stopSubs();me=u?u.uid:null;my=null;part=null;partId=null;incoming={};banned=false;housekeep.done=0;
   isAdmin=!!(u&&u.email&&u.email.toLowerCase()==ADMIN);document.querySelector('a[data-g="owner"]').style.display=isAdmin?'':'none';
-  if(!u){drawAcc();drawC();return}
+  if(!u){drawAcc();drawC();drawPair();drawCap();return}
   try{const b=await fb.db.collection('bans').doc(me).get();banned=b.exists}catch(e){}
   if(banned){drawAcc();drawC();return}
   if(pendingNick){const n=pendingNick;pendingNick=null;try{const c=await claimCode(n,null);await U(me).set({nick:n,code:c,photo:null,pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false,adult:true,at:Date.now()})}catch(e){}}
   subs.push(U(me).onSnapshot(s=>{my=s.exists?s.data():null;if(my&&!housekeep.done)housekeep();watchPartner();drawAcc();drawC()},()=>{}));
+  subCaps();
   subs.push(fb.db.collection('users').where('reqTo','==',me).onSnapshot(s=>{incoming={};s.docs.forEach(d=>{if(d.id!=me)incoming[d.id]=d.data()});drawAcc()},()=>{}));
   if(isAdmin&&location.hash=='#owner')loadOwner();
-  drawAcc();drawC()});
- addEventListener('hashchange',()=>{if(location.hash=='#owner')loadOwner()});
+  drawAcc();drawC();drawPair();drawCap()});
+ addEventListener('hashchange',()=>{if(location.hash=='#owner')loadOwner();if(location.hash=='#pair')drawPair();if(location.hash=='#capsule')drawCap()});
 
  // ---------- install / download ----------
  let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
