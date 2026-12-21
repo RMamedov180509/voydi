@@ -145,7 +145,8 @@ section{display:none;gap:16px}section.show{display:grid}
 <section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Тема оформления<select id="themesel"><option value="">🍒 Вишня</option><option value="rose">🌸 Роза</option><option value="lav">💜 Лаванда</option><option value="night">🌙 Ночь</option><option value="emer">🌿 Изумруд</option><option value="car">🍯 Карамель</option></select></label></div>
 <div class="box" id="acc"><p class="msg">Загружаю профиль…</p></div></section>
 
-<style>.mv{display:grid;gap:10px}.mv>div.hl,#rlist>div.hl{animation:hl 2.4s}@keyframes hl{0%,60%{border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 53%,transparent)}}
+<style>.mv{display:grid;gap:10px}.rph{display:flex;flex-wrap:wrap;gap:8px}.rph span{position:relative}.rph img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;cursor:pointer}.rph span button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px}.rad{display:grid;place-items:center;width:84px;height:84px;border:2px dashed var(--hi);border-radius:12px;font-size:13px;cursor:pointer;color:var(--hi)}
+.mv>div.hl,#rlist>div.hl{animation:hl 2.4s}@keyframes hl{0%,60%{border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 53%,transparent)}}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:8px}.star{min-height:40px;width:40px;padding:0;font-size:22px;background:none;color:#ffd88a}.star.on{color:#ffd88a}
 .parts summary::-webkit-details-marker{display:none}.parts summary{list-style:none;cursor:pointer;color:var(--mute);font-weight:700;font-size:14px;padding:4px 0}.parts a{display:block;color:var(--ink);text-decoration:none;padding:8px 0;border-top:1px solid #ffffff10;font-size:15px}.parts small{color:var(--hi);font-weight:800;margin-right:6px}
 .fv{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;background:var(--sf2);border-radius:14px;padding:10px;margin-top:6px}.fv label{display:grid;gap:4px;font-size:12px;color:var(--mute);font-weight:700}.fv input{padding:8px 10px}.fv button{grid-column:1/-1;min-height:40px}.fv small{grid-column:1/-1;color:var(--mute)}
@@ -303,11 +304,6 @@ function start(D){
  const drawMG=()=>chips($('mg'),mgen(),0,i=>{mg=i;drawM()});
  chips($('mk'),['Фильмы','Сериалы','Избранное ★'],0,i=>{mk=i;mg=0;drawMG();drawM()});drawMG();drawM();
  $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);const el=[...$('mlist').children].find(c=>c.dataset.k==x[2]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')};
- // recipes
- let rc=0;const RC=['Все',...new Set(D.recipes.map(x=>x[0]))],rL=()=>D.recipes.filter(x=>!rc||x[0]==RC[rc]);
- const drawR=()=>{$('rlist').innerHTML=rL().map(x=>`<div data-k="${esc(x[1])}"><div class="mh"><span>${esc(x[0])} · ⏱ ${x[2]} мин · ≈ ${x[3]} €</span></div><b style="font-size:18px">${esc(x[1])}</b><details class="parts"><summary>▾ Рецепт</summary><p style="margin:6px 0 2px"><b>Продукты:</b></p><ul style="margin:0;padding-left:20px">${x[4].map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p style="margin:8px 0 2px"><b>Как готовить:</b></p><ol style="margin:0;padding-left:20px">${x[5].map(i=>'<li>'+esc(i)+'</li>').join('')}</ol>${x[6]?`<p style="margin:8px 0 0">💞 ${esc(x[6])}</p>`:''}</details></div>`).join('')};
- chips($('rc'),RC,0,i=>{rc=i;drawR()});drawR();
- $('rgo').onclick=()=>{const L=rL(),x=rnd(L),el=[...$('rlist').children].find(c=>c.dataset.k==x[1]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')};
  // ---------- accounts, pair, lots, owner (Firebase) ----------
  const ADMIN='ramalmamedov1805@gmail.com';
  let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';
@@ -415,7 +411,7 @@ function start(D){
  const DAY=864e5,fmtD=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
  const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1==1?a:c};
  function onPair(pk){window.__pairFavs=null;setTimeout(drawM,0);window.__favWrite=pk?((k,v)=>{fb.db.collection('pairs').doc(pk).set({members:pk.split('+'),favs:{[k]:v==null?firebase.firestore.FieldValue.delete():v}},{merge:true}).catch(()=>{});return true}):null;subPhotos(pk);subEvents(pk);subGames(pk);subProm(pk);if(unsubPair){unsubPair();unsubPair=null}if(unsubW){unsubW();unsubW=null}pairDoc=null;wishes=[];
-  if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;window.__pairFavs=(pairDoc&&pairDoc.favs)||{};drawM();drawPair();drawBucket();drawCal();remind()},()=>{});
+  if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;window.__pairFavs=(pairDoc&&pairDoc.favs)||{};drawM();window.__drawR&&window.__drawR();drawPair();drawBucket();drawCal();remind()},()=>{});
    unsubW=fb.db.collection('wishes').where('members','array-contains',me).onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.pair==pk).sort((a,b)=>a.at-b.at);drawPair()},()=>{})}
   drawPair();drawBucket()}
  function tickMeet(){const el=$('meetcd'),t=pairDoc&&pairDoc.meetAt;if(!el||!t)return;let ms=t-Date.now();if(ms<=0){el.innerHTML='<b>Встреча!</b>';return}
@@ -499,7 +495,7 @@ function start(D){
  // ---------- album ----------
  let photos=[],unsubPh=null;
  const shrink=async(f,max,q)=>{const img=await createImageBitmap(f),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
- function subPhotos(pk){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(pk)unsubPh=fb.db.collection('photos').where('members','array-contains',me).onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.pair==pk).sort((a,b)=>(b.date||b.at)-(a.date||a.at));drawAlbum()},()=>{});drawAlbum()}
+ function subPhotos(pk){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(pk)unsubPh=fb.db.collection('photos').where('members','array-contains',me).onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.pair==pk).sort((a,b)=>(b.date||b.at)-(a.date||a.at));window.__drawR&&window.__drawR();drawAlbum()},()=>{});drawAlbum()}
  function drawAlbum(){const el=$('albumbox');if(!el)return;const pk=pairKey();
   if(!fb||!me)return el.innerHTML='<p class="msg"><a href="#account">Войди в профиль</a>, чтобы вести общий фотоальбом.</p>';
   if(!pk)return el.innerHTML='<p class="msg">Сначала станьте парой в <a href="#account">профиле</a>.</p>';
@@ -550,6 +546,31 @@ function start(D){
   $('bkgo').onclick=()=>{const t=$('bkt').value.trim();if(!t)return;$('bkt').value='';ref.set({members,bucketCustom:[...custom,{id:'c'+Date.now(),t}]},{merge:true}).catch(()=>{})};
   drawAch();
   el.querySelectorAll('[data-bkdel]').forEach(b=>b.onclick=e=>{e.preventDefault();ref.set({members,bucketCustom:custom.filter(c=>c.id!=b.dataset.bkdel)},{merge:true}).catch(()=>{})})}
+ // recipes
+ let rc=0,LCOOK=store.get('cooked',{});const RC=['Все',...new Set(D.recipes.map(x=>x[0]))],CT=RC.length;
+ const cooked=()=>pairKey()?((pairDoc&&pairDoc.cooked)||{}):LCOOK;
+ const FV=firebase=>firebase.firestore.FieldValue;
+ function cookSet(k,v){const pk=pairKey();if(pk){fb.db.collection('pairs').doc(pk).set({members:pk.split('+'),cooked:{[k]:v==null?FV(firebase).delete():v}},{merge:true}).catch(()=>{})}else{if(v==null)delete LCOOK[k];else LCOOK[k]=v;store.set('cooked',LCOOK);drawR()}}
+ const rL=()=>{const C=cooked();return rc==CT?D.recipes.filter(x=>C[x[1]]).sort((a,b)=>C[b[1]].at-C[a[1]].at):D.recipes.filter(x=>!C[x[1]]&&(!rc||x[0]==RC[rc]))};
+ const phSrc=id=>id.startsWith('data:')?id:((photos.find(p=>p.id==id)||{}).thumb||'');
+ function drawR(){const el=$('rlist');if(!el)return;chips($('rc'),[...RC,'Мы приготовили ✓'],rc,i=>{rc=i;drawR()});$('rgo').parentNode.style.display=rc==CT?'none':'';const C=cooked(),L=rL();
+  el.innerHTML=L.length?L.map(x=>{const c=C[x[1]];return `<div data-k="${esc(x[1])}"><div class="mh"><span>${esc(x[0])} · ⏱ ${x[2]} мин · ≈ ${x[3]} €</span>${c?'':`<button data-ck title="Мы приготовили">✓</button>`}</div><b style="font-size:18px">${esc(x[1])}</b>
+   ${c?`<p class="stat" style="margin:0;text-align:left">Приготовили ${fmtD(c.at)}</p><div class="rph">${(c.ph||[]).filter(phSrc).map(id=>`<span><img src="${esc(phSrc(id))}" alt="" data-ro="${esc(id)}"><button data-rx="${esc(id)}" aria-label="убрать">✕</button></span>`).join('')}<label class="rad">＋ Фото<input type="file" accept="image/*" multiple hidden data-rf></label></div>`:''}
+   <details class="parts"><summary>▾ Рецепт</summary><p style="margin:6px 0 2px"><b>Продукты:</b></p><ul style="margin:0;padding-left:20px">${x[4].map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p style="margin:8px 0 2px"><b>Как готовить:</b></p><ol style="margin:0;padding-left:20px">${x[5].map(i=>'<li>'+esc(i)+'</li>').join('')}</ol>${x[6]?`<p style="margin:8px 0 0">💞 ${esc(x[6])}</p>`:''}</details>
+   ${c?`<button data-unck style="justify-self:start">↩ Вернуть в рецепты</button>`:''}</div>`}).join(''):`<p class="msg">${rc==CT?'Пока пусто. Нажми ✓ у рецепта, который вы приготовили, — он переедет сюда.':'Все рецепты этого раздела уже приготовлены 🎉'}</p>`}
+ window.__drawR=drawR;
+ $('rlist').onclick=e=>{const card=e.target.closest('[data-k]');if(!card)return;const k=card.dataset.k,C=cooked();
+  if(e.target.closest('[data-ck]')){cookSet(k,{at:Date.now(),ph:[]});return}
+  if(e.target.closest('[data-unck]')){if(confirm('Вернуть рецепт в общий список? Фото останутся в альбоме.'))cookSet(k,null);return}
+  const rx=e.target.closest('[data-rx]');if(rx){const id=rx.dataset.rx,pk=pairKey();if(pk)fb.db.collection('pairs').doc(pk).set({members:pk.split('+'),cooked:{[k]:{ph:FV(firebase).arrayRemove(id)}}},{merge:true}).catch(()=>{});else{LCOOK[k].ph=LCOOK[k].ph.filter(x=>x!=id);store.set('cooked',LCOOK);drawR()}return}
+  const ro=e.target.closest('[data-ro]');if(ro&&!ro.dataset.ro.startsWith('data:')&&photos.find(p=>p.id==ro.dataset.ro))openPhoto(ro.dataset.ro)};
+ $('rlist').addEventListener('change',async e=>{const inp=e.target;if(!inp.matches('[data-rf]'))return;const k=inp.closest('[data-k]').dataset.k,fs=[...inp.files],pk=pairKey();
+  for(const f of fs){try{if(pk){const members=pk.split('+'),full=await shrink(f,1280,.72),thumb=await shrink(f,360,.7),id=fb.db.collection('photos').doc().id;
+    await fb.db.collection('photoFull').doc(id).set({members,data:full});await fb.db.collection('photos').doc(id).set({pair:pk,members,by:me,at:Date.now(),date:Date.now(),caption:'🍳 '+k,thumb});
+    await fb.db.collection('pairs').doc(pk).set({members,cooked:{[k]:{ph:FV(firebase).arrayUnion(id)}}},{merge:true})}
+   else{const t=await shrink(f,360,.7);LCOOK[k].ph=[...(LCOOK[k].ph||[]),t];store.set('cooked',LCOOK);drawR()}}catch(err){alert('Не получилось загрузить фото')}}});
+ $('rgo').onclick=()=>{const L=rL();if(!L.length)return;const x=rnd(L),el=[...$('rlist').children].find(c=>c.dataset.k==x[1]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')};
+ drawR();
  drawAlbum();drawCal();drawBucket();drawMood();
  // ---------- games hub ----------
  const HUB=[['Разговоры и откровенность',[['cards','🃏','Войди аккуратно','2000 вопросов и заданий','#7a0f2e,#e0244f'],['truth','🔥','Правда или действие','от милого до 18+','#4a0d22,#b3122f'],['who','👉','Кто из нас?','показываем пальцем','#5b1a3a,#c2456b'],['never','🙊','Я никогда не…','признания и истории','#3a1030,#8a2a5c']]],
