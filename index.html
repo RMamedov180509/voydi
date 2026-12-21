@@ -161,6 +161,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 #remind{max-width:640px;margin:8px auto 0;padding:12px 44px 12px 16px;background:#e0244f33;border:1px solid #ff5c7a66;border-radius:16px;position:relative;width:calc(100% - 32px)}#remind[hidden]{display:none}#remind button{position:absolute;right:6px;top:6px;min-height:36px;width:36px;padding:0;background:none;font-size:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.ph{padding:0;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:1;background:var(--sf2)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph span{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:12px;background:linear-gradient(transparent,#000a);text-align:left}
 #phview{position:fixed;inset:0;z-index:55;background:#000e;display:grid;place-items:center;padding:16px}#phview[hidden]{display:none}#phview div{display:grid;gap:12px;max-width:100%;justify-items:center}#phview img{max-width:100%;max-height:72vh;border-radius:16px}#phview p{margin:0;color:var(--mute);text-align:center}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.cd div{background:var(--sf2);border-radius:16px;padding:12px 4px}.cd b{display:block;font:700 clamp(26px,8vw,40px)/1 Unbounded,sans-serif;color:#ff5c7a}.cd span{font-size:12px;color:var(--mute)}.meet{border:1px solid #ff5c7a55}
 .bar{height:12px;background:var(--sf2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .bk{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid #ffffff10;cursor:pointer}.bk input{width:22px;height:22px;flex:none;accent-color:#e0244f}.bk span{flex:1;display:grid}.bk small{color:var(--mute);font-size:12px}.bk.done span{color:var(--mute);text-decoration:line-through}.bk button{min-height:32px;width:32px;padding:0;background:none;font-size:20px}
 </style>
@@ -187,7 +188,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['pair','Наша пара','дни вместе и вишлисты'],['capsule','Капсула времени','письма в будущее'],['album','Фотоальбом','наши фото'],['calendar','Календарь','даты и напоминания'],['bucket','Дела вместе','100 дел за жизнь'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
+const G=[['account','Профиль','фото, имя, ID, пара'],['cards','Войди аккуратно','вопросы и задания, 4 уровня'],['truth','Правда или действие','до 18+, действия — в жизни'],['date','Случайное свидание','недорого и рядом'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания и истории'],['coupons','Жребий дня','кто сегодня выбирает и делает'],['play','Живые игры','челленджи для пар'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['pair','Наша пара','таймер до встречи, дни вместе, вишлисты'],['capsule','Капсула времени','письма в будущее'],['album','Фотоальбом','наши фото'],['calendar','Календарь','даты и напоминания'],['bucket','Дела вместе','100 дел за жизнь'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
 $('links').innerHTML=G.map(g=>`<a href="#${g[0]}" data-g="${g[0]}">${g[1]}<small>${g[2]}</small></a>`).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
 $('burg').onclick=()=>menu(true);$('dim').onclick=()=>menu(false);
@@ -354,6 +355,10 @@ function start(D){
   if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;drawPair();drawBucket();drawCal();remind()},()=>{});
    unsubW=fb.db.collection('wishes').where('members','array-contains',me).onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.pair==pk).sort((a,b)=>a.at-b.at);drawPair()},()=>{})}
   drawPair();drawBucket()}
+ function tickMeet(){const el=$('meetcd'),t=pairDoc&&pairDoc.meetAt;if(!el||!t)return;let ms=t-Date.now();if(ms<=0){el.innerHTML='<b>Встреча!</b>';return}
+  const d=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/36e5),mm=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);
+  el.innerHTML=[[d,plural(d,'день','дня','дней')],[hh,'час.'],[mm,'мин.'],[ss,'сек.']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}
+ setInterval(tickMeet,1000);
  function milestones(since){const now=Date.now(),out=[],s=new Date(since);
   for(const n of [100,200,300,500,1000,1500,2000,2500,3000,5000]){const t=since+n*DAY;if(t>now)out.push([t,n+' '+plural(n,'день','дня','дней')+' вместе'])}
   for(let y=1;y<60;y++){const d=new Date(s);d.setFullYear(s.getFullYear()+y);if(d>now){out.push([+d,y+' '+plural(y,'год','года','лет')+' вместе']);break}}
@@ -363,7 +368,10 @@ function start(D){
   if(!fb||!me){el.innerHTML='<p class="msg"><a href="#account">Войди в профиль</a>, чтобы открыть страницу пары.</p>';return}
   if(!pk){el.innerHTML='<p class="msg">Сначала станьте парой: <a href="#account">отправь заявку по ID</a> в профиле.</p>';return}
   const since=pairDoc&&pairDoc.since,ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName=='INPUT')return;
-  let h=`<div class="box"><h2>${esc(nick(me))} + ${esc(nick(partId))}</h2>`;
+  const meet=pairDoc&&pairDoc.meetAt,toLoc=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+  let h=`<div class="box meet"><h2>До встречи</h2>${meet&&meet>Date.now()?`<div id="meetcd" class="cd"></div><p class="msg" style="text-align:center">${fmtD(meet)}, ${new Date(meet).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</p>`:meet?'<p class="msg">Встреча уже наступила 💞 Поставь дату следующей.</p>':'<p class="msg">Поставь дату и время встречи — тут будет обратный отсчёт.</p>'}
+  <label>Когда встречаемся<input id="meetin" type="datetime-local" value="${meet?toLoc(meet):''}"></label><div class="row"><button id="meetgo" class="pri">Сохранить</button>${meet?'<button id="meetclr">Убрать</button>':''}</div></div>
+  <div class="box"><h2>${esc(nick(me))} + ${esc(nick(partId))}</h2>`;
   if(since){const days=Math.floor((Date.now()-since)/DAY),s=new Date(since),n=new Date();let y=n.getFullYear()-s.getFullYear(),mo=n.getMonth()-s.getMonth(),dd=n.getDate()-s.getDate();if(dd<0){mo--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(mo<0){y--;mo+=12}
    h+=`<div class="days"><b>${days}</b><span>${plural(days,'день','дня','дней')} вместе</span></div><p class="msg" style="text-align:center">${y?y+' '+plural(y,'год','года','лет')+' ':''}${mo?mo+' '+plural(mo,'месяц','месяца','месяцев')+' ':''}${dd} ${plural(dd,'день','дня','дней')} · с ${fmtD(since)}</p>
    <div class="ms">${milestones(since).map(([t,l])=>{const d=Math.ceil((t-Date.now())/DAY);return `<div><b>${esc(l)}</b><span>${fmtD(t)} · через ${d} ${plural(d,'день','дня','дней')}</span></div>`}).join('')}</div>`}
@@ -376,6 +384,9 @@ function start(D){
   <div class="box"><h2>Вишлист: ${esc(nick(partId))}</h2>${theirs.map(w=>item(w,0)).join('')||'<p class="msg">Пока пусто.</p>'}</div>`;
   el.innerHTML=h;
   const pref=fb.db.collection('pairs').doc(pk),members=pk.split('+'),W=fb.db.collection('wishes');
+  $('meetgo').onclick=async()=>{const v=$('meetin').value;if(!v)return;await pref.set({members,meetAt:+new Date(v)},{merge:true}).catch(()=>{})};
+  if($('meetclr'))$('meetclr').onclick=()=>pref.set({members,meetAt:null},{merge:true}).catch(()=>{});
+  tickMeet();
   $('sincego').onclick=async()=>{const v=$('since').value;if(!v)return;const [y,m,d]=v.split('-').map(Number);await pref.set({members,since:+new Date(y,m-1,d)},{merge:true}).catch(()=>{})};
   $('wadd').onclick=async()=>{const t=$('wt').value.trim(),l=$('wl').value.trim();if(!t)return;$('wt').value='';$('wl').value='';await W.add({pair:pk,members,owner:me,title:t,link:/^https:\/\//.test(l)?l:'',reservedBy:null,at:Date.now()}).catch(()=>{})};
   el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>W.doc(b.dataset.wdel).delete().catch(()=>{}));
@@ -450,7 +461,7 @@ function start(D){
  const daysTo=t=>{const t0=new Date();t0.setHours(0,0,0,0);return Math.round((t-t0)/DAY)};
  function allEvents(){const L=events.map(e=>({...e,when:nextOcc(e)}));const since=pairDoc&&pairDoc.since;if(since){const s=new Date(since);L.push({id:'_ann',title:'Годовщина отношений',yearly:true,auto:1,date:`${s.getFullYear()}-${s.getMonth()+1}-${s.getDate()}`,when:nextOcc({date:`${s.getFullYear()}-${s.getMonth()+1}-${s.getDate()}`,yearly:true})})}
   return L.filter(e=>daysTo(e.when)>=0).sort((a,b)=>a.when-b.when)}
- function remind(){const soon=allEvents().filter(e=>daysTo(e.when)<=1);const b=$('remind');if(!b)return;if(!soon.length||store.get('remindSeen','')==new Date().toDateString()+soon.map(e=>e.id).join()){b.hidden=true;return}
+ function remind(){const mt=pairDoc&&pairDoc.meetAt,md=mt&&daysTo(new Date(new Date(mt).setHours(0,0,0,0)));const soon=allEvents().concat(mt&&md>=0&&md<=1?[{id:'_meet'+mt,title:'Встреча 💞',when:new Date(new Date(mt).setHours(0,0,0,0))}]:[]).filter(e=>daysTo(e.when)<=1);const b=$('remind');if(!b)return;if(!soon.length||store.get('remindSeen','')==new Date().toDateString()+soon.map(e=>e.id).join()){b.hidden=true;return}
   b.innerHTML=soon.map(e=>`<b>${daysTo(e.when)?'Завтра':'Сегодня'}:</b> ${esc(e.title)}`).join('<br>')+'<button id="remx" aria-label="Закрыть">×</button>';b.hidden=false;$('remx').onclick=()=>{store.set('remindSeen',new Date().toDateString()+soon.map(e=>e.id).join());b.hidden=true}}
  function drawCal(){const el=$('calbox');if(!el)return;const pk=pairKey();
   if(!fb||!me)return el.innerHTML='<p class="msg"><a href="#account">Войди в профиль</a>, чтобы вести общий календарь.</p>';
