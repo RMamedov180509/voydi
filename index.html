@@ -140,7 +140,8 @@ section{display:none;gap:16px}section.show{display:grid}
 <section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
 <div class="box" id="acc"><p class="msg">Загружаю профиль…</p></div></section>
 
-<style>.mv{display:grid;gap:10px}.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}.star{min-height:40px;width:40px;padding:0;font-size:22px;background:none;color:#ffd88a}.star.on{color:#ffd88a}
+<style>.mv{display:grid;gap:10px}.mv>div.hl{animation:hl 2.4s}@keyframes hl{0%,60%{border-color:#ff5c7a;box-shadow:0 0 0 3px #ff5c7a88}}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}.star{min-height:40px;width:40px;padding:0;font-size:22px;background:none;color:#ffd88a}.star.on{color:#ffd88a}
 .parts summary::-webkit-details-marker{display:none}.parts summary{list-style:none;cursor:pointer;color:var(--mute);font-weight:700;font-size:14px;padding:4px 0}.parts a{display:block;color:var(--ink);text-decoration:none;padding:8px 0;border-top:1px solid #ffffff10;font-size:15px}.parts small{color:#ff5c7a;font-weight:800;margin-right:6px}
 .fv{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;background:var(--sf2);border-radius:14px;padding:10px;margin-top:6px}.fv label{display:grid;gap:4px;font-size:12px;color:var(--mute);font-weight:700}.fv input{padding:8px 10px}.fv button{grid-column:1/-1;min-height:40px}.fv small{grid-column:1/-1;color:var(--mute)}
 .mv .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.mv>div{display:grid;gap:4px;background:var(--sf);border:1px solid #ff5c7a33;border-radius:18px;padding:14px 16px;color:inherit;text-decoration:none}
@@ -148,7 +149,6 @@ section{display:none;gap:16px}section.show{display:grid}
 .mv b{font-size:17px}.mv span{color:#ff8fa3;font-size:13px;font-weight:700}.mv p{margin:0;color:var(--mute);font-size:15px}</style>
 <section id="movies"><p class="lead">Только фильмы и сериалы с 2000 года с очень хорошими отзывами. Кнопка под фильмом откроет его страницу на Кинопоиске.</p>
 <div class="chips" id="mk"></div><div class="chips" id="mg"></div>
-<div class="big" id="mbox" style="min-height:170px"><small id="mtag">Случайный выбор</small><p id="mtxt">Не можете выбрать? Нажмите кнопку</p><em id="mdesc" style="position:static;display:block;margin-top:10px;font-size:15px"></em></div>
 <div class="row"><button class="pri" id="mgo">Что посмотреть?</button></div><div class="mv" id="mlist"></div></section>
 <style>.days{text-align:center}.days b{display:block;font:700 64px/1 Unbounded,sans-serif;color:#ff5c7a}.days span{color:var(--mute)}
 .ms{display:grid;gap:8px}.ms div,.wi{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sf2);border-radius:14px;padding:12px 14px}.ms div{display:grid;gap:2px}.ms span,.wi small{color:var(--mute);font-size:13px;display:block}
@@ -292,8 +292,7 @@ function start(D){
    if(t){while(p.length<3)p.unshift(0);t=p.map((v,i)=>i?String(v).padStart(2,'0'):String(v)).join(':')}document.activeElement.blur();favSet(k,{t,n:card.querySelector('[data-n]').value.trim(),at:Date.now()})}};
  const drawMG=()=>chips($('mg'),mgen(),0,i=>{mg=i;drawM()});
  chips($('mk'),['Фильмы','Сериалы','Избранное ★'],0,i=>{mk=i;mg=0;drawMG();drawM()});drawMG();drawM();
- $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);$('mtag').textContent=x[1]+' · '+x[3];$('mtxt').textContent=mtitle(x);const parts=x[9]||[],f=favs()[x[2]];$('mdesc').innerHTML=esc(x[4])+`<br><a class="watchbtn" href="${mlink(x)}" target="_blank" rel="noopener">${RU?KPT:JWT} →</a> <button class="star ${f?'on':''}" id="mstar" aria-label="Избранное">${f?'★':'☆'}</button>`+(parts.length?`<details class="parts" style="text-align:left;margin-top:12px"><summary>▾ ${PARTS} (${parts.length})</summary>${parts.map(p=>`<a href="${mlink(p)}" target="_blank" rel="noopener"><small>${p[3]}</small> ${esc(mtitle(p))} →</a>`).join('')}</details>`:'');
-  $('mstar').onclick=()=>{const F=favs(),on=!F[x[2]];favSet(x[2],on?{t:'',n:'',at:Date.now()}:null);$('mstar').textContent=on?'★':'☆';$('mstar').classList.toggle('on',on)};pop($('mbox'))};
+ $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);const el=[...$('mlist').children].find(c=>c.dataset.k==x[2]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')};
  // ---------- accounts, pair, lots, owner (Firebase) ----------
  const ADMIN='ramalmamedov1805@gmail.com';
  let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';
