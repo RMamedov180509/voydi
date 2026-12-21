@@ -290,6 +290,7 @@ function start(D){
   if(e.target.closest('[data-fav]')){favSet(k,F[k]?null:{t:'',n:'',at:Date.now()});return}
   if(e.target.closest('[data-save]')){let t=card.querySelector('[data-t]').value.trim().replace(/[^\d:]/g,'');const p=t.split(':').map(Number);if(t&&(p.some(isNaN)||p.length>3)){card.querySelector('[data-t]').value='';return}
    if(t){while(p.length<3)p.unshift(0);t=p.map((v,i)=>i?String(v).padStart(2,'0'):String(v)).join(':')}document.activeElement.blur();favSet(k,{t,n:card.querySelector('[data-n]').value.trim(),at:Date.now()})}};
+ $('mlist').addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-t]'))return;const d=t.value.replace(/\D/g,'').slice(0,6);t.value=(d.match(/.{1,2}/g)||[]).join(':')});
  const drawMG=()=>chips($('mg'),mgen(),0,i=>{mg=i;drawM()});
  chips($('mk'),['Фильмы','Сериалы','Избранное ★'],0,i=>{mk=i;mg=0;drawMG();drawM()});drawMG();drawM();
  $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);const el=[...$('mlist').children].find(c=>c.dataset.k==x[2]);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')};
