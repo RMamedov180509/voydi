@@ -182,6 +182,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 .gc::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#ffffff14}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto;width:100%}.ttt button{aspect-ratio:1;font:700 44px Unbounded,sans-serif;background:var(--sf2);border-radius:18px;padding:0}
 .c4{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#7a0f2e;padding:8px;border-radius:18px;max-width:420px;margin:0 auto;width:100%}.c4 button{aspect-ratio:1;border-radius:50%;padding:0;min-height:0;background:#14060b}.c4 .a{background:#ff5c7a}.c4 .b{background:#ffd88a}
+.sea{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#0f2a4a;padding:4px;border-radius:12px;max-width:420px;margin:0 auto;width:100%}.sea button{aspect-ratio:1;padding:0;min-height:0;border-radius:4px;background:#173a63;font-size:13px;color:#fff}.sea button.ship{background:#c2456b}.sea button.hit{background:#ff5c7a}.sea button.miss{color:#8fb3e0}.sea.tap button[data-sh]:hover{background:#2a5a90}.sea button:disabled{opacity:1}
 .rps{display:flex;gap:10px;justify-content:center}.rps button{font-size:44px;width:88px;height:88px;border-radius:22px;background:var(--sf2)}.rps button.on{outline:3px solid #ff5c7a}
 .stat{text-align:center;color:var(--mute)}.stat b{color:var(--ink)}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.ach div{background:var(--sf2);border-radius:16px;padding:12px;display:grid;gap:4px;opacity:.45}.ach div.got{opacity:1;border:1px solid #ffd88a88}.ach em{font-style:normal;font-size:28px}.ach b{font-size:14px}.ach small{color:var(--mute);font-size:12px}
@@ -539,13 +540,13 @@ function start(D){
  drawAlbum();drawCal();drawBucket();drawMood();
  // ---------- games hub ----------
  const HUB=[['Разговоры и откровенность',[['cards','🃏','Войди аккуратно','2000 вопросов и заданий','#7a0f2e,#e0244f'],['truth','🔥','Правда или действие','от милого до 18+','#4a0d22,#b3122f'],['who','👉','Кто из нас?','показываем пальцем','#5b1a3a,#c2456b'],['never','🙊','Я никогда не…','признания и истории','#3a1030,#8a2a5c']]],
-  ['Онлайн вдвоём',[['mini:ttt','❌','Крестики-нолики','играйте с разных телефонов','#1f2a5a,#5b3fa8'],['mini:c4','🔴','Четыре в ряд','собери четыре фишки','#2a1a4a,#9b2d6b'],['mini:rps','✊','Камень, ножницы, бумага','кто первый до 5','#3b1f4f,#c2456b']]],
+  ['Онлайн вдвоём',[['mini:ttt','❌','Крестики-нолики','играйте с разных телефонов','#1f2a5a,#5b3fa8'],['mini:c4','🔴','Четыре в ряд','собери четыре фишки','#2a1a4a,#9b2d6b'],['mini:rps','✊','Камень, ножницы, бумага','кто первый до 5','#3b1f4f,#c2456b'],['mini:croc','🐊','Крокодил','один рисует, второй угадывает','#0f3a2a,#2a8a5a'],['mini:sea','🚢','Морской бой','потопи флот партнёра','#0f2a4a,#2a6aa8']]],
   ['Случай и движение',[['coupons','🎲','Жребий дня','кто сегодня делает','#5a2a0f,#d0632a'],['play','🧦','Живые игры','челленджи для пар','#0f3a3a,#2a8a7a']]]];
  $('hub').innerHTML=HUB.map(([h,L])=>`<div class="shelf"><h2>${h}</h2><div class="rail">${L.map(([id,e,t,d,c])=>`<a class="gc" href="#${id.split(':')[0]}" data-mini="${id.split(':')[1]||''}" style="background:linear-gradient(135deg,${c})"><em>${e}</em><div><b>${t}</b><br><small>${d}</small></div></a>`).join('')}</div></div>`).join('');
  $('hub').addEventListener('click',e=>{const a=e.target.closest('[data-mini]');if(a&&a.dataset.mini){miniSel=a.dataset.mini;drawMini()}});
  document.querySelectorAll('.rail').forEach(r=>r.addEventListener('wheel',e=>{if(r.scrollWidth<=r.clientWidth)return;e.preventDefault();r.scrollBy({left:(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*1.2,behavior:'auto'})},{passive:false}));
  // ---------- mini games ----------
- let miniSel='ttt',gstate={},unsubG=[];const MG=[['ttt','Крестики-нолики'],['c4','Четыре в ряд'],['rps','Камень, ножницы, бумага']];
+ let miniSel='ttt',gstate={},unsubG=[];const MG=[['ttt','Крестики-нолики'],['c4','Четыре в ряд'],['rps','Камень, ножницы, бумага'],['croc','Крокодил'],['sea','Морской бой']];
  let local=store.get('mini',{});
  const online=()=>!!pairKey();
  function subGames(pk){unsubG.forEach(f=>f());unsubG=[];gstate={};if(pk)MG.forEach(([k])=>unsubG.push(fb.db.collection('games').doc(pk+'_'+k).onSnapshot(s=>{gstate[k]=s.exists?s.data():null;drawMini()},()=>{})));drawMini()}
@@ -553,12 +554,14 @@ function start(D){
  const pn=id=>online()?nick(id):name(+id);
  const gget=k=>online()?gstate[k]:local[k];
  async function gset(k,v){if(online()){const pk=pairKey();await fb.db.collection('games').doc(pk+'_'+k).set({...v,members:pk.split('+')}).catch(()=>{})}else{local[k]=v;store.set('mini',local);drawMini()}}
- const fresh=k=>{const [a,b]=P2(),first=Math.random()<.5?a:b,old=gget(k)||{},wins=old.wins||{};return k=='ttt'?{b:'.........',turn:first,x:first,win:null,wins}:k=='c4'?{b:'.'.repeat(42),turn:first,a:first,win:null,wins}:{picks:{},score:old.score||{},round:(old.round||0)+1,wins}};
+ const fresh=k=>{const [a,b]=P2(),first=Math.random()<.5?a:b,old=gget(k)||{},wins=old.wins||{};return k=='ttt'?{b:'.........',turn:first,x:first,win:null,wins}:k=='c4'?{b:'.'.repeat(42),turn:first,a:first,win:null,wins}:k=='croc'?{drawer:old.drawer?(old.drawer==a?b:a):first,word:cWord(),strokes:[],guesses:[],win:null,ok:old.ok||0,round:(old.round||0)+1}:k=='sea'?{ships:{},ready:{},shots:{},turn:first,win:null,wins}:{picks:{},score:old.score||{},round:(old.round||0)+1,wins}};
  const tttWin=b=>{for(const [x,y,z] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[x]!='.'&&b[x]==b[y]&&b[y]==b[z])return b[x];return b.includes('.')?null:'draw'};
  const c4Win=b=>{const g=(r,c)=>r>=0&&r<6&&c>=0&&c<7?b[r*7+c]:'.';for(let r=0;r<6;r++)for(let c=0;c<7;c++){const v=g(r,c);if(v=='.')continue;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]])if([1,2,3].every(k=>g(r+dr*k,c+dc*k)==v))return v}return b.includes('.')?null:'draw'};
  function drawMini(){const el=$('minibox');if(!el)return;chips($('minisel'),MG.map(x=>x[1]),MG.findIndex(x=>x[0]==miniSel),i=>{miniSel=MG[i][0];drawMini()});
   $('minimode').textContent=online()?`Онлайн с ${nick(partId)}: каждый ходит со своего телефона.`:'Сейчас игра на одном телефоне по очереди. Станьте парой в профиле, чтобы играть с разных телефонов.';
   const k=miniSel;let g=gget(k);const [A,B]=P2(),mine=id=>!online()||id==me;
+  if(k=='croc'||k=='sea'){if(!g){el.dataset.v='';el.innerHTML=`<p class="stat">Игра ещё не начата</p><button class="pri" id="gnew">Начать</button>`;$('gnew').onclick=()=>gset(k,fresh(k));return}return k=='croc'?drawCroc(el,g,A,B,mine):drawSea(el,g,A,B)}
+  el.dataset.v='';
   if(!g||(k!='rps'&&!g.b)){el.innerHTML=`<p class="stat">Игра ещё не начата</p><button class="pri" id="gnew">Начать</button>`;$('gnew').onclick=()=>gset(k,fresh(k));return}
   const wins=g.wins||{},score=`<p class="stat">Победы: <b>${esc(pn(A))}</b> ${wins[A]||0} · <b>${esc(pn(B))}</b> ${wins[B]||0}</p>`;
   if(k=='ttt'){const sym=id=>id==g.x?'X':'O',st=g.win?(g.win=='draw'?'Ничья!':'Победа: '+pn(g.win)):'Ходит: '+pn(g.turn)+' ('+sym(g.turn)+')';
@@ -576,6 +579,55 @@ function start(D){
    el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(picks[who])return;gset(k,{...g,picks:{...picks,[who]:b.dataset.p}})});
    if($('rnext'))$('rnext').onclick=()=>{const ns={...sc};if(picks[A]!=picks[B]){const w=beats[picks[A]]==picks[B]?A:B;ns[w]=(ns[w]||0)+1}const nw={...wins};let fin=null;for(const p of [A,B])if((ns[p]||0)>=5)fin=p;if(fin){nw[fin]=(nw[fin]||0)+1;alert('Матч выиграл(а) '+pn(fin)+'!');gset(k,{picks:{},score:{},round:1,wins:nw})}else gset(k,{...g,picks:{},score:ns,round:(g.round||1)+1})}}
   $('gnew').onclick=()=>gset(k,fresh(k))}
+
+ // ---------- crocodile ----------
+ const CW='кот собака дом машина солнце луна звезда дерево цветок рыба птица самолёт корабль поезд велосипед мяч часы очки шапка зонт ключ замок книга телефон телевизор компьютер гитара барабан пианино торт пицца бургер мороженое банан яблоко арбуз морковь гриб кактус ёлка снеговик подарок свеча сердце кольцо корона ракета робот привидение дракон единорог динозавр слон жираф змея черепаха улитка паук бабочка пчела сова пингвин медведь заяц лиса лошадь корова свинья курица утка кит акула осьминог краб мост гора вулкан остров пляж палатка костёр облако дождь радуга молния снежинка ветер лестница окно дверь кровать диван лампа ванна зубная_щётка расчёска ножницы карандаш кисть фотоаппарат наушники рюкзак чемодан шарик воздушный_змей качели паровоз светофор трактор вертолёт якорь маяк флаг зеркало носок ботинок платье галстук перчатка поцелуй объятие свидание кино попкорн кофе чай вино сыр яйцо бутерброд суши лапша блины бабочка_на_шее ангел дьявол пират ковбой король русалка волшебник ведьма скелет зомби вампир'.split(' ').map(w=>w.replace(/_/g,' '));
+ const cWord=()=>rnd(CW);
+ const CCOL=['#ffffff','#ff5c7a','#ffd88a','#5bd39a','#5aa8ff','#14060b'];let cCol=0,cW=6,cDraft=null;
+ const cNorm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я ]/g,'').replace(/\s+/g,' ').trim();
+ function gupd(k,patch,push){if(online()){const pk=pairKey(),o={...patch,members:pk.split('+')};if(push)for(const f in push)o[f]=firebase.firestore.FieldValue.arrayUnion(push[f]);fb.db.collection('games').doc(pk+'_'+k).set(o,{merge:true}).catch(()=>{})}else{const g={...(local[k]||{}),...patch};if(push)for(const f in push)g[f]=[...(g[f]||[]),push[f]];local[k]=g;store.set('mini',local);drawMini()}}
+ function cPaint(cv,strokes){const x=cv.getContext('2d'),W=cv.width;x.fillStyle='#2a0a16';x.fillRect(0,0,W,W);x.lineCap=x.lineJoin='round';
+  for(const s of strokes){const [,c,w,pts]=s.split('|');const P=pts.split(' ').map(p=>p.split(',').map(n=>+n*W/1000));x.strokeStyle=CCOL[+c];x.lineWidth=+w*W/400;x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(P.length==1)x.lineTo(P[0][0]+.1,P[0][1]);x.stroke()}}
+ function drawCroc(el,g,A,B,mine){const D=g.drawer,G=D==A?B:A,iDraw=mine(D),iGuess=online()?me==G:true,strokes=g.strokes||[],gs=g.guesses||[],v='croc'+g.round;
+  if(el.dataset.v!=v){el.dataset.v=v;el.innerHTML=`<p class="stat" id="cst"></p><div id="cword"></div><canvas id="ccv" width="900" height="900" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:18px;touch-action:none;margin:0 auto;display:block;background:#2a0a16;border:2px solid #7a0f2e"></canvas><div id="ctools"></div><div id="cguess"></div><div id="clog" class="stat"></div><p class="stat" id="cok"></p><button id="gnew">Новое слово / начать заново</button>`;
+   const cv=$('ccv');let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*1000)]};
+   cv.onpointerdown=e=>{const g=gget('croc');if(!g||g.win||!mine(g.drawer))return;cv.setPointerCapture(e.pointerId);cur=[pt(e)]};
+   cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<6)return;cur.push(p);const x=cv.getContext('2d'),W=cv.width;x.strokeStyle=CCOL[cCol];x.lineWidth=cW*W/400;x.lineCap='round';x.beginPath();x.moveTo(l[0]*W/1000,l[1]*W/1000);x.lineTo(p[0]*W/1000,p[1]*W/1000);x.stroke()};
+   const end=()=>{if(!cur)return;const st=Date.now().toString(36)+'|'+cCol+'|'+cW+'|'+cur.map(p=>p.join(',')).join(' ');cur=null;cDraft=st;gupd('croc',{},{strokes:st})};cv.onpointerup=end;cv.onpointercancel=end;
+   $('gnew').onclick=()=>{const g=gget('croc')||{};gset('croc',{...fresh('croc'),drawer:g.drawer||fresh('croc').drawer,round:(g.round||0)+1,ok:g.ok||0})}}
+  cPaint($('ccv'),strokes);
+  $('cst').innerHTML=g.win?`<b>Угадано! Это было: «${esc(g.word)}»</b>`:`Рисует <b>${esc(pn(D))}</b>, угадывает <b>${esc(pn(G))}</b>`;
+  $('cword').innerHTML=g.win?`<button class="pri" id="cnext">Следующий раунд (рисует ${esc(pn(G))})</button>`:iDraw&&online()?`<p class="stat">Нарисуй: <b style="font-size:22px">${esc(g.word)}</b></p>`:!online()?`<button id="cshow">👁 Показать слово (только рисующему)</button>`:'';
+  if($('cshow'))$('cshow').onclick=e=>{e.target.outerHTML=`<p class="stat">Нарисуй: <b style="font-size:22px">${esc(g.word)}</b></p>`};
+  if($('cnext'))$('cnext').onclick=()=>gset('croc',{drawer:G,word:cWord(),strokes:[],guesses:[],win:null,ok:g.ok||0,round:(g.round||1)+1});
+  $('ctools').innerHTML=iDraw&&!g.win?`<div class="chips" style="justify-content:center">${CCOL.map((c,i)=>`<button data-cc="${i}" title="${i==5?'ластик':''}" style="width:38px;height:38px;border-radius:50%;padding:0;background:${c};${i==cCol?'outline:3px solid #ff5c7a;':''}">${i==5?'🧽':''}</button>`).join('')}<button data-cw="3">тонко</button><button data-cw="8">толсто</button><button id="cundo">↶</button><button id="cclr">🗑</button>${online()?'':'<button class="pri" id="cyes">Угадали ✓</button>'}</div>`:'';
+  $('ctools').querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{cCol=+b.dataset.cc;drawMini()});
+  $('ctools').querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>{cW=+b.dataset.cw});
+  if($('cundo'))$('cundo').onclick=()=>gupd('croc',{strokes:strokes.slice(0,-1)});
+  if($('cclr'))$('cclr').onclick=()=>gupd('croc',{strokes:[]});
+  if($('cyes'))$('cyes').onclick=()=>gupd('croc',{win:G,ok:(g.ok||0)+1});
+  const gEl=$('cguess');if(!g.win&&iGuess&&!iDraw){if(!$('cin')){gEl.innerHTML=`<div style="display:flex;gap:8px"><input id="cin" placeholder="Твой ответ…" style="flex:1"><button class="pri" id="cgo">Ответ</button></div>`;
+    const go=()=>{const t=$('cin').value.trim();if(!t)return;const gg=gget('croc');if(!gg||gg.win)return;$('cin').value='';const ok=cNorm(t)==cNorm(gg.word);gupd('croc',ok?{win:me||G,ok:(gg.ok||0)+1}:{},{guesses:{by:me||G,t,at:Date.now()}})};$('cgo').onclick=go;$('cin').onkeydown=e=>{if(e.key=='Enter')go()}}}else gEl.innerHTML='';
+  $('clog').innerHTML=gs.length?'Варианты: '+gs.slice(-8).map(x=>'<s>'+esc(x.t)+'</s>').join(', '):'';
+  $('cok').textContent='Угадано слов вместе: '+(g.ok||0)}
+ // ---------- sea battle ----------
+ const SHIPS=[4,3,3,2,2,2,1,1,1,1];let seaDraft=null;
+ function seaRand(){for(;;){const b=Array(100).fill('.');let ok=true;for(let n=0;n<SHIPS.length&&ok;n++){const L=SHIPS[n],id='abcdefghij'[n];let placed=false;for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,r=Math.floor(Math.random()*(h?10:11-L)),c=Math.floor(Math.random()*(h?11-L:10));const cells=[...Array(L)].map((_,i)=>h?r*10+c+i:(r+i)*10+c);if(cells.every(i=>{const R=Math.floor(i/10),C=i%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=R+dr,cc=C+dc;if(rr>=0&&rr<10&&cc>=0&&cc<10&&b[rr*10+cc]!='.')return false}return true})){cells.forEach(i=>b[i]=id);placed=true}}ok=placed}if(ok)return b.join('')}}
+ const seaGrid=(ships,shots,show,click)=>`<div class="sea${click?' tap':''}">${[...Array(100)].map((_,i)=>{const s=shots[i]||'.',ship=ships&&ships[i]!='.';return `<button ${click&&s=='.'?`data-sh="${i}"`:'disabled'} class="${s=='x'?'hit':s=='o'?'miss':show&&ship?'ship':''}">${s=='x'?'✕':s=='o'?'•':''}</button>`}).join('')}</div>`;
+ function drawSea(el,g,A,B){el.dataset.v='sea';if(!online()){el.innerHTML=`<p class="stat">Морской бой играется с двух телефонов. Станьте парой в профиле.</p>`;return}
+  const E=me==A?B:A,ships=g.ships||{},ready=g.ready||{},shots=g.shots||{},wins=g.wins||{},score=`<p class="stat">Победы: <b>${esc(pn(A))}</b> ${wins[A]||0} · <b>${esc(pn(B))}</b> ${wins[B]||0}</p>`;
+  if(!(ready[A]&&ready[B])){if(ready[me]){el.innerHTML=`<p class="stat"><b>Ты готов(а).</b> Ждём, пока ${esc(pn(E))} расставит корабли…</p>${seaGrid(ships[me],{},true)}${score}<button id="gnew">Новая партия</button>`}
+   else{seaDraft=seaDraft||seaRand();el.innerHTML=`<p class="stat">Расставь флот: 1×4, 2×3, 3×2, 4×1. ${ready[E]?esc(pn(E))+' уже готов(а).':''}</p>${seaGrid(seaDraft,{},true)}<div style="display:flex;gap:8px"><button id="smix" style="flex:1">🔀 Перемешать</button><button class="pri" id="sok" style="flex:1">Готов</button></div>${score}<button id="gnew">Новая партия</button>`;
+    $('smix').onclick=()=>{seaDraft=seaRand();drawMini()};$('sok').onclick=()=>{const d=seaDraft;seaDraft=null;gupd('sea',{ships:{[me]:d},ready:{[me]:true}})}}
+   $('gnew').onclick=()=>{seaDraft=null;gset('sea',fresh('sea'))};return}
+  const left=id=>{const s=ships[id],h=shots[id]||'';return [...s].filter((c,i)=>c!='.'&&h[i]!='x').length};
+  const st=g.win?(g.win==me?'🎉 Ты победил(а)!':'Победа: '+pn(g.win)):g.turn==me?'Твой ход — стреляй по полю '+pn(E):'Стреляет '+pn(E)+'…';
+  el.innerHTML=`<p class="stat"><b>${esc(st)}</b></p><p class="stat">Поле ${esc(pn(E))} · осталось палуб: ${left(E)}</p>${seaGrid(g.win?ships[E]:null,shots[E]||'',!!g.win,!g.win&&g.turn==me)}<p class="stat">Твоё поле · осталось палуб: ${left(me)}</p><div style="max-width:260px;margin:0 auto;width:100%">${seaGrid(ships[me],shots[me]||'',true)}</div>${score}<button id="gnew">Новая партия</button>`;
+  el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sh,s=ships[E];let h=[...(shots[E]||'.'.repeat(100))];if(h[i]!='.')return;const hit=s[i]!='.';h[i]=hit?'x':'o';
+   if(hit){const id=s[i],cells=[...s].map((c,j)=>c==id?j:-1).filter(j=>j>=0);if(cells.every(j=>h[j]=='x'))cells.forEach(j=>{const R=Math.floor(j/10),C=j%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=R+dr,cc=C+dc;if(rr>=0&&rr<10&&cc>=0&&cc<10&&h[rr*10+cc]=='.')h[rr*10+cc]='o'}})}
+   const hs=h.join(''),won=[...s].every((c,j)=>c=='.'||hs[j]=='x'),nw={...wins};if(won)nw[me]=(nw[me]||0)+1;
+   gupd('sea',{shots:{[E]:hs},turn:hit?me:E,win:won?me:null,wins:nw})});
+  $('gnew').onclick=()=>{seaDraft=null;gset('sea',fresh('sea'))}}
  drawMini();
  // ---------- promises ----------
  let proms=[],unsubPr=null;
