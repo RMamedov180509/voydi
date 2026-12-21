@@ -292,7 +292,8 @@ function start(D){
    if(t){while(p.length<3)p.unshift(0);t=p.map((v,i)=>i?String(v).padStart(2,'0'):String(v)).join(':')}document.activeElement.blur();favSet(k,{t,n:card.querySelector('[data-n]').value.trim(),at:Date.now()})}};
  const drawMG=()=>chips($('mg'),mgen(),0,i=>{mg=i;drawM()});
  chips($('mk'),['Фильмы','Сериалы','Избранное ★'],0,i=>{mk=i;mg=0;drawMG();drawM()});drawMG();drawM();
- $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);$('mtag').textContent=x[1]+' · '+x[3];$('mtxt').textContent=mtitle(x);$('mdesc').innerHTML=esc(x[4])+`<br><a class="watchbtn" href="${mlink(x)}" target="_blank" rel="noopener">${RU?KPT:JWT} →</a>`;pop($('mbox'))};
+ $('mgo').onclick=()=>{const L=mL();if(!L.length)return;const x=rnd(L);$('mtag').textContent=x[1]+' · '+x[3];$('mtxt').textContent=mtitle(x);const parts=x[9]||[],f=favs()[x[2]];$('mdesc').innerHTML=esc(x[4])+`<br><a class="watchbtn" href="${mlink(x)}" target="_blank" rel="noopener">${RU?KPT:JWT} →</a> <button class="star ${f?'on':''}" id="mstar" aria-label="Избранное">${f?'★':'☆'}</button>`+(parts.length?`<details class="parts" style="text-align:left;margin-top:12px"><summary>▾ ${PARTS} (${parts.length})</summary>${parts.map(p=>`<a href="${mlink(p)}" target="_blank" rel="noopener"><small>${p[3]}</small> ${esc(mtitle(p))} →</a>`).join('')}</details>`:'');
+  $('mstar').onclick=()=>{const F=favs(),on=!F[x[2]];favSet(x[2],on?{t:'',n:'',at:Date.now()}:null);$('mstar').textContent=on?'★':'☆';$('mstar').classList.toggle('on',on)};pop($('mbox'))};
  // ---------- accounts, pair, lots, owner (Firebase) ----------
  const ADMIN='ramalmamedov1805@gmail.com';
  let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';
