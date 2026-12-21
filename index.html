@@ -899,7 +899,7 @@ function start(D){
  // ---------- year planner ----------
  const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];window.__calTab='ev';let calYear=new Date().getFullYear();
  const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
- const calTabs=()=>`<div class="chips"><button data-ct="ev" class="${window.__calTab=='ev'?'on':''}">📌 События</button><button data-ct="year" class="${window.__calTab=='year'?'on':''}">📅 Год — когда мы свободны</button></div>`;
+ const calTabs=()=>`<div class="chips"><button data-ct="ev" class="${window.__calTab=='ev'?'on':''}">📌 События</button><button data-ct="year" class="${window.__calTab=='year'?'on':''}">📅 Календарь</button></div>`;
  addEventListener('hashchange',()=>{if(location.hash!='#calendar')document.body.classList.remove('wide');else if(window.__calTab=='year')document.body.classList.add('wide')});
  function wireCalTabs(){document.querySelectorAll('#calbox [data-ct]').forEach(b=>b.onclick=()=>{window.__calTab=b.dataset.ct;document.body.classList.toggle('wide',b.dataset.ct=='year');drawCal()})}
  function drawYear(el,pk){const days=(pairDoc&&pairDoc.days)||{},evs={};allEvents().forEach(e=>{const t=e.when;if(t.getFullYear()==calYear)evs[iso(t.getFullYear(),t.getMonth(),t.getDate())]=e.title});const td=new Date(),tiso=iso(td.getFullYear(),td.getMonth(),td.getDate());
