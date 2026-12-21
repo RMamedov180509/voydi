@@ -758,8 +758,8 @@ function start(D){
  addEventListener('hashchange',()=>{if(location.hash=='#chat'){const el=$('cmsgs');if(el)el.scrollTop=el.scrollHeight;markRead();if(window.Notification&&Notification.permission=='default')Notification.requestPermission().catch(()=>{})}});
  // ---------- calls (WebRTC, end-to-end encrypted P2P) ----------
  const ICE={iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}],iceCandidatePoolSize:4};let turnCache=null;
- async function iceCfg(){try{if(turnCache&&turnCache.exp>Date.now())return turnCache.cfg;const c=await fb.db.collection('config').doc('turn').get();const url=c.exists&&c.data().url;if(!url)return ICE;
-  const tok=await fb.auth.currentUser.getIdToken();const r=await fetch(url,{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return ICE;const j=await r.json();const cfg={iceServers:[...ICE.iceServers,...(j.iceServers?[].concat(j.iceServers):[])],iceCandidatePoolSize:4};turnCache={cfg,exp:Date.now()+6*3600e3};return cfg}catch(e){return ICE}}
+ async function iceCfg(){try{if(turnCache&&turnCache.exp>Date.now())return turnCache.cfg;let url='https://loverquest-turn.ramalmamedov1805.workers.dev';try{const c=await fb.db.collection('config').doc('turn').get();if(c.exists&&c.data().url)url=c.data().url}catch(e){}
+  const tok=await fb.auth.currentUser.getIdToken();const r=await fetch(url,{headers:{Authorization:'Bearer '+tok}});if(!r.ok)return ICE;const j=await r.json();const cfg={iceServers:[...ICE.iceServers,...(j.iceServers?[].concat(j.iceServers):[])],iceCandidatePoolSize:4};turnCache={cfg,exp:Date.now()+6*3600e3};window.__turnOK=true;return cfg}catch(e){return ICE}}
  let call=null,unsubCall=null,ringT=null;
  const CALL=()=>fb.db.collection('calls').doc(chatPk);
  window.__subCall=pk=>{if(unsubCall){unsubCall();unsubCall=null}if(!pk)return;unsubCall=fb.db.collection('calls').doc(pk).onSnapshot(s=>{const d=s.exists?s.data():null;onCallDoc(d)},()=>{})};
