@@ -176,7 +176,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <div id="phview" hidden><div><img id="phimg" alt=""><p id="phcapt"></p><div class="row" style="width:min(400px,90vw)"><button id="phdel" class="danger">Удалить</button><button class="pri" id="phclose">Закрыть</button></div></div></div>
 <style>.nh{margin:16px 14px 4px;color:var(--mute);font-size:12px;font-weight:800;text-transform:none}
 .back{display:inline-block;color:var(--mute);text-decoration:none;font-weight:700;padding:4px 0}
-.shelf h2{font-size:18px;margin:6px 0 10px}.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}
+.shelf h2{font-size:18px;margin:6px 0 10px}.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}
 .gc{flex:none;width:min(260px,72vw);height:160px;border-radius:22px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff;text-decoration:none;position:relative;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 12px 30px #0008}
 .gc em{font-style:normal;font-size:40px;line-height:1}.gc b{font:700 18px/1.15 Unbounded,sans-serif}.gc small{opacity:.85;font-size:13px}
 .gc::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#ffffff14}
@@ -543,7 +543,7 @@ function start(D){
   ['Случай и движение',[['coupons','🎲','Жребий дня','кто сегодня делает','#5a2a0f,#d0632a'],['play','🧦','Живые игры','челленджи для пар','#0f3a3a,#2a8a7a']]]];
  $('hub').innerHTML=HUB.map(([h,L])=>`<div class="shelf"><h2>${h}</h2><div class="rail">${L.map(([id,e,t,d,c])=>`<a class="gc" href="#${id.split(':')[0]}" data-mini="${id.split(':')[1]||''}" style="background:linear-gradient(135deg,${c})"><em>${e}</em><div><b>${t}</b><br><small>${d}</small></div></a>`).join('')}</div></div>`).join('');
  $('hub').addEventListener('click',e=>{const a=e.target.closest('[data-mini]');if(a&&a.dataset.mini){miniSel=a.dataset.mini;drawMini()}});
- document.querySelectorAll('.rail').forEach(r=>r.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth){const max=r.scrollWidth-r.clientWidth;if((e.deltaY>0&&r.scrollLeft<max)||(e.deltaY<0&&r.scrollLeft>0)){e.preventDefault();r.scrollLeft+=e.deltaY}}},{passive:false}));
+ document.querySelectorAll('.rail').forEach(r=>r.addEventListener('wheel',e=>{if(r.scrollWidth<=r.clientWidth)return;e.preventDefault();r.scrollBy({left:(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*1.2,behavior:'auto'})},{passive:false}));
  // ---------- mini games ----------
  let miniSel='ttt',gstate={},unsubG=[];const MG=[['ttt','Крестики-нолики'],['c4','Четыре в ряд'],['rps','Камень, ножницы, бумага']];
  let local=store.get('mini',{});
