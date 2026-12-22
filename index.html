@@ -143,7 +143,7 @@ section{display:none;gap:16px}section.show{display:grid}
 .req span{flex:1 1 160px;font-weight:700}
 .pair{font:700 22px Unbounded,sans-serif;text-align:center;padding:10px 0}
 </style>
-<section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Тема оформления<select id="themesel"><option value="">🍒 Вишня</option><option value="rose">🌸 Роза</option><option value="lav">💜 Лаванда</option><option value="night">🌙 Ночь</option><option value="emer">🌿 Изумруд</option><option value="car">🍯 Карамель</option></select></label><button id="artgo" class="pri">🎨 Творческий режим</button><button id="pingo">🔒 Код-пароль на вход</button><label id="privwrap" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="privnote" style="width:auto"> Скрывать текст сообщений в уведомлениях</label><button id="demogo" hidden>🧪 Демо-режим на 30 минут (тестовый партнёр)</button><button id="pushgo">🔔 Уведомления о звонках и сообщениях</button><button id="pushtest" hidden>Проверить уведомление (придёт через 5 сек)</button><p class="msg" id="pushmsg" style="margin:-6px 0 0;font-size:13px"></p><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="artshow" style="width:auto"> Показывать наши рисунки на сайте</label></div>
+<section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Тема оформления<select id="themesel"><option value="">🍒 Вишня</option><option value="rose">🌸 Роза</option><option value="lav">💜 Лаванда</option><option value="night">🌙 Ночь</option><option value="emer">🌿 Изумруд</option><option value="car">🍯 Карамель</option></select></label><button id="artgo" class="pri">🎨 Творческий режим</button><button id="pingo">🔒 Код-пароль на вход</button><label id="privwrap" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="privnote" style="width:auto"> Скрывать текст сообщений в уведомлениях</label><button id="demogo" hidden>🧪 Демо-режим на 30 минут (тестовый партнёр)</button><button id="pushgo">🔔 Уведомления о звонках и сообщениях</button><button id="pushtest" hidden>Проверить уведомление (придёт через 5 сек)</button><p class="msg" id="pushmsg" style="margin:-6px 0 0;font-size:13px"></p><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="artshow" style="width:auto"> Показывать наши рисунки на сайте</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="litechk" style="width:auto"> ⚡ Лёгкий режим — без 3D-эффектов (для слабых телефонов)</label><a href="#widget" class="btnlike" style="text-align:center;text-decoration:none">📱 Виджет: дни вместе и до встречи</a></div>
 <div class="box" id="acc"><p class="msg">Загружаю профиль…</p></div></section>
 
 <style>.mv{display:grid;gap:10px}.rph{display:flex;flex-wrap:wrap;gap:8px}.rph span{position:relative}.rph img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;cursor:pointer}.rph span button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px}.vb{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:26px;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}.ph{position:relative}.rad small{font-size:10px;margin-top:-22px}.rad{display:grid;place-items:center;width:84px;height:84px;border:2px dashed var(--hi);border-radius:12px;font-size:26px;cursor:pointer;color:var(--hi)}
@@ -238,6 +238,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="contact"><div class="box"><h2 style="margin:0">✉️ Связь</h2><p class="msg">Напиши отзыв, идею или сообщи об ошибке — сообщение придёт владельцу сайта.</p><div class="dd" id="fkind"><button type="button" class="ddb"><span>Род сообщения</span><i>▾</i></button><div class="ddl" hidden></div></div><textarea id="ftext" rows="6" maxlength="2000" placeholder="Сообщение (минимум 20 символов)"></textarea><small id="fcnt" style="text-align:right;color:var(--mute)">0 / 20</small><button class="pri" id="fsend">Отправить</button><p class="msg" id="fmsg"></p></div></section>
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
+<section id="widget"><div id="wbox"></div></section>
 <section id="download">
 <div class="box"><h2>🔗 Ссылка на сайт</h2><p class="msg">Отправь её партнёру или друзьям — сайт открывается в любом браузере.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sitelink" readonly value="https://loverquest.onrender.com" style="flex:1;min-width:200px"><button class="pri" id="sitecopy">📋 Копировать</button><button id="siteshare">📤 Поделиться</button></div><p class="msg" id="sitemsg"></p></div>
 <div class="box"><h2>Android</h2><p class="msg">Открой сайт в Chrome и нажми кнопку — сайт установится как приложение со значком.</p><button class="pri" id="dl">Скачать на Android</button><p class="msg" id="dlmsg"></p></div>
@@ -266,7 +267,7 @@ if(TD){new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')trNode
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['owner','Владелец','пользователи и баны']];
+const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
 const NAV=[['',['account','games']],['Для пары',['chat','pair','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes']],['Ещё',['contact','download','owner']]];
 const GT=id=>G.find(g=>g[0]==id);
 $('links').innerHTML=NAV.map(([h,ids])=>(h?`<p class="nh">${h}</p>`:'')+ids.map(id=>{const g=GT(id);return `<a href="#${id}" data-g="${id}">${g[1]}<small>${g[2]}</small></a>`}).join('')).join('');document.querySelector('a[data-g="owner"]').style.display='none';
@@ -467,7 +468,7 @@ function start(D){
  const DAY=864e5,fmtD=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
  const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1==1?a:c};
  function onPair(pk){window.__pairFavs=null;window.__pairSeen=null;window.__seenWrite=pk?((k,v)=>{fb.db.collection('pairs').doc(pk).set({members:pk.split('+'),seen:{[k]:v==null?firebase.firestore.FieldValue.delete():v}},{merge:true}).catch(()=>{});return true}):null;setTimeout(drawM,0);window.__favWrite=pk?((k,v)=>{fb.db.collection('pairs').doc(pk).set({members:pk.split('+'),favs:{[k]:v==null?firebase.firestore.FieldValue.delete():v}},{merge:true}).catch(()=>{});return true}):null;subPhotos(pk);subEvents(pk);subGames(pk);window.__subArt&&window.__subArt(pk);window.__subChat&&window.__subChat(pk);window.__subCall&&window.__subCall(pk);subProm(pk);if(unsubPair){unsubPair();unsubPair=null}if(unsubW){unsubW();unsubW=null}pairDoc=null;wishes=[];
-  if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;window.__pairFavs=(pairDoc&&pairDoc.favs)||{};window.__pairSeen=(pairDoc&&pairDoc.seen)||{};drawM();window.__drawR&&window.__drawR();drawPair();drawBucket();drawCal();remind()},()=>{});
+  if(pk){unsubPair=fb.db.collection('pairs').doc(pk).onSnapshot(s=>{pairDoc=s.exists?s.data():null;window.__pairDoc=pairDoc;try{window.__names=[nick(me),nick(partId)]}catch(e){}setTimeout(()=>window.__wdraw&&window.__wdraw(),0);window.__pairFavs=(pairDoc&&pairDoc.favs)||{};window.__pairSeen=(pairDoc&&pairDoc.seen)||{};drawM();window.__drawR&&window.__drawR();drawPair();drawBucket();drawCal();remind()},()=>{});
    unsubW=fb.db.collection('wishes').where('members','array-contains',me).onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.pair==pk).sort((a,b)=>a.at-b.at);drawPair()},()=>{})}
   drawPair();drawBucket()}
  function tickMeet(){const el=$('meetcd'),t=pairDoc&&pairDoc.meetAt;if(!el||!t)return;let ms=t-Date.now();if(ms<=0){el.innerHTML='<b>Встреча!</b>';return}
@@ -487,6 +488,7 @@ function start(D){
   let h=`<div class="box meet"><h2>До встречи</h2>${meet&&meet>Date.now()?`<div id="meetcd" class="cd"></div><p class="msg" style="text-align:center">${fmtD(meet)}, ${new Date(meet).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</p>`:meet?'<p class="msg">Встреча уже наступила 💞 Поставь дату следующей.</p>':'<p class="msg">Поставь дату и время встречи — тут будет обратный отсчёт.</p>'}
   <label>Когда встречаемся<input id="meetin" type="datetime-local" value="${meet?toLoc(meet):''}"></label><div class="row"><button id="meetgo" class="pri">Сохранить</button>${meet?'<button id="meetclr">Убрать</button>':''}</div></div>
   <div class="box"><h2>🌍 Где мы</h2><canvas id="globe3d" width="600" height="600"></canvas><p class="msg" id="globemsg" style="text-align:center"></p><div class="row"><input id="cityin" maxlength="60" placeholder="Твой город, например Берлин" value="${esc((my&&my.city&&my.city.n)||'')}"><button id="citygo" style="flex:0 0 auto">Найти</button></div><div class="chips" id="cityres"></div><p class="msg" style="font-size:13px">Нажми на шар — откроется подробная карта, которую можно приближать. Город видите только вы двое.</p></div>
+  <div class="box"><h2>✨ Ваше звёздное небо</h2><p class="msg" id="skymsg"></p><canvas id="sky3d" width="640" height="640"></canvas><div class="chips" id="skyt"></div></div>
   <div class="box"><h2>${esc(nick(me))} + ${esc(nick(partId))}</h2>`;
   if(since){const days=Math.floor((Date.now()-since)/DAY),s=new Date(since),n=new Date();let y=n.getFullYear()-s.getFullYear(),mo=n.getMonth()-s.getMonth(),dd=n.getDate()-s.getDate();if(dd<0){mo--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(mo<0){y--;mo+=12}
    h+=`<div class="days"><b>${days}</b><span>${plural(days,'день','дня','дней')} вместе</span></div><p class="msg" style="text-align:center">${y?y+' '+plural(y,'год','года','лет')+' ':''}${mo?mo+' '+plural(mo,'месяц','месяца','месяцев')+' ':''}${dd} ${plural(dd,'день','дня','дней')} · с ${fmtD(since)}</p>
@@ -499,7 +501,7 @@ function start(D){
   <label>Что хочешь<input id="wt" maxlength="120" placeholder="Например, плед с рукавами"></label><label>Ссылка (необязательно)<input id="wl" maxlength="400" placeholder="https://..."></label><button class="pri" id="wadd">Добавить</button></div>
   <div class="box"><h2>Вишлист: ${esc(nick(partId))}</h2>${theirs.map(w=>item(w,0)).join('')||'<p class="msg">Пока пусто.</p>'}</div>`;
   el.innerHTML=h;
-  window.__gl={a:my&&my.city,b:part&&part.city,an:nick(me),bn:nick(partId)};window.__globeMount&&window.__globeMount();
+  window.__gl={a:my&&my.city,b:part&&part.city,an:nick(me),bn:nick(partId)};window.__globeMount&&window.__globeMount();window.__skyMount&&window.__skyMount();
   $('citygo').onclick=async()=>{const q=$('cityin').value.trim();if(!q)return;$('cityres').innerHTML='<span class="msg">Ищу…</span>';try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=ru&name='+encodeURIComponent(q))).json();const L=(r.results||[]);$('cityres').innerHTML=L.map((c,i)=>`<button data-ci="${i}">${esc(c.name)}${c.admin1?', '+esc(c.admin1):''}${c.country?', '+esc(c.country):''}</button>`).join('')||'<span class="msg">Не нашёл, попробуй иначе</span>';$('cityres').onclick=async e=>{const x=e.target.closest('[data-ci]');if(!x)return;const c=L[+x.dataset.ci];await U(me).update({city:{n:String(c.name).slice(0,60),la:Math.round(c.latitude*100)/100,lo:Math.round(c.longitude*100)/100}}).catch(()=>{});$('cityres').innerHTML='<span class="msg">Сохранено ✓</span>'}}catch(e){$('cityres').innerHTML='<span class="msg">Нет связи с поиском</span>'}};
   const pref=fb.db.collection('pairs').doc(pk),members=pk.split('+'),W=fb.db.collection('wishes');
   $('meetgo').onclick=async()=>{const v=$('meetin').value;if(!v)return;await pref.set({members,meetAt:+new Date(v)},{merge:true}).catch(()=>{})};
@@ -1171,6 +1173,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 }
 </script>
 <style>
+body.lite #ring3d{height:auto;perspective:none;overflow-x:auto;touch-action:pan-x pan-y}body.lite #ring3d .rg{position:static;width:auto;height:auto;transform:none!important;display:flex;gap:10px;padding:4px 2px}body.lite #ring3d .ri{position:static;transform:none!important;flex:0 0 110px;height:120px;opacity:1!important;filter:none!important}body.lite #card.flip{animation:none}body.lite .pol{animation:none}body.lite *{scroll-behavior:auto}
 #bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #hero3d{display:grid;gap:6px;justify-items:center;margin:-4px 0 6px;user-select:none;-webkit-user-select:none}
 #heart3d{width:210px;height:190px;touch-action:none;cursor:grab}
@@ -1189,7 +1192,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LITE=(()=>{try{return localStorage.getItem('va_lite')=='1'}catch(e){return false}})();if(LITE)document.body.classList.add('lite');window.__LITE=LITE;
+const RM=LITE||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#ff5c7a';
 const hex=c=>{const m=c.match(/^#([0-9a-f]{3,8})$/i);if(!m){const r=c.match(/\d+/g);return r?r.slice(0,3).map(Number):[255,92,122]}let h=m[1];if(h.length==3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const inCall=()=>{const v=$('cremote');return !!(v&&v.offsetParent)};
@@ -1204,7 +1208,9 @@ const bg=$('bg3d'),bx=bg.getContext('2d');let W,H,DPR,parts=[];
 const N=RM?0:(navigator.hardwareConcurrency||4)<=4?18:30;
 function bsz(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;bg.width=W*DPR;bg.height=H*DPR;bx.setTransform(DPR,0,0,DPR,0,0)}
 bsz();addEventListener('resize',bsz);
-for(let i=0;i<N;i++)parts.push({x:(Math.random()*2-1)*1.4,y:(Math.random()*2-1)*1.2,z:Math.random()*3+.6,s:Math.random()*.06+.03,v:Math.random()*.0012+.0005,r:Math.random()*6,h:Math.random()<.55});
+const MO=new Date().getMonth(),SEA=[11,0,1].includes(MO)?'w':MO<5?'sp':MO<8?'su':'au';window.__season=SEA;
+const LEAF=['#e0662b','#f2a33a','#c9452a','#e8c24a'],PET=['#ffc0d4','#ffb3c9','#fff0f5','#ffd1e0'];
+for(let i=0;i<N;i++){const k=SEA=='su'?(Math.random()<.55?'h':'d'):(Math.random()<.25?'h':SEA);parts.push({x:(Math.random()*2-1)*1.4,y:(Math.random()*2-1)*1.2,z:Math.random()*3+.6,s:Math.random()*.06+.03,v:Math.random()*.0012+.0005,r:Math.random()*6,k,c:k=='au'?LEAF[i%4]:k=='sp'?PET[i%4]:'',w:Math.random()*6})}
 let px=0,py=0,bt=0;
 const fst={},dcache={};const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rr=(h,k)=>((hsh(h+k)%10000)/10000);
@@ -1212,10 +1218,12 @@ function doodle(o){if(dcache[o.id])return dcache[o.id];const c=document.createEl
 function bgLoop(t){requestAnimationFrame(bgLoop);const FL=window.__fly||[];if(document.hidden||inCall()||(!N&&!FL.length))return;if(t-bt<33)return;bt=t;
  px+=(tilt.x-px)*.05;py+=(tilt.y-py)*.05;const [r,g,b]=hex(css('--hi'));bx.clearRect(0,0,W,H);
  parts.sort((a,b)=>b.z-a.z);const f=Math.min(W,H)*.9;
- for(const p of parts){p.y-=p.v;p.r+=.01;if(p.y<-1.3){p.y=1.3;p.x=(Math.random()*2-1)*1.4}
+ for(const p of parts){const fall=p.k=='w'||p.k=='sp'||p.k=='au';if(fall){p.y+=p.v*(p.k=='w'?1.1:.9);p.x+=Math.sin(t*.0008+p.w)*.0009;p.r+=p.k=='w'?.004:.025;if(p.y>1.3){p.y=-1.3;p.x=(Math.random()*2-1)*1.4}}else{p.y-=p.v;p.r+=.01;if(p.y<-1.3){p.y=1.3;p.x=(Math.random()*2-1)*1.4}}
   const sx=W/2+(p.x+px*.25/p.z)*f/p.z,sy=H/2+(p.y+py*.18/p.z)*f/p.z,sz=p.s*f/p.z;if(sx<-60||sx>W+60)continue;
   const a=Math.min(.32,.5/p.z);bx.fillStyle=`rgba(${r},${g},${b},${a})`;
-  if(p.h){bx.save();bx.translate(sx,sy);bx.rotate(Math.sin(p.r)*.4);heartPath(bx,0,-sz/2,sz);bx.restore()}
+  if(p.k=='h'){bx.save();bx.translate(sx,sy);bx.rotate(Math.sin(p.r)*.4);heartPath(bx,0,-sz/2,sz);bx.restore()}
+  else if(p.k=='w'){bx.fillStyle=`rgba(255,255,255,${Math.min(.85,1/p.z)})`;bx.beginPath();bx.arc(sx,sy,Math.max(1.2,sz*.22),0,7);bx.fill()}
+  else if(p.k=='sp'||p.k=='au'){bx.save();bx.translate(sx,sy);bx.rotate(p.r);bx.scale(1,.55+.45*Math.sin(p.r*1.7));bx.globalAlpha=Math.min(.8,.9/p.z);bx.fillStyle=p.c;bx.beginPath();if(p.k=='sp'){bx.ellipse(0,0,sz*.35,sz*.22,0,0,7)}else{bx.moveTo(-sz*.45,0);bx.quadraticCurveTo(0,-sz*.32,sz*.45,0);bx.quadraticCurveTo(0,sz*.32,-sz*.45,0)}bx.fill();bx.restore()}
   else{bx.beginPath();bx.arc(sx,sy,sz*.28,0,7);bx.fill()}}
  for(const o of FL){const id=o.id,a1=.00006+rr(id,'a')*.00008,a2=.00005+rr(id,'b')*.00008,p1=rr(id,'c')*6.3,p2=rr(id,'d')*6.3,z=.8+rr(id,'z')*.6;
   const x=W/2+Math.sin(t*a1+p1)*W*.42+Math.sin(t*a1*2.3+p2)*W*.04+px*30/z,y=H/2+Math.sin(t*a2+p2)*H*.4+Math.cos(t*a2*1.7+p1)*H*.05+py*20/z,ro=Math.sin(t*.0006+p1)*.35;
@@ -1244,7 +1252,7 @@ hc.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
 const up=()=>{if(drag&&drag.m<6){pulse=1;for(let k=0;k<10;k++)sparks.push({x:HW/2,y:HH/2,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,l:1,s:Math.random()*8+6});navigator.vibrate&&navigator.vibrate(15)}drag=null};
 hc.addEventListener('pointerup',up);hc.addEventListener('pointercancel',up);
 const nrm=l=>{const n=Math.hypot(...l);return l.map(v=>v/n)},LV=nrm([-.45,-.6,-.65]),HV=nrm([LV[0],LV[1],LV[2]-1]);
-function heartLoop(ts){requestAnimationFrame(heartLoop);if(document.hidden||!games.classList.contains('show'))return;if(ts-hT<40)return;hT=ts;const hr=hc.getBoundingClientRect();if(hr.bottom<0||hr.top>innerHeight)return;
+let hOnce=false;function heartLoop(ts){if(LITE&&hOnce)return;requestAnimationFrame(heartLoop);if(document.hidden||!games.classList.contains('show'))return;if(ts-hT<40)return;hT=ts;if(LITE)hOnce=true;const hr=hc.getBoundingClientRect();if(hr.bottom<0||hr.top>innerHeight)return;
  if(!drag){vy+=(.012-vy)*.02;vx*=.92;ry+=vy;rx+=(-.1+tilt.y*.25-rx)*.03;ry+=tilt.x*.004}
  pulse*=.9;const t=performance.now()/1000,bt=t%1.1,beat=1+.06*Math.exp(-((bt-.1)**2)/.002)+.04*Math.exp(-((bt-.32)**2)/.002)+pulse*.18;
  const [r,g,b]=hex(css('--hi')),cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),S=66*beat;
@@ -1273,14 +1281,14 @@ const rup=()=>{if(rd&&rd.m>8){ring.dataset.drag='1';setTimeout(()=>delete ring.d
 ring.addEventListener('pointerup',rup);ring.addEventListener('pointercancel',rup);
 ring.addEventListener('click',e=>{const a=e.target.closest('.ri');if(!a)return;if(ring.dataset.drag){e.preventDefault();return}if(!a.classList.contains('front')){e.preventDefault();target=-(+a.dataset.i)*step;const k=Math.round((ang-target)/360);target+=k*360}},true);
 let wT=0;ring.addEventListener('wheel',e=>{e.preventDefault();if(performance.now()-wT<350)return;wT=performance.now();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;av=0;target=(target??Math.round(ang/step)*step)-Math.sign(d)*step},{passive:false});
-function ringLoop(){requestAnimationFrame(ringLoop);if(document.hidden||!games.classList.contains('show'))return;
+function ringLoop(){if(LITE)return;requestAnimationFrame(ringLoop);if(document.hidden||!games.classList.contains('show'))return;
  if(!rd){if(target!=null){ang+=(target-ang)*.06;if(Math.abs(target-ang)<.05){ang=target;target=null}}else if(Math.abs(av)>.05){av*=.88;ang+=av}else{const s=Math.round(ang/step)*step;ang+=(s-ang)*.06}}setR()}
 setR();requestAnimationFrame(ringLoop);
 
 // ===== 4. 3D card tilt + swipe stack =====
 const TSEL='.big,.stage,.box,#mflip,.mcard,.rcard';
 let tEl=null;
-document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||RM)return;const el=e.target.closest&&e.target.closest(TSEL);if(tEl&&tEl!==el){tEl.style.transform='';tEl=null}if(!el||el.closest('#chat,#owner,#account')||el.offsetHeight>520)return;tEl=el;el.classList.add('tilt3d');const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||RM||LITE)return;const el=e.target.closest&&e.target.closest(TSEL);if(tEl&&tEl!==el){tEl.style.transform='';tEl=null}if(!el||el.closest('#chat,#owner,#account')||el.offsetHeight>520)return;tEl=el;el.classList.add('tilt3d');const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`},{passive:true});
 document.addEventListener('pointerleave',()=>{if(tEl){tEl.style.transform='';tEl=null}});
 // swipe the card deck
 const stage=document.querySelector('#cards .stage'),card=$('card'),nx=$('cnext');
@@ -1451,6 +1459,59 @@ function gLoop(){requestAnimationFrame(gLoop);const c=$('globe3d');if(!c||docume
  if(pts[0]&&pts[1]){const A=pts[0],B=pts[1],om=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));if(om>.001){g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([10,8]);g.lineDashOffset=-t/40;g.beginPath();let on=false;for(let k=0;k<=60;k++){const f=k/60,s1=Math.sin((1-f)*om)/Math.sin(om),s2=Math.sin(f*om)/Math.sin(om),h=1+.12*Math.sin(Math.PI*f)*Math.min(1,om);const P=pr([(A[0]*s1+B[0]*s2)*h,(A[1]*s1+B[1]*s2)*h,(A[2]*s1+B[2]*s2)*h]);if(P[2]<-.05){on=false;continue}on?g.lineTo(P[0],P[1]):g.moveTo(P[0],P[1]);on=true}g.stroke();g.setLineDash([])}}
  [[pts[0],G.an,'#fff'],[pts[1],G.bn,'#ffd88a']].forEach(([P,nm,col])=>{if(!P)return;const p=pr(P);if(p[2]<0)return;const pu=(t/900)%1;g.strokeStyle=col;g.globalAlpha=1-pu;g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],8+pu*26,0,7);g.stroke();g.globalAlpha=1;g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],9,0,7);g.fill();g.font='bold 24px Manrope,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#0009';g.strokeText(nm||'',p[0],p[1]-20);g.fillText(nm||'',p[0],p[1]-20)})}
 requestAnimationFrame(gLoop);
+})();
+</script>
+
+<style>
+#sky3d{width:min(340px,86vw);height:min(340px,86vw);display:block;margin:6px auto;border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 0 2px color-mix(in srgb,var(--hi) 35%,transparent),0 0 40px #4a3a9a55}
+#widget .wg{display:grid;gap:14px;justify-items:center;text-align:center;padding:10px 0}
+.wcard{width:100%;max-width:420px;border-radius:28px;padding:26px 20px;background:linear-gradient(150deg,var(--acc2),color-mix(in srgb,var(--sf) 60%,var(--hi)));color:#fff;box-shadow:0 18px 40px var(--sh)}
+.wcard .wn{font:800 15px Manrope,sans-serif;opacity:.85}
+.wcard .wd{font:900 clamp(54px,16vw,84px)/1 Unbounded,sans-serif;margin:8px 0 2px}
+.wcard .wl{opacity:.85}
+.wcd{display:flex;gap:10px;justify-content:center;margin-top:8px}.wcd div{background:#0003;border-radius:14px;padding:8px 10px;min-width:58px}.wcd b{display:block;font:800 26px Unbounded,sans-serif}.wcd small{opacity:.8;font-size:12px}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=864e5,plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m==1?a:c};
+// ===== lite toggle =====
+const lc=$('litechk');if(lc){lc.checked=!!window.__LITE;lc.onchange=()=>{try{localStorage.setItem('va_lite',lc.checked?'1':'0')}catch(e){}location.reload()}}
+// ===== widget + app badge =====
+function wdraw(){const P=window.__pairDoc||{},N=window.__names||['Я','Ты'],now=Date.now();
+ if(navigator.setAppBadge){try{if(P.meetAt&&P.meetAt>now)navigator.setAppBadge(Math.ceil((P.meetAt-now)/DAY));else navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}
+ const el=$('wbox');if(!el||location.hash!='#widget')return;
+ const days=P.since?Math.floor((now-P.since)/DAY):null,m=P.meetAt&&P.meetAt>now?P.meetAt-now:0;
+ el.innerHTML=`<div class="wg"><div class="wcard"><div class="wn">${esc(N[0])} 💞 ${esc(N[1])}</div>${days!=null?`<div class="wd">${days}</div><div class="wl">${plural(days,'день','дня','дней')} вместе</div>`:'<p>Укажи дату начала отношений в «Наша пара»</p>'}</div>
+ <div class="wcard"><div class="wn">До встречи</div>${m?`<div class="wcd"><div><b>${Math.floor(m/DAY)}</b><small>дн</small></div><div><b>${Math.floor(m%DAY/36e5)}</b><small>ч</small></div><div><b>${Math.floor(m%36e5/6e4)}</b><small>мин</small></div><div><b>${Math.floor(m%6e4/1e3)}</b><small>сек</small></div></div>`:'<p>Поставь дату встречи в «Наша пара»</p>'}</div>
+ <div class="box" style="text-align:left;max-width:420px"><h2 style="margin-top:0">📱 Как вынести на главный экран</h2><p class="msg"><b>Android:</b> установи сайт как приложение (вкладка «Скачать»). Потом зажми иконку LoverQuest и перетащи пункт «💞 Дни вместе» на главный экран: он сразу открывает эту страницу. На иконке приложения будет число дней до встречи.</p><p class="msg"><b>iPhone:</b> добавь сайт на экран «Домой» (Поделиться → На экран «Домой»). Число дней до встречи будет на иконке.</p><p class="msg" style="font-size:13px">Настоящий виджет с цифрами прямо на рабочем столе сайты делать не могут, такое умеют только приложения из магазина.</p></div></div>`}
+window.__wdraw=wdraw;addEventListener('hashchange',wdraw);setInterval(()=>{if(location.hash=='#widget')wdraw()},1000);setTimeout(wdraw,1500);
+// ===== starry sky =====
+let SKY=null,skyP=null,sT=22,sRot=0,sDr=null,sMounted=null;
+const loadSky=()=>skyP||(skyP=fetch('vendor/sky.json').then(r=>r.json()).then(d=>SKY=d).catch(()=>{skyP=null}));
+const R=Math.PI/180;
+function altaz(ra,dec,lst,lat){const ha=(lst-ra)*R,d=dec*R,l=lat*R;const sa=Math.sin(d)*Math.sin(l)+Math.cos(d)*Math.cos(l)*Math.cos(ha),alt=Math.asin(sa);const az=Math.atan2(-Math.sin(ha)*Math.cos(d),Math.sin(d)*Math.cos(l)-Math.cos(d)*Math.sin(l)*Math.cos(ha));return[alt,az]}
+const bvCol=bv=>bv<0?'#9bb7ff':bv<.4?'#dbe6ff':bv<.8?'#fff6e6':bv<1.2?'#ffd9a8':'#ffb38a';
+window.__skyMount=()=>{const c=$('sky3d');if(!c||c===sMounted)return;sMounted=c;loadSky();
+ const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b,msg=$('skymsg'),ch=$('skyt');
+ if(!P.since){msg.textContent='Укажи ниже дату, когда вы начали встречаться, и тут появится настоящее небо того вечера.';}
+ else msg.innerHTML=`Небо над <b>${esc(loc?loc.n:'Берлином')}</b> ${new Date(P.since).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}: так оно выглядело в день, когда вы начали встречаться. Крути пальцем.`+(loc?'':' (укажи город выше, чтобы было точно)');
+ if(ch){ch.innerHTML=[[20,'20:00'],[22,'22:00'],[24,'Полночь'],[26,'02:00']].map(([h,l])=>`<button data-h="${h}" class="${h==sT?'on':''}">${l}</button>`).join('');ch.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;sT=+b.dataset.h;[...ch.children].forEach(x=>x.classList.toggle('on',x===b))}}
+ c.onpointerdown=e=>{sDr={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!sDr)return;const b=c.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;const a1=Math.atan2(sDr.y-cy,sDr.x-cx),a2=Math.atan2(e.clientY-cy,e.clientX-cx);sRot+=a2-a1;sDr={x:e.clientX,y:e.clientY}};c.onpointerup=c.onpointercancel=()=>sDr=null};
+let sLast=0;
+function skyLoop(t){requestAnimationFrame(skyLoop);const c=$('sky3d');if(!c||!c.offsetParent||document.hidden||!SKY)return;if(c!==sMounted)window.__skyMount();if(t-sLast<66)return;sLast=t;
+ const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b||{la:52.52,lo:13.4},g=c.getContext('2d'),S=640,cx=320,cy=320,Rr=310;
+ const d0=P.since?new Date(P.since):new Date();const dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),0,0,0).getTime()+sT*36e5;
+ const jd=dt/DAY+2440587.5,gmst=(280.46061837+360.98564736629*(jd-2451545))%360,lst=(gmst+loc.lo+360)%360;
+ const pj=(ra,dec)=>{const [alt,az]=altaz((ra+360)%360,dec,lst,loc.la);if(alt<0)return null;const r=Rr*(1-alt/(Math.PI/2)),a=az+sRot;return[cx-r*Math.sin(a),cy-r*Math.cos(a),alt]};
+ const bg=g.createRadialGradient(cx,cy,20,cx,cy,Rr);bg.addColorStop(0,'#1b1440');bg.addColorStop(.75,'#0e0a26');bg.addColorStop(1,'#2a1630');g.fillStyle='#000';g.fillRect(0,0,S,S);g.save();g.beginPath();g.arc(cx,cy,Rr,0,7);g.clip();g.fillStyle=bg;g.fillRect(0,0,S,S);
+ g.strokeStyle='rgba(160,170,255,.22)';g.lineWidth=1.2;for(const L of SKY.ln)for(const seg of L){g.beginPath();let on=false;for(const [ra,dec] of seg){const p=pj(ra,dec);if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke()}
+ const tw=t/1000;for(let i=0;i<SKY.st.length;i++){const [ra,dec,mag,bv]=SKY.st[i];const p=pj(ra,dec);if(!p)continue;const ext=.55+.45*Math.sin(p[2]*1.5);const sz=Math.max(.6,(4.8-mag)*1.05)*(.85+.15*Math.sin(tw*2+i))*(.7+.3*ext);g.globalAlpha=Math.min(1,.35+(4.8-mag)/4)*ext;g.fillStyle=bvCol(bv);g.beginPath();g.arc(p[0],p[1],sz,0,7);g.fill();if(mag<1.2){g.globalAlpha=.25*ext;g.beginPath();g.arc(p[0],p[1],sz*3,0,7);g.fill()}}
+ g.globalAlpha=1;g.font='600 15px Manrope,sans-serif';g.textAlign='center';g.fillStyle='rgba(200,200,255,.45)';for(const [ra,dec,n] of SKY.cn){const p=pj(ra,dec);if(p&&p[2]>.15)g.fillText(n,p[0],p[1])}
+ g.font='700 15px Manrope,sans-serif';g.fillStyle='rgba(255,236,200,.9)';g.textAlign='left';for(const [ra,dec,n] of SKY.nm){const p=pj(ra,dec);if(p&&p[2]>.08)g.fillText(n,p[0]+8,p[1]-6)}
+ g.restore();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,Rr,0,7);g.stroke();
+ g.font='800 22px Manrope,sans-serif';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';[['С',0],['В',Math.PI/2],['Ю',Math.PI],['З',-Math.PI/2]].forEach(([l,a])=>{const aa=a+sRot,x=cx-(Rr-18)*Math.sin(aa),y=cy-(Rr-18)*Math.cos(aa);g.fillText(l,x,y)});g.textBaseline='alphabetic'}
+requestAnimationFrame(skyLoop);
 })();
 </script>
 
