@@ -143,7 +143,7 @@ section{display:none;gap:16px}section.show{display:grid}
 .req span{flex:1 1 160px;font-weight:700}
 .pair{font:700 22px Unbounded,sans-serif;text-align:center;padding:10px 0}
 </style>
-<section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Тема оформления<select id="themesel"><option value="">🍒 Вишня</option><option value="rose">🌸 Роза</option><option value="lav">💜 Лаванда</option><option value="night">🌙 Ночь</option><option value="emer">🌿 Изумруд</option><option value="car">🍯 Карамель</option></select></label><button id="artgo" class="pri">🎨 Творческий режим</button><button id="pingo">🔒 Код-пароль на вход</button><label id="privwrap" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="privnote" style="width:auto"> Скрывать текст сообщений в уведомлениях</label><button id="demogo" hidden>🧪 Демо-режим на 30 минут (тестовый партнёр)</button><button id="pushgo">🔔 Уведомления о звонках и сообщениях</button><button id="pushtest" hidden>Проверить уведомление (придёт через 5 сек)</button><p class="msg" id="pushmsg" style="margin:-6px 0 0;font-size:13px"></p><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="artshow" style="width:auto"> Показывать наши рисунки на сайте</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="litechk" style="width:auto"> ⚡ Лёгкий режим — без 3D-эффектов (для слабых телефонов)</label><a href="#widget" class="btnlike" style="text-align:center;text-decoration:none">📱 Виджет: дни вместе и до встречи</a></div>
+<section id="account"><p class="lead">Твой профиль: фото, имя, ID для поиска пары, пароль.</p><div class="box"><label>Язык сайта<select id="langsel"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label><label>Тема оформления<select id="themesel"><option value="">🍒 Вишня</option><option value="rose">🌸 Роза</option><option value="lav">💜 Лаванда</option><option value="night">🌙 Ночь</option><option value="emer">🌿 Изумруд</option><option value="car">🍯 Карамель</option></select></label><button id="artgo" class="pri">🎨 Творческий режим</button><button id="pingo">🔒 Код-пароль на вход</button><label id="privwrap" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="privnote" style="width:auto"> Скрывать текст сообщений в уведомлениях</label><button id="demogo" hidden>🧪 Демо-режим на 30 минут (тестовый партнёр)</button><button id="pushgo">🔔 Уведомления о звонках и сообщениях</button><button id="pushtest" hidden>Проверить уведомление (придёт через 5 сек)</button><p class="msg" id="pushmsg" style="margin:-6px 0 0;font-size:13px"></p><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="artshow" style="width:auto"> Показывать наши рисунки на сайте</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="nightchk" style="width:auto"> 🌙 Ночной режим с 23:00 до 7:00 — темнее и тише</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="litechk" style="width:auto"> ⚡ Лёгкий режим — без 3D-эффектов (для слабых телефонов)</label><a href="#widget" class="btnlike" style="text-align:center;text-decoration:none">📱 Виджет: дни вместе и до встречи</a></div>
 <div class="box" id="acc"><p class="msg">Загружаю профиль…</p></div></section>
 
 <style>.mv{display:grid;gap:10px}.rph{display:flex;flex-wrap:wrap;gap:8px}.rph span{position:relative}.rph img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;cursor:pointer}.rph span button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px}.vb{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:26px;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}.ph{position:relative}.rad small{font-size:10px;margin-top:-22px}.rad{display:grid;place-items:center;width:84px;height:84px;border:2px dashed var(--hi);border-radius:12px;font-size:26px;cursor:pointer;color:var(--hi)}
@@ -488,7 +488,7 @@ function start(D){
   let h=`<div class="box meet"><h2>До встречи</h2>${meet&&meet>Date.now()?`<div id="meetcd" class="cd"></div><p class="msg" style="text-align:center">${fmtD(meet)}, ${new Date(meet).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</p>`:meet?'<p class="msg">Встреча уже наступила 💞 Поставь дату следующей.</p>':'<p class="msg">Поставь дату и время встречи — тут будет обратный отсчёт.</p>'}
   <label>Когда встречаемся<input id="meetin" type="datetime-local" value="${meet?toLoc(meet):''}"></label><div class="row"><button id="meetgo" class="pri">Сохранить</button>${meet?'<button id="meetclr">Убрать</button>':''}</div></div>
   <div class="box"><h2>🌍 Где мы</h2><canvas id="globe3d" width="600" height="600"></canvas><p class="msg" id="globemsg" style="text-align:center"></p><div class="row"><input id="cityin" maxlength="60" placeholder="Твой город, например Берлин" value="${esc((my&&my.city&&my.city.n)||'')}"><button id="citygo" style="flex:0 0 auto">Найти</button></div><div class="chips" id="cityres"></div><p class="msg" style="font-size:13px">Нажми на шар — откроется подробная карта, которую можно приближать. Город видите только вы двое.</p></div>
-  <div class="box"><h2>✨ Ваше звёздное небо</h2><p class="msg" id="skymsg"></p><canvas id="sky3d" width="640" height="640"></canvas><div class="chips" id="skyt"></div></div>
+  <div class="box"><h2>✨ Ваше звёздное небо</h2><p class="msg" id="skymsg"></p><canvas id="sky3d"></canvas><div class="chips" id="skyt"></div></div>
   <div class="box"><h2>${esc(nick(me))} + ${esc(nick(partId))}</h2>`;
   if(since){const days=Math.floor((Date.now()-since)/DAY),s=new Date(since),n=new Date();let y=n.getFullYear()-s.getFullYear(),mo=n.getMonth()-s.getMonth(),dd=n.getDate()-s.getDate();if(dd<0){mo--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(mo<0){y--;mo+=12}
    h+=`<div class="days"><b>${days}</b><span>${plural(days,'день','дня','дней')} вместе</span></div><p class="msg" style="text-align:center">${y?y+' '+plural(y,'год','года','лет')+' ':''}${mo?mo+' '+plural(mo,'месяц','месяца','месяцев')+' ':''}${dd} ${plural(dd,'день','дня','дней')} · с ${fmtD(since)}</p>
@@ -751,7 +751,7 @@ function start(D){
   unsubChatDoc=CR().onSnapshot(s=>{chatDoc=s.exists?s.data():{};drawHead()},()=>{});pingSeen(true)};
  function pingSeen(force){if(!chatPk||document.hidden)return;const n=Date.now();if(!force&&n-lastSeenW<30000)return;lastSeenW=n;CR().set({seen:{[me]:n}},{merge:true}).catch(()=>{})}
  setInterval(()=>pingSeen(),31000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pingSeen(true);markRead()}});
- const ding=()=>{try{const a=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());a.resume&&a.resume();const t=a.currentTime;[[1046.5,0],[1568,.09]].forEach(([f,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+dt);o.frequency.exponentialRampToValueAtTime(f*1.02,t+dt+.12);g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(.045,t+dt+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dt+.28);o.connect(g).connect(a.destination);o.start(t+dt);o.stop(t+dt+.3)})}catch(e){}};
+ const ding=()=>{if(document.body.classList.contains('night')&&Math.random()<0)return;try{const a=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());a.resume&&a.resume();const t=a.currentTime;[[1046.5,0],[1568,.09]].forEach(([f,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+dt);o.frequency.exponentialRampToValueAtTime(f*1.02,t+dt+.12);g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(.045*(document.body.classList.contains('night')?.35:1),t+dt+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dt+.28);o.connect(g).connect(a.destination);o.start(t+dt);o.stop(t+dt+.3)})}catch(e){}};
  function markRead(){if(!chatPk||location.hash!='#chat'||document.hidden)return;msgs.filter(m=>m.by!=me&&!m.read).forEach(m=>MR_().doc(m.id).update({read:true}).catch(()=>{}))}
  function badge(){const n=msgs.filter(m=>m.by!=me&&!m.read).length,a=document.querySelector('a[data-g="chat"]');if(a){let b=a.querySelector('.ubadge');if(!b){b=document.createElement('b');b.className='ubadge';a.appendChild(b)}b.textContent=n>99?'99+':n;b.hidden=!n}document.querySelector('.menu-btn,#burger')&&document.querySelector('.menu-btn,#burger').classList.toggle('dot',n>0)}
  function drawHead(){const h=$('chead');if(!h)return;const sn=(chatDoc.seen||{})[partId],ty=(chatDoc.typing||{})[partId];let st='';if(ty&&Date.now()-ty<5000)st='печатает…';else if(sn)st=Date.now()-sn<70000?'в сети':'был(а) '+(new Date(sn).toDateString()==new Date().toDateString()?'в '+tm(sn):new Date(sn).toLocaleDateString('ru-RU')+' в '+tm(sn));
@@ -1205,12 +1205,13 @@ const heartPath=(g,x,y,s)=>{g.beginPath();g.moveTo(x,y+s*.3);g.bezierCurveTo(x,y
 
 // ===== 1. 3D background =====
 const bg=$('bg3d'),bx=bg.getContext('2d');let W,H,DPR,parts=[];
-const N=RM?0:(navigator.hardwareConcurrency||4)<=4?18:30;
+let N=LITE?0:(navigator.hardwareConcurrency||4)<=4?20:32;
 function bsz(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;bg.width=W*DPR;bg.height=H*DPR;bx.setTransform(DPR,0,0,DPR,0,0)}
 bsz();addEventListener('resize',bsz);
 const MO=new Date().getMonth(),SEA=[11,0,1].includes(MO)?'w':MO<5?'sp':MO<8?'su':'au';window.__season=SEA;
 const LEAF=['#e0662b','#f2a33a','#c9452a','#e8c24a'],PET=['#ffc0d4','#ffb3c9','#fff0f5','#ffd1e0'];
 for(let i=0;i<N;i++){const k=SEA=='su'?(Math.random()<.55?'h':'d'):(Math.random()<.25?'h':SEA);parts.push({x:(Math.random()*2-1)*1.4,y:(Math.random()*2-1)*1.2,z:Math.random()*3+.6,s:Math.random()*.06+.03,v:Math.random()*.0012+.0005,r:Math.random()*6,k,c:k=='au'?LEAF[i%4]:k=='sp'?PET[i%4]:'',w:Math.random()*6})}
+if(SEA=='w'&&N){const add=(navigator.hardwareConcurrency||4)<=4?45:80;for(let i=0;i<add;i++)parts.push({x:(Math.random()*2-1)*1.5,y:(Math.random()*2-1)*1.3,z:Math.random()*2.6+.5,s:Math.random()*.05+.03,v:Math.random()*.0016+.0008,r:0,k:'w',w:Math.random()*6});N=parts.length}
 let px=0,py=0,bt=0;
 const fst={},dcache={};const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rr=(h,k)=>((hsh(h+k)%10000)/10000);
@@ -1222,7 +1223,7 @@ function bgLoop(t){requestAnimationFrame(bgLoop);const FL=window.__fly||[];if(do
   const sx=W/2+(p.x+px*.25/p.z)*f/p.z,sy=H/2+(p.y+py*.18/p.z)*f/p.z,sz=p.s*f/p.z;if(sx<-60||sx>W+60)continue;
   const a=Math.min(.32,.5/p.z);bx.fillStyle=`rgba(${r},${g},${b},${a})`;
   if(p.k=='h'){bx.save();bx.translate(sx,sy);bx.rotate(Math.sin(p.r)*.4);heartPath(bx,0,-sz/2,sz);bx.restore()}
-  else if(p.k=='w'){bx.fillStyle=`rgba(255,255,255,${Math.min(.85,1/p.z)})`;bx.beginPath();bx.arc(sx,sy,Math.max(1.2,sz*.22),0,7);bx.fill()}
+  else if(p.k=='w'){const rr2=Math.max(1.6,sz*.3);bx.fillStyle=`rgba(255,255,255,${Math.min(.9,1.1/p.z)})`;bx.beginPath();bx.arc(sx,sy,rr2,0,7);bx.fill();if(rr2>3){bx.fillStyle=`rgba(255,255,255,${.18/p.z})`;bx.beginPath();bx.arc(sx,sy,rr2*2.2,0,7);bx.fill()}}
   else if(p.k=='sp'||p.k=='au'){bx.save();bx.translate(sx,sy);bx.rotate(p.r);bx.scale(1,.55+.45*Math.sin(p.r*1.7));bx.globalAlpha=Math.min(.8,.9/p.z);bx.fillStyle=p.c;bx.beginPath();if(p.k=='sp'){bx.ellipse(0,0,sz*.35,sz*.22,0,0,7)}else{bx.moveTo(-sz*.45,0);bx.quadraticCurveTo(0,-sz*.32,sz*.45,0);bx.quadraticCurveTo(0,sz*.32,-sz*.45,0)}bx.fill();bx.restore()}
   else{bx.beginPath();bx.arc(sx,sy,sz*.28,0,7);bx.fill()}}
  for(const o of FL){const id=o.id,a1=.00006+rr(id,'a')*.00008,a2=.00005+rr(id,'b')*.00008,p1=rr(id,'c')*6.3,p2=rr(id,'d')*6.3,z=.8+rr(id,'z')*.6;
@@ -1463,7 +1464,12 @@ requestAnimationFrame(gLoop);
 </script>
 
 <style>
-#sky3d{width:min(340px,86vw);height:min(340px,86vw);display:block;margin:6px auto;border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 0 2px color-mix(in srgb,var(--hi) 35%,transparent),0 0 40px #4a3a9a55}
+body.night::after{content:'';position:fixed;inset:0;background:#000;opacity:.28;pointer-events:none;z-index:99}body.night{--glow:#1a0610}
+#sky3d{width:100%;height:220px;display:block;border-radius:22px;cursor:pointer;box-shadow:0 10px 30px #0008}
+.skyov{position:fixed;inset:0;z-index:60;background:#05030f;animation:fade3 .3s}.skyov canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.skytop{position:absolute;left:0;right:0;top:16px;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 8px #000}.skytop b{display:block;font:800 18px Manrope,sans-serif}.skytop span{opacity:.75;font-size:14px}
+.skybar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}.skybar button{background:#ffffff18;color:#fff;border:1px solid #ffffff30;min-height:0;padding:8px 12px;font-size:14px;backdrop-filter:blur(6px)}.skybar button.on{background:var(--hi);border-color:transparent}
+.skyhint{position:absolute;left:0;right:0;bottom:70px;text-align:center;color:#fff;opacity:.7;font-size:13px;pointer-events:none;transition:opacity .6s;margin:0}
 #widget .wg{display:grid;gap:14px;justify-items:center;text-align:center;padding:10px 0}
 .wcard{width:100%;max-width:420px;border-radius:28px;padding:26px 20px;background:linear-gradient(150deg,var(--acc2),color-mix(in srgb,var(--sf) 60%,var(--hi)));color:#fff;box-shadow:0 18px 40px var(--sh)}
 .wcard .wn{font:800 15px Manrope,sans-serif;opacity:.85}
@@ -1475,6 +1481,10 @@ requestAnimationFrame(gLoop);
 (()=>{
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DAY=864e5,plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m==1?a:c};
+// ===== night mode =====
+const nOn=()=>{try{return localStorage.getItem('va_night')!='0'}catch(e){return true}};
+const nTick=()=>{const h=new Date().getHours(),on=nOn()&&(h>=23||h<7);document.body.classList.toggle('night',on)};nTick();setInterval(nTick,60000);
+const nc=$('nightchk');if(nc){nc.checked=nOn();nc.onchange=()=>{try{localStorage.setItem('va_night',nc.checked?'1':'0')}catch(e){}nTick()}}
 // ===== lite toggle =====
 const lc=$('litechk');if(lc){lc.checked=!!window.__LITE;lc.onchange=()=>{try{localStorage.setItem('va_lite',lc.checked?'1':'0')}catch(e){}location.reload()}}
 // ===== widget + app badge =====
@@ -1487,31 +1497,67 @@ function wdraw(){const P=window.__pairDoc||{},N=window.__names||['Я','Ты'],no
  <div class="box" style="text-align:left;max-width:420px"><h2 style="margin-top:0">📱 Как вынести на главный экран</h2><p class="msg"><b>Android:</b> установи сайт как приложение (вкладка «Скачать»). Потом зажми иконку LoverQuest и перетащи пункт «💞 Дни вместе» на главный экран: он сразу открывает эту страницу. На иконке приложения будет число дней до встречи.</p><p class="msg"><b>iPhone:</b> добавь сайт на экран «Домой» (Поделиться → На экран «Домой»). Число дней до встречи будет на иконке.</p><p class="msg" style="font-size:13px">Настоящий виджет с цифрами прямо на рабочем столе сайты делать не могут, такое умеют только приложения из магазина.</p></div></div>`}
 window.__wdraw=wdraw;addEventListener('hashchange',wdraw);setInterval(()=>{if(location.hash=='#widget')wdraw()},1000);setTimeout(wdraw,1500);
 // ===== starry sky =====
-let SKY=null,skyP=null,sT=22,sRot=0,sDr=null,sMounted=null;
-const loadSky=()=>skyP||(skyP=fetch('vendor/sky.json').then(r=>r.json()).then(d=>SKY=d).catch(()=>{skyP=null}));
-const R=Math.PI/180;
-function altaz(ra,dec,lst,lat){const ha=(lst-ra)*R,d=dec*R,l=lat*R;const sa=Math.sin(d)*Math.sin(l)+Math.cos(d)*Math.cos(l)*Math.cos(ha),alt=Math.asin(sa);const az=Math.atan2(-Math.sin(ha)*Math.cos(d),Math.sin(d)*Math.cos(l)-Math.cos(d)*Math.sin(l)*Math.cos(ha));return[alt,az]}
-const bvCol=bv=>bv<0?'#9bb7ff':bv<.4?'#dbe6ff':bv<.8?'#fff6e6':bv<1.2?'#ffd9a8':'#ffb38a';
+let SKY=null,skyP=null,sT=22,sMounted=null;
+const loadSky=()=>skyP||(skyP=fetch('vendor/sky.json').then(r=>r.json()).then(d=>{SKY=d;mwBuild()}).catch(()=>{skyP=null}));
+const R=Math.PI/180;let MW=[];
+function mwBuild(){const aG=192.85948*R,dG=27.12825*R,lN=122.93192*R,out=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gs=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)};
+ for(let i=0;i<2600;i++){let l=rnd()*360;const lc=((l+180)%360)-180;if(rnd()>.35+.65*Math.exp(-Math.pow(lc/70,2)))continue;const w=4+5*Math.exp(-Math.pow(lc/40,2)),b=gs()*w;const L=l*R,B=b*R;
+  const sd=Math.sin(dG)*Math.sin(B)+Math.cos(dG)*Math.cos(B)*Math.cos(lN-L),dec=Math.asin(sd),ra=aG+Math.atan2(Math.cos(B)*Math.sin(lN-L),Math.cos(dG)*Math.sin(B)-Math.sin(dG)*Math.cos(B)*Math.cos(lN-L));
+  out.push([ra/R,dec/R,(.35+.65*Math.exp(-Math.pow(lc/35,2)))*Math.exp(-Math.pow(b/(w*1.3),2)),1+rnd()*3])}MW=out}
+const bvCol=bv=>bv<0?'#a9c1ff':bv<.4?'#e3ebff':bv<.8?'#fff7ea':bv<1.2?'#ffdcb0':'#ffbb92';
+const hill=az=>{const a=az/R;return(1.6+1.2*Math.sin(a*.07+1)+.8*Math.sin(a*.23+2)+.45*Math.sin(a*.9)+.25*Math.sin(a*2.7+1)+(Math.sin(a*1.9)>.86?1.6:0))*R};
+function skyCtx(){const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b||{la:52.52,lo:13.4,n:'Берлин'};const d0=P.since?new Date(P.since):new Date();const dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()).getTime()+sT*36e5;const jd=dt/864e5+2440587.5,gmst=(280.46061837+360.98564736629*(jd-2451545))%360;return{loc,lst:((gmst+loc.lo)%360+360)%360,dt,P}}
+function drawSky(g,W,H,v,t,opt){const {loc,lst}=skyCtx(),lat=loc.la*R,sl=Math.sin(lat),cl=Math.cos(lat);
+ const fa=v.alt*R,fz=v.az*R,f=[Math.cos(fa)*Math.sin(fz),Math.sin(fa),Math.cos(fa)*Math.cos(fz)];let rt=[f[2],0,-f[0]];const rl=Math.hypot(rt[0],rt[2])||1;rt=[rt[0]/rl,0,rt[2]/rl];const up=[f[1]*rt[2]-f[2]*rt[1],f[2]*rt[0]-f[0]*rt[2],f[0]*rt[1]-f[1]*rt[0]];
+ const sc=(W/2)/(2*Math.tan(v.fov*R/4)),cx=W/2,cy=H/2;
+ const pv=(x,y,z)=>{const a=x*rt[0]+y*rt[1]+z*rt[2],b=x*up[0]+y*up[1]+z*up[2],c=x*f[0]+y*f[1]+z*f[2];if(c<-.3)return null;const k=2/(1+c);return[cx+a*k*sc,cy-b*k*sc]};
+ const hz=(alt,az)=>pv(Math.cos(alt)*Math.sin(az),Math.sin(alt),Math.cos(alt)*Math.cos(az));
+ const eq=(ra,dec)=>{const ha=(lst-ra)*R,d=dec*R,sd=Math.sin(d),cd=Math.cos(d),ch=Math.cos(ha);const sa=sd*sl+cd*cl*ch;const alt=Math.asin(sa);const az=Math.atan2(-Math.sin(ha)*cd,sd*cl-cd*sl*ch);return[alt,az]};
+ // sky gradient
+ const hp=hz(0,fz)||[cx,H*1.2],hy=hp[1];const gr=g.createLinearGradient(0,hy-H*1.1,0,hy);gr.addColorStop(0,'#05030f');gr.addColorStop(.55,'#120a2e');gr.addColorStop(.85,'#2b1440');gr.addColorStop(1,'#5a2448');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ // milky way
+ g.globalCompositeOperation='lighter';for(const [ra,dec,br,s] of MW){const [alt,az]=eq(ra,dec);if(alt<-.05)continue;const p=hz(alt,az);if(!p||p[0]<-10||p[0]>W+10||p[1]<-10||p[1]>H+10)continue;const ex=Math.min(1,alt*3+.15);g.fillStyle=`rgba(${180+br*60|0},${180+br*50|0},255,${(.05+br*.09)*ex})`;const r=s*sc/260*(opt.big?1:.8);g.beginPath();g.arc(p[0],p[1],Math.max(1,r),0,6.3);g.fill()}
+ // constellation lines
+ g.globalCompositeOperation='source-over';if(opt.lines){g.strokeStyle='rgba(170,180,255,.28)';g.lineWidth=opt.big?1.4:1;for(const L of SKY.ln)for(const seg of L){g.beginPath();let on=false;for(const [ra,dec] of seg){const [alt,az]=eq(ra,dec);const p=alt>-.02&&hz(alt,az);if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke()}}
+ // stars
+ const zf=Math.max(.8,Math.min(2.2,110/v.fov));g.globalCompositeOperation='lighter';const tw=t/1000;
+ for(let i=0;i<SKY.st.length;i++){const [ra,dec,mag,bv]=SKY.st[i];const [alt,az]=eq(ra,dec);if(alt<0)continue;const p=hz(alt,az);if(!p||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;const ext=Math.min(1,.25+alt*2.2),twk=.78+.22*Math.sin(tw*(2+i%5)+i);
+  const r=Math.max(.5,(4.9-mag)*.62)*zf*(opt.big?1:.75)*twk;g.globalAlpha=Math.min(1,.3+(4.9-mag)/3.6)*ext;g.fillStyle=bvCol(bv);g.beginPath();g.arc(p[0],p[1],r,0,6.3);g.fill();
+  if(mag<2.2){const gg=g.createRadialGradient(p[0],p[1],0,p[0],p[1],r*5);gg.addColorStop(0,bvCol(bv));gg.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.35*ext*twk;g.fillStyle=gg;g.beginPath();g.arc(p[0],p[1],r*5,0,6.3);g.fill();if(mag<.6&&opt.big){g.globalAlpha=.25*ext;g.strokeStyle=bvCol(bv);g.lineWidth=1;g.beginPath();g.moveTo(p[0]-r*7,p[1]);g.lineTo(p[0]+r*7,p[1]);g.moveTo(p[0],p[1]-r*7);g.lineTo(p[0],p[1]+r*7);g.stroke()}}}
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ // shooting star
+ if(opt.st){const s=opt.st,k=(t-s.t0)/900;if(k>=0&&k<=1){const x=s.x+s.dx*k,y=s.y+s.dy*k,lg=g.createLinearGradient(x,y,x-s.dx*.25,y-s.dy*.25);lg.addColorStop(0,'rgba(255,255,255,'+(1-k)+')');lg.addColorStop(1,'rgba(255,255,255,0)');g.strokeStyle=lg;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-s.dx*.25,y-s.dy*.25);g.stroke()}}
+ // labels
+ if(opt.labels){g.textAlign='center';g.font=`600 ${opt.big?14:11}px Manrope,sans-serif`;g.fillStyle='rgba(200,205,255,.5)';for(const [ra,dec,n] of SKY.cn){const [alt,az]=eq(ra,dec);if(alt<.12)continue;const p=hz(alt,az);if(p)g.fillText(n,p[0],p[1])}
+  g.textAlign='left';g.font=`700 ${opt.big?14:11}px Manrope,sans-serif`;g.fillStyle='rgba(255,236,205,.92)';for(const [ra,dec,n] of SKY.nm){const [alt,az]=eq(ra,dec);if(alt<.05)continue;const p=hz(alt,az);if(p)g.fillText(n,p[0]+9,p[1]-7)}}
+ // horizon glow + ground silhouette
+ const pts=[];for(let a=0;a<=360;a+=1.5){const az=a*R,p=hz(hill(az),az);if(p)pts.push(p)}
+ if(pts.length>2){pts.sort((a,b)=>a[0]-b[0]);const gl=g.createLinearGradient(0,hy-80,0,hy+10);gl.addColorStop(0,'rgba(255,120,170,0)');gl.addColorStop(1,'rgba(255,120,170,.22)');g.fillStyle=gl;g.fillRect(0,hy-80,W,90);
+  g.fillStyle='#07040a';g.beginPath();g.moveTo(-10,H+10);g.lineTo(-10,pts[0][1]);for(const p of pts)g.lineTo(p[0],p[1]);g.lineTo(W+10,pts[pts.length-1][1]);g.lineTo(W+10,H+10);g.closePath();g.fill()}
+ // cardinal points
+ g.textAlign='center';g.font=`800 ${opt.big?18:13}px Manrope,sans-serif`;g.fillStyle='rgba(255,255,255,.75)';[['С',0],['В',90],['Ю',180],['З',270]].forEach(([l,a])=>{const p=hz(-3*R,a*R);if(p&&p[0]>0&&p[0]<W)g.fillText(l,p[0],Math.min(H-8,p[1]+4))})}
+const skyTxt=()=>{const {loc,P}=skyCtx();return P.since?`${esc(loc.n||'Берлин')} · ${new Date(P.since).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}`:'Сегодня'};
+let pv={az:180,alt:28,fov:115};
 window.__skyMount=()=>{const c=$('sky3d');if(!c||c===sMounted)return;sMounted=c;loadSky();
- const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b,msg=$('skymsg'),ch=$('skyt');
- if(!P.since){msg.textContent='Укажи ниже дату, когда вы начали встречаться, и тут появится настоящее небо того вечера.';}
- else msg.innerHTML=`<b>${esc(loc?loc.n:'Берлин')}</b>, ${new Date(P.since).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}: так оно выглядело в день, когда вы начали встречаться. Крути пальцем.`+(loc?'':' (укажи город выше, чтобы было точно)');
- if(ch){ch.innerHTML=[[20,'20:00'],[22,'22:00'],[24,'Полночь'],[26,'02:00']].map(([h,l])=>`<button data-h="${h}" class="${h==sT?'on':''}">${l}</button>`).join('');ch.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;sT=+b.dataset.h;[...ch.children].forEach(x=>x.classList.toggle('on',x===b))}}
- c.onpointerdown=e=>{sDr={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!sDr)return;const b=c.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;const a1=Math.atan2(sDr.y-cy,sDr.x-cx),a2=Math.atan2(e.clientY-cy,e.clientX-cx);sRot+=a2-a1;sDr={x:e.clientX,y:e.clientY}};c.onpointerup=c.onpointercancel=()=>sDr=null};
-let sLast=0;
-function skyLoop(t){requestAnimationFrame(skyLoop);const c=$('sky3d');if(!c||!c.offsetParent||document.hidden||!SKY)return;if(c!==sMounted)window.__skyMount();if(t-sLast<66)return;sLast=t;
- const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b||{la:52.52,lo:13.4},g=c.getContext('2d'),S=640,cx=320,cy=320,Rr=310;
- const d0=P.since?new Date(P.since):new Date();const dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),0,0,0).getTime()+sT*36e5;
- const jd=dt/DAY+2440587.5,gmst=(280.46061837+360.98564736629*(jd-2451545))%360,lst=(gmst+loc.lo+360)%360;
- const pj=(ra,dec)=>{const [alt,az]=altaz((ra+360)%360,dec,lst,loc.la);if(alt<0)return null;const r=Rr*(1-alt/(Math.PI/2)),a=az+sRot;return[cx-r*Math.sin(a),cy-r*Math.cos(a),alt]};
- const bg=g.createRadialGradient(cx,cy,20,cx,cy,Rr);bg.addColorStop(0,'#1b1440');bg.addColorStop(.75,'#0e0a26');bg.addColorStop(1,'#2a1630');g.fillStyle='#000';g.fillRect(0,0,S,S);g.save();g.beginPath();g.arc(cx,cy,Rr,0,7);g.clip();g.fillStyle=bg;g.fillRect(0,0,S,S);
- g.strokeStyle='rgba(160,170,255,.22)';g.lineWidth=1.2;for(const L of SKY.ln)for(const seg of L){g.beginPath();let on=false;for(const [ra,dec] of seg){const p=pj(ra,dec);if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke()}
- const tw=t/1000;for(let i=0;i<SKY.st.length;i++){const [ra,dec,mag,bv]=SKY.st[i];const p=pj(ra,dec);if(!p)continue;const ext=.55+.45*Math.sin(p[2]*1.5);const sz=Math.max(.6,(4.8-mag)*1.05)*(.85+.15*Math.sin(tw*2+i))*(.7+.3*ext);g.globalAlpha=Math.min(1,.35+(4.8-mag)/4)*ext;g.fillStyle=bvCol(bv);g.beginPath();g.arc(p[0],p[1],sz,0,7);g.fill();if(mag<1.2){g.globalAlpha=.25*ext;g.beginPath();g.arc(p[0],p[1],sz*3,0,7);g.fill()}}
- g.globalAlpha=1;g.font='600 15px Manrope,sans-serif';g.textAlign='center';g.fillStyle='rgba(200,200,255,.45)';for(const [ra,dec,n] of SKY.cn){const p=pj(ra,dec);if(p&&p[2]>.15)g.fillText(n,p[0],p[1])}
- g.font='700 15px Manrope,sans-serif';g.fillStyle='rgba(255,236,200,.9)';g.textAlign='left';for(const [ra,dec,n] of SKY.nm){const p=pj(ra,dec);if(p&&p[2]>.08)g.fillText(n,p[0]+8,p[1]-6)}
- g.restore();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,Rr,0,7);g.stroke();
- g.font='800 22px Manrope,sans-serif';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';[['С',0],['В',Math.PI/2],['Ю',Math.PI],['З',-Math.PI/2]].forEach(([l,a])=>{const aa=a+sRot,x=cx-(Rr-18)*Math.sin(aa),y=cy-(Rr-18)*Math.cos(aa);g.fillText(l,x,y)});g.textBaseline='alphabetic'}
+ const P=window.__pairDoc||{},G=window.__gl||{},msg=$('skymsg');
+ msg.innerHTML=P.since?`Небо в день, когда вы начали встречаться: <b>${skyTxt()}</b>.${G.a||G.b?'':' Укажи город выше, чтобы было точно.'}`:'Укажи ниже дату, когда вы начали встречаться. Пока здесь небо сегодняшней ночи.';
+ const ch=$('skyt');if(ch)ch.innerHTML='';c.onclick=()=>openSky()};
+let sLast=0;function skyLoop(t){requestAnimationFrame(skyLoop);const c=$('sky3d');if(!c||!c.offsetParent||document.hidden||!SKY||document.querySelector('.skyov'))return;if(c!==sMounted)window.__skyMount();if(t-sLast<60)return;sLast=t;
+ const b=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(b.width),H=Math.round(b.height);if(c.width!=W*d){c.width=W*d;c.height=H*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);pv.az=(180+Math.sin(t/9000)*25);drawSky(g,W,H,pv,t,{lines:false,labels:false});
+ g.fillStyle='rgba(255,255,255,.85)';g.font='700 13px Manrope,sans-serif';g.textAlign='center';g.fillText('✨ Нажми, чтобы выйти под это небо',W/2,H-14)}
 requestAnimationFrame(skyLoop);
+function openSky(){loadSky();const o=document.createElement('div');o.className='skyov';o.innerHTML=`<canvas></canvas><button class="x3">✕</button><div class="skytop"><b>${skyTxt()}</b><span id="skyclock"></span></div><div class="skybar">${[[20,'20:00'],[22,'22:00'],[24,'00:00'],[26,'02:00'],[28,'04:00']].map(([h,l])=>`<button data-h="${h}" class="${h==sT?'on':''}">${l}</button>`).join('')}<button data-l class="on">✦ Созвездия</button></div><p class="skyhint">Тяни, чтобы осмотреться · колёсико или два пальца — приблизить</p>`;
+ document.body.appendChild(o);document.body.classList.add('lock');const c=o.querySelector('canvas');let v={az:180,alt:30,fov:100},va=0,vb=0,dr=null,live=true,lines=true,st=null,pts=new Map(),pd=0;
+ const close=()=>{live=false;o.remove();document.body.classList.remove('lock');removeEventListener('keydown',kd)},kd=e=>{if(e.key=='Escape')close()};addEventListener('keydown',kd);o.querySelector('.x3').onclick=close;
+ o.querySelector('.skybar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-l')){lines=!lines;b.classList.toggle('on',lines);return}sT=+b.dataset.h;o.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===b))};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==1)dr={x:e.clientX,y:e.clientY};else{const [a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);dr=null}o.querySelector('.skyhint').style.opacity=0};
+ c.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)v.fov=Math.max(30,Math.min(150,v.fov*pd/d));pd=d;return}if(!dr)return;const k=v.fov/innerWidth*1.1;va=-(e.clientX-dr.x)*k;vb=(e.clientY-dr.y)*k;v.az+=va;v.alt=Math.max(-8,Math.min(88,v.alt+vb));dr={x:e.clientX,y:e.clientY}};
+ c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)dr=null;pd=0};
+ c.onwheel=e=>{e.preventDefault();v.fov=Math.max(30,Math.min(150,v.fov*(e.deltaY>0?1.08:.93)))};
+ const loop=t=>{if(!live)return;requestAnimationFrame(loop);const d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;if(c.width!=W*d||c.height!=H*d){c.width=W*d;c.height=H*d}if(!SKY)return;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  if(!dr){va*=.93;vb*=.93;v.az+=va;v.alt=Math.max(-8,Math.min(88,v.alt+vb))}
+  if(!st||t-st.t0>900+4000+Math.random()*3000){st={t0:t,x:Math.random()*W,y:Math.random()*H*.4,dx:(Math.random()<.5?-1:1)*(200+Math.random()*200),dy:120+Math.random()*120}}
+  drawSky(g,W,H,v,t,{big:true,lines,labels:lines,st});const {dt}=skyCtx();$('skyclock').textContent=new Date(dt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};requestAnimationFrame(loop)}
 })();
 </script>
 
