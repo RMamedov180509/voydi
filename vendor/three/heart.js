@@ -12,8 +12,8 @@ function geo(){const NT=160,NP=120,pos=[],nor=[],idx=[];
 return g}
 export function mount(host,W,H,state,color){
  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
- const el=r.domElement;el.style.cssText='position:absolute;left:0;top:0;pointer-events:none';host.appendChild(el);
- const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,W/H,.1,50);cam.position.set(0,0,6.4);
+ const el=r.domElement;el.style.cssText=`position:absolute;left:0;top:0;pointer-events:none;width:${W}px;height:${H}px`;host.appendChild(el);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,W/H,.1,50);cam.position.set(0,0,5.8);
  sc.add(new T.HemisphereLight(0xffeef2,0x301018,1.2));const k=new T.DirectionalLight(0xffffff,2.6);k.position.set(-2.5,3,4);sc.add(k);const rim=new T.DirectionalLight(0xff9ab5,2.2);rim.position.set(3,-1,-3);sc.add(rim);
  const mat=new T.MeshPhysicalMaterial({color:new T.Color(color()),roughness:.28,metalness:0,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new T.Color(0xffb0c8)});
  const m=new T.Mesh(geo(),mat);sc.add(m);let col='';
