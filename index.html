@@ -1137,7 +1137,7 @@ function start(D){
   if(banned){drawAcc();drawC();return}
   if(pendingNick){const n=pendingNick;pendingNick=null;try{const c=await claimCode(n,null);await U(me).set({nick:n,code:c,photo:null,pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false,adult:true,at:Date.now()})}catch(e){}}
   else{try{const d=await U(me).get();if(!d.exists&&u.providerData.some(p=>p.providerId=='google.com')){const n=(u.displayName||'Я').slice(0,30);const c=await claimCode(n,null);await U(me).set({nick:n,code:c,photo:null,pairWith:null,reqTo:null,unpairReq:null,unpairNo:null,paired:false,adult:true,at:Date.now()})}}catch(e){}}
-  subs.push(U(me).onSnapshot(s=>{my=s.exists?s.data():null;if(my&&!window.__pushTried){window.__pushTried=1;setTimeout(()=>window.__pushSub&&window.__pushSub(false),3000)}if(my&&!housekeep.done)housekeep();watchPartner();drawAcc();drawC();drawMood()},()=>{}));
+  subs.push(U(me).onSnapshot(s=>{my=s.exists?s.data():null;if(my&&!window.__pushTried){window.__pushTried=1;setTimeout(()=>window.__pushSub&&window.__pushSub(false),3000)}if(my&&!housekeep.done)housekeep();watchPartner();drawAcc();drawC();drawMood();window.__drawChat&&window.__drawChat()},()=>{}));
   subCaps();
   subs.push(fb.db.collection('users').where('reqTo','==',me).onSnapshot(s=>{incoming={};s.docs.forEach(d=>{if(d.id!=me)incoming[d.id]=d.data()});drawAcc()},()=>{}));
   if(isAdmin&&location.hash=='#owner')loadOwner();
