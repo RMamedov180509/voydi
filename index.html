@@ -1234,7 +1234,7 @@ requestAnimationFrame(bgLoop);
 // ===== hero on home =====
 const games=document.getElementById('games'),hub=$('hub');if(!games||!hub)return;
 const hero=document.createElement('div');hero.id='hero3d';
-hero.innerHTML='<canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas><p class="h3hint">Крути сердце · листай разделы</p><div id="ring3d"><div class="rg"></div></div>';
+hero.innerHTML='<canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas><p class="h3hint">'+(LITE?'Листай разделы':'Крути сердце · листай разделы')+'</p><div id="ring3d"><div class="rg"></div></div>';
 games.insertBefore(hero,hub);
 
 // ===== 2. 3D heart =====
@@ -1275,11 +1275,11 @@ const ring=$('ring3d'),rg=ring.querySelector('.rg'),n=ITEMS.length,step=360/n,R=
 rg.innerHTML=ITEMS.map(([id,e,t],i)=>`<a class="ri" href="#${id}" data-i="${i}" style="transform:rotateY(${i*step}deg) translateZ(${R}px)"><i>${e}</i><b>${t}</b></a>`).join('');
 const els=[...rg.children];let ang=0,av=0,rd=null,target=null;
 let lastA=null,lastFi=-1;const setR=()=>{if(lastA!==null&&Math.abs(ang-lastA)<.01)return;lastA=ang;rg.style.transform=`translateZ(${-R}px) rotateY(${ang.toFixed(2)}deg)`;const fi=((Math.round(-ang/step)%n)+n)%n;if(fi==lastFi)return;lastFi=fi;els.forEach((el,i)=>{const d=Math.abs(((i-fi+n)%n+n/2)%n-n/2);el.classList.toggle('front',i==fi);el.classList.toggle('far',d>n/4);el.classList.toggle('side',d>=1)})};
-ring.addEventListener('pointerdown',e=>{rd={x:e.clientX,y:e.clientY,m:0,cap:false,id:e.pointerId};av=0;target=null});
+ring.addEventListener('pointerdown',e=>{if(LITE)return;rd={x:e.clientX,y:e.clientY,m:0,cap:false,id:e.pointerId};av=0;target=null});
 ring.addEventListener('pointermove',e=>{if(!rd)return;const dx=e.clientX-rd.x;if(!rd.cap){if(Math.abs(e.clientY-rd.y)>Math.abs(dx)+4&&rd.m<8){rd=null;return}if(Math.abs(dx)>6){rd.cap=true;try{ring.setPointerCapture(rd.id)}catch(x){}}}rd.m+=Math.abs(dx);av=dx*.13;ang+=av;rd.x=e.clientX});
 const rup=()=>{if(rd&&rd.m>8){ring.dataset.drag='1';setTimeout(()=>delete ring.dataset.drag,50)}rd=null};
 ring.addEventListener('pointerup',rup);ring.addEventListener('pointercancel',rup);
-ring.addEventListener('click',e=>{const a=e.target.closest('.ri');if(!a)return;if(ring.dataset.drag){e.preventDefault();return}if(!a.classList.contains('front')){e.preventDefault();target=-(+a.dataset.i)*step;const k=Math.round((ang-target)/360);target+=k*360}},true);
+ring.addEventListener('click',e=>{const a=e.target.closest('.ri');if(!a||LITE)return;if(ring.dataset.drag){e.preventDefault();return}if(!a.classList.contains('front')){e.preventDefault();target=-(+a.dataset.i)*step;const k=Math.round((ang-target)/360);target+=k*360}},true);
 let wT=0;ring.addEventListener('wheel',e=>{e.preventDefault();if(performance.now()-wT<350)return;wT=performance.now();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;av=0;target=(target??Math.round(ang/step)*step)-Math.sign(d)*step},{passive:false});
 function ringLoop(){if(LITE)return;requestAnimationFrame(ringLoop);if(document.hidden||!games.classList.contains('show'))return;
  if(!rd){if(target!=null){ang+=(target-ang)*.06;if(Math.abs(target-ang)<.05){ang=target;target=null}}else if(Math.abs(av)>.05){av*=.88;ang+=av}else{const s=Math.round(ang/step)*step;ang+=(s-ang)*.06}}setR()}
