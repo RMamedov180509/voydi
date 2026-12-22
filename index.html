@@ -1155,4 +1155,117 @@ start(JSON.parse(document.getElementById('data').textContent));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<style>
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#hero3d{display:grid;gap:6px;justify-items:center;margin:-4px 0 6px;user-select:none;-webkit-user-select:none}
+#heart3d{width:210px;height:190px;touch-action:none;cursor:grab}
+#heart3d:active{cursor:grabbing}
+.h3hint{color:var(--mute);font-size:13px;margin:-4px 0 0}
+#ring3d{position:relative;width:100%;height:190px;perspective:1000px;touch-action:pan-y;cursor:grab;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#ring3d .rg{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#ring3d .ri{position:absolute;left:-62px;top:-72px;width:124px;height:144px;border-radius:24px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:10px;color:#fff;text-decoration:none;background:linear-gradient(150deg,var(--acc2),color-mix(in srgb,var(--sf) 70%,var(--hi)));border:1px solid color-mix(in srgb,var(--hi) 35%,transparent);box-shadow:0 12px 30px var(--sh);backface-visibility:hidden;transition:filter .3s,opacity .3s}
+#ring3d .ri i{font-style:normal;font-size:40px;line-height:1}
+#ring3d .ri b{font-size:13px;line-height:1.2}
+#ring3d .ri.front{box-shadow:0 0 0 2px var(--hi),0 16px 40px var(--sh)}
+.tilt3d{transition:transform .25s ease-out;will-change:transform}
+.stage.sw3d{transition:none}
+</style>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#ff5c7a';
+const hex=c=>{const m=c.match(/^#([0-9a-f]{3,8})$/i);if(!m){const r=c.match(/\d+/g);return r?r.slice(0,3).map(Number):[255,92,122]}let h=m[1];if(h.length==3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const inCall=()=>{const v=$('cremote');return !!(v&&v.offsetParent)};
+// shared tilt input (mouse / device orientation)
+const tilt={x:0,y:0};
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){tilt.x=e.clientX/innerWidth*2-1;tilt.y=e.clientY/innerHeight*2-1}},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tilt.x=Math.max(-1,Math.min(1,e.gamma/30));tilt.y=Math.max(-1,Math.min(1,(e.beta-45)/30))},{passive:true});
+const heartPath=(g,x,y,s)=>{g.beginPath();g.moveTo(x,y+s*.3);g.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);g.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);g.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);g.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);g.fill()};
+
+// ===== 1. 3D background =====
+const bg=$('bg3d'),bx=bg.getContext('2d');let W,H,DPR,parts=[];
+const N=RM?0:(navigator.hardwareConcurrency||4)<=4?18:30;
+function bsz(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;bg.width=W*DPR;bg.height=H*DPR;bx.setTransform(DPR,0,0,DPR,0,0)}
+bsz();addEventListener('resize',bsz);
+for(let i=0;i<N;i++)parts.push({x:(Math.random()*2-1)*1.4,y:(Math.random()*2-1)*1.2,z:Math.random()*3+.6,s:Math.random()*.06+.03,v:Math.random()*.0012+.0005,r:Math.random()*6,h:Math.random()<.55});
+let px=0,py=0,bt=0;
+function bgLoop(t){requestAnimationFrame(bgLoop);if(document.hidden||inCall()||!N)return;if(t-bt<33)return;bt=t;
+ px+=(tilt.x-px)*.05;py+=(tilt.y-py)*.05;const [r,g,b]=hex(css('--hi'));bx.clearRect(0,0,W,H);
+ parts.sort((a,b)=>b.z-a.z);const f=Math.min(W,H)*.9;
+ for(const p of parts){p.y-=p.v;p.r+=.01;if(p.y<-1.3){p.y=1.3;p.x=(Math.random()*2-1)*1.4}
+  const sx=W/2+(p.x+px*.25/p.z)*f/p.z,sy=H/2+(p.y+py*.18/p.z)*f/p.z,sz=p.s*f/p.z;if(sx<-60||sx>W+60)continue;
+  const a=Math.min(.32,.5/p.z);bx.fillStyle=`rgba(${r},${g},${b},${a})`;
+  if(p.h){bx.save();bx.translate(sx,sy);bx.rotate(Math.sin(p.r)*.4);heartPath(bx,0,-sz/2,sz);bx.restore()}
+  else{bx.beginPath();bx.arc(sx,sy,sz*.28,0,7);bx.fill()}}}
+requestAnimationFrame(bgLoop);
+
+// ===== hero on home =====
+const games=document.getElementById('games'),hub=$('hub');if(!games||!hub)return;
+const hero=document.createElement('div');hero.id='hero3d';
+hero.innerHTML='<canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas><p class="h3hint">Крути сердце · листай разделы</p><div id="ring3d"><div class="rg"></div></div>';
+games.insertBefore(hero,hub);
+
+// ===== 2. 3D heart =====
+const hc=$('heart3d'),hx=hc.getContext('2d');const HW=210,HH=190,hd=Math.min(devicePixelRatio||1,2);hc.width=HW*hd;hc.height=HH*hd;hx.setTransform(hd,0,0,hd,0,0);
+const NT=44,NU=14,V=[];
+for(let i=0;i<NT;i++){const t=i/NT*Math.PI*2,ox=16*Math.sin(t)**3,oy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+ for(let j=0;j<=NU;j++){const ph=(j/NU-.5)*Math.PI,c=Math.cos(ph),k=Math.pow(c,.6);V.push([ox*k/17,(oy+2)*k/17,Math.sin(ph)*.55*Math.pow(c,.25)])}}
+const F=[];for(let i=0;i<NT;i++)for(let j=0;j<NU;j++){const a=i*(NU+1)+j,b=((i+1)%NT)*(NU+1)+j;F.push([a,b,b+1,a+1])}
+let ry=0,rx=-.15,vy=.012,vx=0,drag=null,pulse=0,sparks=[];
+hc.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};hc.setPointerCapture(e.pointerId)});
+hc.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);vy=dx*.012;vx=dy*.008;ry+=vy;rx=Math.max(-1.2,Math.min(1.2,rx+vx));drag.x=e.clientX;drag.y=e.clientY});
+const up=()=>{if(drag&&drag.m<6){pulse=1;for(let k=0;k<10;k++)sparks.push({x:HW/2,y:HH/2,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,l:1,s:Math.random()*8+6});navigator.vibrate&&navigator.vibrate(15)}drag=null};
+hc.addEventListener('pointerup',up);hc.addEventListener('pointercancel',up);
+function heartLoop(){requestAnimationFrame(heartLoop);if(document.hidden||!games.classList.contains('show'))return;
+ if(!drag){vy+=(.012-vy)*.02;vx*=.92;ry+=vy;rx+=(-.15+tilt.y*.25-rx)*.03;ry+=tilt.x*.004}
+ pulse*=.9;const beat=1+.04*Math.max(0,Math.sin(performance.now()/260))**8+pulse*.18;
+ const [r,g,b]=hex(css('--hi')),cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),S=62*beat;
+ const P=V.map(([x,y,z])=>{let X=x*cy+z*sy,Z=-x*sy+z*cy;let Y=y*cx-Z*sx;Z=y*sx+Z*cx;const d=3.2/(3.2+Z);return[HW/2+X*S*d,HH/2+Y*S*d,Z,X,Y]});
+ hx.clearRect(0,0,HW,HH);const L=[-.4,-.6,-.7],ll=Math.hypot(...L);
+ const tri=F.map(f=>{const A=P[f[0]],B=P[f[1]],C=P[f[2]];const ux=B[3]-A[3],uy=B[4]-A[4],uz=B[2]-A[2],wx=C[3]-A[3],wy=C[4]-A[4],wz=C[2]-A[2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const nl=Math.hypot(nx,ny,nz)||1;return{f,z:(A[2]+B[2]+C[2]+P[f[3]][2])/4,n:[nx/nl,ny/nl,nz/nl]}}).sort((a,b)=>b.z-a.z);
+ for(const t of tri){const dn=t.n[0]*L[0]/ll+t.n[1]*L[1]/ll+t.n[2]*L[2]/ll;const sh=.35+.65*Math.max(0,Math.abs(dn)),spec=Math.pow(Math.max(0,Math.abs(dn)),24)*.5;
+  hx.fillStyle=`rgb(${Math.min(255,r*sh+255*spec)|0},${Math.min(255,g*sh+255*spec)|0},${Math.min(255,b*sh+255*spec)|0})`;hx.strokeStyle=hx.fillStyle;hx.lineWidth=.6;
+  hx.beginPath();t.f.forEach((k,i)=>i?hx.lineTo(P[k][0],P[k][1]):hx.moveTo(P[k][0],P[k][1]));hx.closePath();hx.fill();hx.stroke()}
+ sparks=sparks.filter(p=>(p.l-=.025)>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;hx.fillStyle=`rgba(${r},${g},${b},${p.l})`;heartPath(hx,p.x,p.y,p.s)}}
+requestAnimationFrame(heartLoop);
+
+// ===== 3. 3D section carousel =====
+const ITEMS=[['chat','💬','Чат'],['cards','🃏','Войди аккуратно'],['truth','🔥','Правда или действие'],['movies','🎬','Фильмы'],['recipes','🍝','Рецепты'],['date','💑','Свидание'],['mini','🎮','Онлайн-игры'],['pair','❤️','Наша пара'],['album','📸','Фотоальбом'],['calendar','📅','Календарь'],['play','⚡','Живые игры'],['who','👉','Кто из нас?'],['never','🙊','Я никогда не…'],['coupons','🎲','Жребий дня'],['capsule','⏳','Капсула'],['bucket','🏆','100 дел'],['promises','🤞','Обещания']];
+const ring=$('ring3d'),rg=ring.querySelector('.rg'),n=ITEMS.length,step=360/n,R=Math.round(70/Math.tan(Math.PI/n));
+rg.innerHTML=ITEMS.map(([id,e,t],i)=>`<a class="ri" href="#${id}" data-i="${i}" style="transform:rotateY(${i*step}deg) translateZ(${R}px)"><i>${e}</i><b>${t}</b></a>`).join('');
+const els=[...rg.children];let ang=0,av=0,rd=null,target=null;
+const setR=()=>{rg.style.transform=`translateZ(${-R}px) rotateY(${ang}deg)`;const fi=((Math.round(-ang/step)%n)+n)%n;els.forEach((el,i)=>{const d=Math.abs(((i*step+ang)%360+540)%360-180);el.classList.toggle('front',i==fi);el.style.opacity=d>100?.25:1;el.style.filter=d>40?'brightness(.75)':''})};
+ring.addEventListener('pointerdown',e=>{rd={x:e.clientX,y:e.clientY,m:0,cap:false,id:e.pointerId};av=0;target=null});
+ring.addEventListener('pointermove',e=>{if(!rd)return;const dx=e.clientX-rd.x;if(!rd.cap){if(Math.abs(e.clientY-rd.y)>Math.abs(dx)+4&&rd.m<8){rd=null;return}if(Math.abs(dx)>6){rd.cap=true;try{ring.setPointerCapture(rd.id)}catch(x){}}}rd.m+=Math.abs(dx);av=dx*.35;ang+=av;rd.x=e.clientX});
+const rup=()=>{if(rd&&rd.m>8){ring.dataset.drag='1';setTimeout(()=>delete ring.dataset.drag,50)}rd=null};
+ring.addEventListener('pointerup',rup);ring.addEventListener('pointercancel',rup);
+ring.addEventListener('click',e=>{const a=e.target.closest('.ri');if(!a)return;if(ring.dataset.drag){e.preventDefault();return}if(!a.classList.contains('front')){e.preventDefault();target=-(+a.dataset.i)*step;const k=Math.round((ang-target)/360);target+=k*360}},true);
+ring.addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;e.preventDefault();av=0;target=(target??Math.round(ang/step)*step)-Math.sign(d)*step},{passive:false});
+function ringLoop(){requestAnimationFrame(ringLoop);if(document.hidden||!games.classList.contains('show'))return;
+ if(!rd){if(target!=null){ang+=(target-ang)*.15;if(Math.abs(target-ang)<.05){ang=target;target=null}}else if(Math.abs(av)>.05){av*=.93;ang+=av}else{const s=Math.round(ang/step)*step;ang+=(s-ang)*.12}}setR()}
+setR();requestAnimationFrame(ringLoop);
+
+// ===== 4. 3D card tilt + swipe stack =====
+const TSEL='.big,.stage,.box,#mflip,.mcard,.rcard';
+let tEl=null;
+document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||RM)return;const el=e.target.closest&&e.target.closest(TSEL);if(tEl&&tEl!==el){tEl.style.transform='';tEl=null}if(!el||el.closest('#chat,#owner,#account')||el.offsetHeight>520)return;tEl=el;el.classList.add('tilt3d');const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`},{passive:true});
+document.addEventListener('pointerleave',()=>{if(tEl){tEl.style.transform='';tEl=null}});
+// swipe the card deck
+const stage=document.querySelector('#cards .stage'),card=$('card'),nx=$('cnext');
+if(stage&&card&&nx){let s=null;
+ stage.style.touchAction='pan-y';
+ stage.addEventListener('pointerdown',e=>{if(!card.classList.contains('flip'))return;s={x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId}});
+ stage.addEventListener('pointermove',e=>{if(!s)return;s.dx=e.clientX-s.x;const dy=e.clientY-s.y;if(!s.on){if(Math.abs(dy)>Math.abs(s.dx)&&Math.abs(dy)>8){s=null;return}if(Math.abs(s.dx)>10){s.on=true;stage.classList.add('sw3d');try{stage.setPointerCapture(s.id)}catch(x){}}}if(s.on)stage.style.transform=`translateX(${s.dx}px) rotateZ(${s.dx/22}deg) rotateY(${s.dx/10}deg)`});
+ const end=()=>{if(!s)return;const d=s.dx,on=s.on;s=null;stage.classList.remove('sw3d');if(!on){stage.style.transform='';return}
+  if(Math.abs(d)>90){const dir=Math.sign(d);stage.style.transition='transform .28s ease-in,opacity .28s';stage.style.transform=`translateX(${dir*innerWidth}px) rotateZ(${dir*25}deg) rotateY(${dir*40}deg)`;stage.style.opacity='0';card.dataset.sw='1';
+   setTimeout(()=>{nx.click();stage.style.transition='none';stage.style.transform=`translateX(${-dir*60}px) scale(.9)`;requestAnimationFrame(()=>{stage.style.transition='transform .3s,opacity .3s';stage.style.transform='';stage.style.opacity='1'});setTimeout(()=>{stage.style.transition='';delete card.dataset.sw},350)},280)}
+  else{stage.style.transition='transform .3s';stage.style.transform='';setTimeout(()=>stage.style.transition='',320)}};
+ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+ card.addEventListener('click',e=>{if(card.dataset.sw)e.stopImmediatePropagation()},true);
+}
+})();
+</script>
+
 </body></html>
