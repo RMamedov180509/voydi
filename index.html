@@ -238,7 +238,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="contact"><div class="box"><h2 style="margin:0">✉️ Связь</h2><p class="msg">Напиши отзыв, идею или сообщи об ошибке — сообщение придёт владельцу сайта.</p><div class="dd" id="fkind"><button type="button" class="ddb"><span>Род сообщения</span><i>▾</i></button><div class="ddl" hidden></div></div><textarea id="ftext" rows="6" maxlength="2000" placeholder="Сообщение (минимум 20 символов)"></textarea><small id="fcnt" style="text-align:right;color:var(--mute)">0 / 20</small><button class="pri" id="fsend">Отправить</button><p class="msg" id="fmsg"></p></div></section>
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
-<section id="widget"><div id="wbox"></div></section>
+<section id="widget"><div id="wgbox"></div></section>
 <section id="download">
 <div class="box"><h2>🔗 Ссылка на сайт</h2><p class="msg">Отправь её партнёру или друзьям — сайт открывается в любом браузере.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sitelink" readonly value="https://loverquest.onrender.com" style="flex:1;min-width:200px"><button class="pri" id="sitecopy">📋 Копировать</button><button id="siteshare">📤 Поделиться</button></div><p class="msg" id="sitemsg"></p></div>
 <div class="box"><h2>Android</h2><p class="msg">Открой сайт в Chrome и нажми кнопку — сайт установится как приложение со значком.</p><button class="pri" id="dl">Скачать на Android</button><p class="msg" id="dlmsg"></p></div>
@@ -1480,7 +1480,7 @@ const lc=$('litechk');if(lc){lc.checked=!!window.__LITE;lc.onchange=()=>{try{loc
 // ===== widget + app badge =====
 function wdraw(){const P=window.__pairDoc||{},N=window.__names||['Я','Ты'],now=Date.now();
  if(navigator.setAppBadge){try{if(P.meetAt&&P.meetAt>now)navigator.setAppBadge(Math.ceil((P.meetAt-now)/DAY));else navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}
- const el=$('wbox');if(!el||location.hash!='#widget')return;
+ const el=$('wgbox');if(!el||location.hash!='#widget')return;
  const days=P.since?Math.floor((now-P.since)/DAY):null,m=P.meetAt&&P.meetAt>now?P.meetAt-now:0;
  el.innerHTML=`<div class="wg"><div class="wcard"><div class="wn">${esc(N[0])} 💞 ${esc(N[1])}</div>${days!=null?`<div class="wd">${days}</div><div class="wl">${plural(days,'день','дня','дней')} вместе</div>`:'<p>Укажи дату начала отношений в «Наша пара»</p>'}</div>
  <div class="wcard"><div class="wn">До встречи</div>${m?`<div class="wcd"><div><b>${Math.floor(m/DAY)}</b><small>дн</small></div><div><b>${Math.floor(m%DAY/36e5)}</b><small>ч</small></div><div><b>${Math.floor(m%36e5/6e4)}</b><small>мин</small></div><div><b>${Math.floor(m%6e4/1e3)}</b><small>сек</small></div></div>`:'<p>Поставь дату встречи в «Наша пара»</p>'}</div>
@@ -1495,7 +1495,7 @@ const bvCol=bv=>bv<0?'#9bb7ff':bv<.4?'#dbe6ff':bv<.8?'#fff6e6':bv<1.2?'#ffd9a8':
 window.__skyMount=()=>{const c=$('sky3d');if(!c||c===sMounted)return;sMounted=c;loadSky();
  const P=window.__pairDoc||{},G=window.__gl||{},loc=G.a||G.b,msg=$('skymsg'),ch=$('skyt');
  if(!P.since){msg.textContent='Укажи ниже дату, когда вы начали встречаться, и тут появится настоящее небо того вечера.';}
- else msg.innerHTML=`Небо над <b>${esc(loc?loc.n:'Берлином')}</b> ${new Date(P.since).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}: так оно выглядело в день, когда вы начали встречаться. Крути пальцем.`+(loc?'':' (укажи город выше, чтобы было точно)');
+ else msg.innerHTML=`<b>${esc(loc?loc.n:'Берлин')}</b>, ${new Date(P.since).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}: так оно выглядело в день, когда вы начали встречаться. Крути пальцем.`+(loc?'':' (укажи город выше, чтобы было точно)');
  if(ch){ch.innerHTML=[[20,'20:00'],[22,'22:00'],[24,'Полночь'],[26,'02:00']].map(([h,l])=>`<button data-h="${h}" class="${h==sT?'on':''}">${l}</button>`).join('');ch.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;sT=+b.dataset.h;[...ch.children].forEach(x=>x.classList.toggle('on',x===b))}}
  c.onpointerdown=e=>{sDr={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!sDr)return;const b=c.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;const a1=Math.atan2(sDr.y-cy,sDr.x-cx),a2=Math.atan2(e.clientY-cy,e.clientX-cx);sRot+=a2-a1;sDr={x:e.clientX,y:e.clientY}};c.onpointerup=c.onpointercancel=()=>sDr=null};
 let sLast=0;
