@@ -6,6 +6,7 @@ function geo(){const NT=160,NP=120,pos=[],nor=[],idx=[];
   const x=dx*hi,y=dy*hi,z=dz*hi,e=1e-4;let gx=HF(x+e,y,z)-HF(x-e,y,z),gy=HF(x,y+e,z)-HF(x,y-e,z),gz=HF(x,y,z+e)-HF(x,y,z-e);let gl=Math.hypot(gx,gy,gz);if(gl<1e-9){gx=dx;gy=dy;gz=dz;gl=1}
   pos.push(x,z-.08,y);nor.push(gx/gl,gz/gl,gy/gl)}}
  for(let j=0;j<NP;j++)for(let i=0;i<NT;i++){const a=j*NT+i,b=j*NT+(i+1)%NT,c=a+NT,d=b+NT;idx.push(a,c,b,b,c,d)}
+ {const t0=(Math.floor(NP/2)*NT+5)*6,ia=idx[t0],ib=idx[t0+1],ic=idx[t0+2],P=k=>[pos[k*3],pos[k*3+1],pos[k*3+2]],A=P(ia),B=P(ib),C=P(ic),u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],fn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(fn[0]*nor[ia*3]+fn[1]*nor[ia*3+1]+fn[2]*nor[ia*3+2]<0)for(let q=0;q<idx.length;q+=3){const tt=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=tt}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);
 return g}
 export function mount(host,W,H,state,color){
@@ -13,6 +14,6 @@ export function mount(host,W,H,state,color){
  const el=r.domElement;el.style.cssText='position:absolute;left:0;top:0;pointer-events:none';host.appendChild(el);
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,W/H,.1,50);cam.position.set(0,0,5.6);
  sc.add(new T.HemisphereLight(0xffeef2,0x301018,1.2));const k=new T.DirectionalLight(0xffffff,2.6);k.position.set(-2.5,3,4);sc.add(k);const rim=new T.DirectionalLight(0xff9ab5,2.2);rim.position.set(3,-1,-3);sc.add(rim);
- const mat=new T.MeshPhysicalMaterial({color:new T.Color(color()),roughness:.28,metalness:0,side:T.DoubleSide,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new T.Color(0xffb0c8)});
+ const mat=new T.MeshPhysicalMaterial({color:new T.Color(color()),roughness:.28,metalness:0,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new T.Color(0xffb0c8)});
  const m=new T.Mesh(geo(),mat);sc.add(m);let col='';
  return {render(){const s=state();if(!s)return;const c=color();if(c!==col){col=c;mat.color.set(c)}m.rotation.set(-s.rx,s.ry,0);m.scale.setScalar(s.beat*.98);r.render(sc,cam)},dispose(){r.dispose();mat.dispose();m.geometry.dispose();el.remove()}}}
