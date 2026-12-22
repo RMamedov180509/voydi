@@ -1176,7 +1176,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 body.lite #ring3d{height:auto;perspective:none;overflow-x:auto;touch-action:pan-x pan-y}body.lite #ring3d .rg{position:static;width:auto;height:auto;transform:none!important;display:flex;gap:10px;padding:4px 2px}body.lite #ring3d .ri{position:static;transform:none!important;flex:0 0 110px;height:120px;opacity:1!important;filter:none!important}body.lite #card.flip{animation:none}body.lite .pol{animation:none}body.lite *{scroll-behavior:auto}
 #bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #hero3d{display:grid;gap:6px;justify-items:center;margin:-4px 0 6px;user-select:none;-webkit-user-select:none}
-#heart3d{width:210px;height:190px;touch-action:none;cursor:grab}
+#hwrap{position:relative;width:210px;height:190px}#heart3d{position:relative;z-index:1;width:210px;height:190px;touch-action:none;cursor:grab}
 #heart3d:active{cursor:grabbing}
 .h3hint{color:var(--mute);font-size:13px;margin:-4px 0 0}
 #ring3d{position:relative;width:100%;height:190px;perspective:1000px;touch-action:pan-y;cursor:grab;overflow:hidden}
@@ -1245,7 +1245,7 @@ requestAnimationFrame(bgLoop);
 // ===== hero on home =====
 const games=document.getElementById('games'),hub=$('hub');if(!games||!hub)return;
 const hero=document.createElement('div');hero.id='hero3d';
-hero.innerHTML='<canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas><p class="h3hint">'+(LITE?'Листай разделы':'Крути сердце · листай разделы')+'</p><div id="ring3d"><div class="rg"></div></div>';
+hero.innerHTML='<div id="hwrap"><canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas></div><p class="h3hint">'+(LITE?'Листай разделы':'Крути сердце · листай разделы')+'</p><div id="ring3d"><div class="rg"></div></div>';
 games.insertBefore(hero,hub);
 
 // ===== 2. 3D heart =====
@@ -1269,15 +1269,16 @@ let hOnce=false;function heartLoop(ts){if(LITE&&hOnce)return;requestAnimationFra
  const [r,g,b]=hex(css('--hi')),cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),S=66*beat;
  const rot=([x,y,z])=>{const X=x*cy+z*sy,Z1=-x*sy+z*cy;return[X,y*cx-Z1*sx,y*sx+Z1*cx]};
  const P=V.map(v=>{const [X,Y,Z]=rot(v),d=3.4/(3.4+Z);return[HW/2+X*S*d,HH/2+Y*S*d,Z]}),N=NR.map(rot);
- hx.clearRect(0,0,HW,HH);
+window.__hst={rx,ry,beat};hx.clearRect(0,0,HW,HH);if(HG){HG.render()}else{
  const tri=F.map(f=>({f,z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2]+P[f[3]][2])/4})).sort((a,b)=>b.z-a.z);
  for(const q of tri){const f=q.f;let nx=0,ny=0,nz=0;for(const k of f){nx+=N[k][0];ny+=N[k][1];nz+=N[k][2]}const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
   if(nz>.25)continue;
   const dif=Math.max(0,nx*LV[0]+ny*LV[1]+nz*LV[2]);const spec=Math.pow(Math.max(0,nx*HV[0]+ny*HV[1]+nz*HV[2]),22)*.55;const rim=Math.pow(1-Math.abs(nz),3)*.25;
   const sh=.22+.78*dif;const col=c=>Math.min(255,c*sh*.95+255*spec+c*rim)|0;
   hx.fillStyle=hx.strokeStyle=`rgb(${col(r)},${col(g*.55)},${col(b*.6)})`;hx.lineWidth=.7;
-  hx.beginPath();hx.moveTo(P[f[0]][0],P[f[0]][1]);hx.lineTo(P[f[1]][0],P[f[1]][1]);hx.lineTo(P[f[2]][0],P[f[2]][1]);hx.lineTo(P[f[3]][0],P[f[3]][1]);hx.closePath();hx.fill();hx.stroke()}
+  hx.beginPath();hx.moveTo(P[f[0]][0],P[f[0]][1]);hx.lineTo(P[f[1]][0],P[f[1]][1]);hx.lineTo(P[f[2]][0],P[f[2]][1]);hx.lineTo(P[f[3]][0],P[f[3]][1]);hx.closePath();hx.fill();hx.stroke()}}
  sparks=sparks.filter(p=>(p.l-=.025)>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;hx.fillStyle=`rgba(${r},${g},${b},${p.l})`;heartPath(hx,p.x,p.y,p.s)}}
+let HG=null;if(!LITE)import('./vendor/three/heart.js').then(M=>{try{HG=M.mount($('hwrap'),HW,HH,()=>window.__hst,()=>{const [r,g,b]=hex(css('--hi'));return `rgb(${r},${g},${b})`})}catch(e){HG=null}}).catch(()=>{});
 requestAnimationFrame(heartLoop);
 
 // ===== 3. 3D section carousel =====
