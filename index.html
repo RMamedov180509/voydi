@@ -1230,7 +1230,7 @@ games.insertBefore(hero,hub);
 // ===== 2. 3D heart =====
 const hc=$('heart3d'),hx=hc.getContext('2d');const HW=210,HH=190,hd=Math.min(devicePixelRatio||1,2);hc.width=HW*hd;hc.height=HH*hd;hx.setTransform(hd,0,0,hd,0,0);
 const HF=(x,y,z)=>{const a=x*x+2.25*y*y+z*z-1;return a*a*a-x*x*z*z*z-.1125*y*y*z*z*z};
-const NT=56,NP=40,V=[],NR=[];
+const NT=64,NP=48,V=[],NR=[];
 for(let j=0;j<=NP;j++){const ph=j/NP*Math.PI,sp=Math.sin(ph),cp=Math.cos(ph);for(let i=0;i<NT;i++){const th=i/NT*Math.PI*2,dx=sp*Math.cos(th),dy=sp*Math.sin(th),dz=cp;
  let lo=0,hi=0;for(let r=.02;r<1.8;r+=.02){if(HF(dx*r,dy*r,dz*r)>0){lo=r-.02;hi=r;break}}for(let k=0;k<18;k++){const m=(lo+hi)/2;HF(dx*m,dy*m,dz*m)>0?hi=m:lo=m}
  const x=dx*hi,y=dy*hi,z=dz*hi,e=1e-3;let gx=HF(x+e,y,z)-HF(x-e,y,z),gy=HF(x,y+e,z)-HF(x,y-e,z),gz=HF(x,y,z+e)-HF(x,y,z-e);const gl=Math.hypot(gx,gy,gz)||1;
@@ -1252,7 +1252,7 @@ function heartLoop(){requestAnimationFrame(heartLoop);if(document.hidden||!games
  const tri=F.map(f=>({f,z:(P[f[0]][2]+P[f[1]][2]+P[f[2]][2]+P[f[3]][2])/4})).sort((a,b)=>b.z-a.z);
  for(const q of tri){const f=q.f;let nx=0,ny=0,nz=0;for(const k of f){nx+=N[k][0];ny+=N[k][1];nz+=N[k][2]}const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
   if(nz>.25)continue;
-  const dif=Math.max(0,nx*LV[0]+ny*LV[1]+nz*LV[2]);const spec=Math.pow(Math.max(0,nx*HV[0]+ny*HV[1]+nz*HV[2]),40)*.9;const rim=Math.pow(1-Math.abs(nz),3)*.25;
+  const dif=Math.max(0,nx*LV[0]+ny*LV[1]+nz*LV[2]);const spec=Math.pow(Math.max(0,nx*HV[0]+ny*HV[1]+nz*HV[2]),22)*.55;const rim=Math.pow(1-Math.abs(nz),3)*.25;
   const sh=.22+.78*dif;const col=c=>Math.min(255,c*sh*.95+255*spec+c*rim)|0;
   hx.fillStyle=hx.strokeStyle=`rgb(${col(r)},${col(g*.55)},${col(b*.6)})`;hx.lineWidth=.7;
   hx.beginPath();hx.moveTo(P[f[0]][0],P[f[0]][1]);hx.lineTo(P[f[1]][0],P[f[1]][1]);hx.lineTo(P[f[2]][0],P[f[2]][1]);hx.lineTo(P[f[3]][0],P[f[3]][1]);hx.closePath();hx.fill();hx.stroke()}
