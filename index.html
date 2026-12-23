@@ -1758,7 +1758,7 @@ bar.querySelector('[data-more]').onclick=()=>open(!sh.classList.contains('open')
 sh.onclick=e=>{if(e.target===sh||e.target.closest('.mgrid a'))open(false)};
 let sy=null;sh.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});sh.addEventListener('touchend',e=>{if(sy!=null&&e.changedTouches[0].clientY-sy>70&&sh.querySelector('.ms').scrollTop<=0)open(false);sy=null},{passive:true});
 const GAMES=['cards','truth','who','never','coupons','play','mini'];
-const mark=()=>{const cur=location.hash.slice(1)||'games';const main=MAIN.find(m=>m[0]==cur||(m[0]=='games'&&GAMES.includes(cur)));bar.querySelectorAll('[data-t]').forEach(a=>a.classList.toggle('lqon',main&&a.dataset.t==main[0]));bar.querySelector('[data-more]').classList.toggle('lqon',!main)};
+const mark=()=>{const cur=location.hash.slice(1)||'games';const main=MAIN.find(m=>m[0]==cur||(m[0]=='games'&&GAMES.includes(cur)));bar.querySelectorAll('[data-t]').forEach(a=>a.classList.toggle('lqon',!!(main&&a.dataset.t==main[0])));bar.querySelector('[data-more]').classList.toggle('lqon',!main)};
 addEventListener('hashchange',()=>{mark();open(false)});mark();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&sh.classList.contains('open'))open(false)});
 })();
