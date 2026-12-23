@@ -162,7 +162,7 @@ section{display:none;gap:16px}section.show{display:grid}
 .fxp{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:8;width:min(380px,92vw);background:color-mix(in srgb,var(--sf) 92%,transparent);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--hi) 30%,transparent);border-radius:22px;padding:16px;display:grid;gap:8px;box-shadow:0 14px 50px #000c}.fxp>span{font-weight:700;margin-top:4px}.fxp small{color:var(--mute);font-size:12px}.fxs{display:grid;grid-auto-flow:column;gap:4px;background:#0004;border-radius:14px;padding:4px}.fxs button{min-height:36px;padding:0 6px;font-size:13px;background:none;border-radius:10px}.fxs button.on{background:var(--acc);color:#fff}
 .pinlock{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 20%,var(--glow),var(--bg));display:grid;place-items:center}.pinbox{display:grid;justify-items:center;gap:12px;text-align:center}.pinbox h2{margin:0}.pindots{display:flex;gap:14px}.pindots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--hi)}.pindots i.on{background:var(--hi)}.pinkeys{display:grid;grid-template-columns:repeat(3,72px);gap:14px}.pinkeys button{height:72px;border-radius:50%;font-size:26px;font-weight:700;background:var(--sf2)}
 .uidlg{position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:20px;animation:fi .15s}@keyframes fi{from{opacity:0}}.uibox{background:var(--sf);border:1px solid color-mix(in srgb,var(--hi) 35%,transparent);border-radius:24px;padding:22px;width:min(380px,100%);display:grid;gap:16px;box-shadow:0 20px 60px #000a}.uibox p{margin:0;font-size:17px}.uibox .row{display:flex;gap:10px}.uibox .row button{flex:1}
-#chat.show{display:block}#chatbox{display:flex;flex-direction:column;height:calc(100dvh - 120px);min-height:360px;background:var(--sf);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px var(--sh)}
+#chat.show{display:block}#chatbox{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:360px;background:var(--sf);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px var(--sh)}
 .chead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #ffffff10}.chead div{flex:1;display:grid;line-height:1.2}.chead small{color:var(--mute);font-size:12px;min-height:14px}.chead button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font-size:19px}
 .cmsgs{flex:1;overflow-y:auto;padding:10px 10px 4px;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}.cday{align-self:center;font-size:12px;color:var(--mute);background:var(--sf2);padding:2px 10px;border-radius:10px;margin:8px 0}
 .cm{display:block;max-width:80%;align-self:flex-start;background:var(--sf2);border-radius:18px 18px 18px 6px;padding:7px 11px 4px;position:relative;cursor:pointer;word-wrap:break-word;user-select:text}.cm.me{align-self:flex-end;background:linear-gradient(135deg,var(--acc2),var(--acc));border-radius:18px 18px 6px 18px}
@@ -1713,6 +1713,48 @@ function game(){const M=PM,p=cur(pet),c=ctx(),me=c.me||'local',sp=M.SPECIES.find
   box.querySelector('button').onclick=async()=>{close();const p2=cur(pet);p2.mg={...(p2.mg||{}),[me]:{d:today(),n:played+1}};p2.st.f=Math.min(100,p2.st.f+10);await commit(p2,4,coins,'Сыграл(а) в «Лови вкусняшки»')}}}
 addEventListener('hashchange',()=>{if(location.hash=='#pet'){sub();draw()}else if(view){view.dispose();view=null;const el=$('petbox');if(el){el.innerHTML='';el.dataset.sp=''}}});
 setInterval(()=>{if(location.hash=='#pet'){sub();draw()}},30000);setTimeout(()=>{if(location.hash=='#pet'){sub();draw()}},1500);
+})();
+</script>
+
+<style>
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
+#tabbar .tb{display:flex;width:100%;max-width:560px;justify-content:space-around}
+#tabbar a,#tabbar button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;background:none;border:0;color:var(--mute);text-decoration:none;font:700 11px Manrope,sans-serif;min-height:0;cursor:pointer;transition:color .2s,background .2s}
+#tabbar i{font-style:normal;font-size:23px;line-height:1;transition:transform .2s}
+#tabbar .on{color:var(--ink);background:#ffffff10}#tabbar .on i{transform:translateY(-2px) scale(1.12)}
+main{padding-bottom:110px!important}
+#burg{display:none!important}body.arting #tabbar{display:none}
+#moresheet{position:fixed;inset:0;z-index:30;background:#0008;opacity:0;pointer-events:none;transition:opacity .25s}
+#moresheet.open{opacity:1;pointer-events:auto}
+#moresheet .ms{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--sf);border-radius:26px 26px 0 0;padding:10px 16px calc(90px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px #0006}
+#moresheet.open .ms{transform:none}
+#moresheet .grab{width:44px;height:5px;border-radius:3px;background:#ffffff30;margin:2px auto 12px}
+#moresheet .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto}
+#moresheet .mg a{display:grid;justify-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--ink);font:700 12px/1.2 Manrope,sans-serif;padding:10px 2px;border-radius:18px}
+#moresheet .mg a:active,#moresheet .mg a.cur{background:var(--sf2)}
+#moresheet .mg a i{font-style:normal;font-size:28px;width:56px;height:56px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,var(--acc2),color-mix(in srgb,var(--sf) 60%,var(--hi)));box-shadow:0 6px 16px var(--sh)}
+#moresheet h3{max-width:560px;margin:14px auto 8px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+</style>
+<script>
+(()=>{
+const IC={account:'👤',contact:'✉️',chat:'💬',games:'🎮',cards:'🃏',truth:'🔥',who:'👉',never:'🙊',coupons:'🎲',play:'⚡',mini:'🕹️',pair:'💞',calendar:'📅',album:'📸',capsule:'⏳',bucket:'🏆',promises:'🤞',date:'💑',movies:'🎬',recipes:'🍝',download:'📲',owner:'👑',widget:'📱',pet:'🐾'};
+const MAIN=[['games','🏠','Главная'],['chat','💬','Чат'],['pet','🐾','Питомец'],['pair','💞','Пара']];
+const GROUPS=[['Для пары',['calendar','album','capsule','bucket','promises','widget']],['Досуг',['date','movies','recipes']],['Игры',['cards','truth','who','never','coupons','play','mini']],['Ещё',['account','contact','download','owner']]];
+const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Навигация');
+bar.innerHTML='<div class="tb">'+MAIN.map(([id,e,n])=>`<a href="#${id}" data-t="${id}"><i>${e}</i>${n}</a>`).join('')+'<button data-more><i>⋯</i>Ещё</button></div>';
+document.body.appendChild(bar);
+const sh=document.createElement('div');sh.id='moresheet';document.body.appendChild(sh);
+const name=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return a?a.childNodes[0].textContent.trim():({widget:'Виджет',pet:'Питомец'}[id]||id)};
+const visible=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return!a||a.style.display!='none'};
+const build=()=>{const cur=location.hash.slice(1)||'games';sh.innerHTML='<div class="ms"><div class="grab"></div>'+GROUPS.map(([h,ids])=>{const L=ids.filter(visible);return L.length?`<h3>${h}</h3><div class="mg">${L.map(id=>`<a href="#${id}" class="${id==cur?'cur':''}"><i>${IC[id]||'•'}</i>${name(id)}</a>`).join('')}</div>`:''}).join('')+'</div>'};
+const open=o=>{if(o)build();sh.classList.toggle('open',o);bar.querySelector('[data-more]').classList.toggle('on',o||!MAIN.some(m=>m[0]==(location.hash.slice(1)||'games'))&&!o&&false)};
+bar.querySelector('[data-more]').onclick=()=>open(!sh.classList.contains('open'));
+sh.onclick=e=>{if(e.target===sh||e.target.closest('.mg a'))open(false)};
+let sy=null;sh.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});sh.addEventListener('touchend',e=>{if(sy!=null&&e.changedTouches[0].clientY-sy>70&&sh.querySelector('.ms').scrollTop<=0)open(false);sy=null},{passive:true});
+const GAMES=['cards','truth','who','never','coupons','play','mini'];
+const mark=()=>{const cur=location.hash.slice(1)||'games';const main=MAIN.find(m=>m[0]==cur||(m[0]=='games'&&GAMES.includes(cur)));bar.querySelectorAll('[data-t]').forEach(a=>a.classList.toggle('on',main&&a.dataset.t==main[0]));bar.querySelector('[data-more]').classList.toggle('on',!main)};
+addEventListener('hashchange',()=>{mark();open(false)});mark();
+addEventListener('keydown',e=>{if(e.key=='Escape'&&sh.classList.contains('open'))open(false)});
 })();
 </script>
 
