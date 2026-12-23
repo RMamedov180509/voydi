@@ -1992,7 +1992,7 @@ function toast(t){const e=ov&&ov.querySelector('.wtoast');if(!e)return;e.textCon
 function hud(){if(!ov)return;const h=hunger();ov.querySelector('.whud').innerHTML=`<span>🪙 ${data.coins}</span><span class="hb">🍗 <b><i style="width:${h}%;background:${h<25?'#ff4d4d':'#ffb02e'}"></i></b></span>${cart.length?`<span>🛒 ${cart.length} · ${cart.reduce((a,x)=>a+x.p,0)} 🪙</span>`:''}`}
 // ---------- section (entry screen) ----------
 async function draw(){const el=$('housebox');if(!el||location.hash!='#house')return;
- if(!allowed()){el.innerHTML='<div class="box"><h2>🔒 Закрыто</h2><p class="msg">Этот домик — личное пространство одной пары.</p></div>';return}
+ if(!allowed()){if(!ctx().pk&&(draw.n=(draw.n||0)+1)<20){el.innerHTML='<div class="box"><p class="msg">Загружаем ваш мир…</p></div>';setTimeout(draw,1000);return}draw.n=0;el.innerHTML='<div class="box"><h2>🔒 Закрыто</h2><p class="msg">Этот домик — личное пространство одной пары.</p></div>';return}
  el.innerHTML=`<div class="wenter"><i>🏡</i><h2>Наш мир</h2><p>Ваш домик, огород, гипермаркет «Уют» с мебелью и едой, кафе и банк. Ходите от первого лица — вместе, онлайн.</p><button class="pri" id="wgo">Войти в мир</button></div>
  <div class="box"><h2 style="margin:0">Как это работает</h2><p class="msg" style="margin:0">💰 Монетки мира: старт 300 🪙, ежедневное письмо в почтовом ящике, огород (купи семена → посади → собери → продай в «Скупке»), банк с ростом 3% в день. Можно перевести монетки из копилки питомца в банке.<br>🛒 В гипермаркете кладёшь товары в корзину и платишь на кассе. Мебель потом ставишь дома, еду ешь из рюкзака или сразу в кафе.</p></div>`;
  $('wgo').onclick=enter}
