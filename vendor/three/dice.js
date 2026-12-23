@@ -28,4 +28,4 @@ export async function roll(host,names,pick,onHit){
    const e=Math.min(1,k/.86),rem=1-(1-Math.pow(1-e,3));const qs=new T.Quaternion().setFromAxisAngle(ax,spin*rem).multiply(new T.Quaternion().setFromAxisAngle(ax2,spin2*rem));die.quaternion.copy(qs.multiply(qf));
    if(hi<hits.length&&k>=hits[hi]){onHit&&onHit(hv[hi]);hi++}
    r.render(sc,cam);if(k<1)requestAnimationFrame(loop);else res()};loop()});
- return {glow(){pl.intensity=22;pl.color.set(0xffd0e0);r.render(sc,cam)},dispose(){r.dispose();mats.forEach(m=>{m.map.dispose();m.dispose()});die.geometry.dispose()}}}
+ return {glow(){pl.intensity=22;pl.color.set(0xffd0e0);r.render(sc,cam)},dispose(){r.dispose(),r.forceContextLoss();mats.forEach(m=>{m.map.dispose();m.dispose()});die.geometry.dispose()}}}

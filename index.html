@@ -1434,7 +1434,7 @@ const ropeBuild=()=>{if(!ab||ab.querySelector('.rope'))return;const grid=ab.quer
  const old=ab.querySelector('#al3d');if(old)bar.appendChild(old);
  const rp=document.createElement('div');rp.className='rope';rp.innerHTML=`<div class="rtrack">${ph.map((p,i)=>`<button class="pol" data-i="${i}" style="animation-delay:${(-Math.random()*3.6).toFixed(2)}s"><img src="${esc(p.querySelector('img')?.src||'')}" alt="" loading="lazy">${p.querySelector('.vb')?'<i class="vb">▶</i>':''}<span>${esc(p.querySelector('span')?.textContent||'')}</span></button>`).join('')}</div>`;
  grid.before(bar,rp);ab.classList.toggle('rv',v=='rope');
- const tr=rp.querySelector('.rtrack');const lay=()=>{const W=tr.scrollWidth,sag=Math.min(70,W*.07),y=x=>18+sag*4*(x/W)*(1-x/W);
+ const tr=rp.querySelector('.rtrack');const lay=()=>{if(!tr.scrollWidth)return;const W=tr.scrollWidth,sag=Math.min(70,W*.07),y=x=>18+sag*4*(x/W)*(1-x/W);
   tr.querySelectorAll('.pol').forEach(p=>{const cx=p.offsetLeft+p.offsetWidth/2;p.style.marginTop=(y(cx)+10)+'px'});
   let d='';for(let x=0;x<=W;x+=10)d+=(x?'L':'M')+x+' '+y(x).toFixed(1);tr.querySelector('svg')?.remove();tr.insertAdjacentHTML('afterbegin',`<svg width="${W}" height="120"><path d="${d}" fill="none" stroke="#c9a27a" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#0005" stroke-width="3" transform="translate(0 4)" opacity=".4"/></svg>`)};
  requestAnimationFrame(lay);
@@ -1997,7 +1997,7 @@ async function draw(){const el=$('housebox');if(!el||location.hash!='#house')ret
  <div class="box"><h2 style="margin:0">Как это работает</h2><p class="msg" style="margin:0">💰 Монетки мира: старт 300 🪙, ежедневное письмо в почтовом ящике, огород (купи семена → посади → собери → продай в «Скупке»), банк с ростом 3% в день. Можно перевести монетки из копилки питомца в банке.<br>🛒 В гипермаркете кладёшь товары в корзину и платишь на кассе. Мебель потом ставишь дома, еду ешь из рюкзака или сразу в кафе.</p></div>`;
  $('wgo').onclick=enter}
 async function enter(){if(ov)return;const b=$('wgo');if(b){b.disabled=true;b.textContent='Загрузка мира…'}
- try{await enter2()}catch(e){console.warn(e);try{exit()}catch(x){}const el=$('housebox');if(el)el.insertAdjacentHTML('afterbegin',`<div class="box"><b>Не получилось открыть мир 😔</b><p class="msg">${esc(e&&e.message||e)}</p><button class="pri" onclick="location.reload(true)">Обновить страницу</button></div>`)}finally{if(b){b.disabled=false;b.textContent='Войти в мир'}}}
+ try{await enter2()}catch(e){console.warn(e);try{exit()}catch(x){}const el=$('housebox');if(el)el.insertAdjacentHTML('afterbegin',`<div class="box"><b>Не получилось открыть мир 😔</b><p class="msg">${/WebGL|context/i.test(String(e&&e.message||e))?'Браузер временно отключил 3D на этом сайте. Закрой Chrome полностью (все окна) и открой снова.':esc(e&&e.message||e)}</p><button class="pri" onclick="location.reload(true)">Обновить страницу</button></div>`)}finally{if(b){b.disabled=false;b.textContent='Войти в мир'}}}
 async function enter2(){if(!WM)WM=await import('./vendor/three/world.js?v='+Date.now().toString(36).slice(0,5));
  ov=document.createElement('div');ov.className='wov';ov.innerHTML=`<div class="wcv"></div><div class="wch"></div><div class="whud"></div><div class="wtop"><button data-a="help">❔</button><button data-a="exit">✕ Выйти</button></div><div class="wbar"><button data-a="bag">🎒 Рюкзак</button><button data-a="cart">🛒 Корзина</button><button data-a="edit">🛠️ Дом</button></div><div class="wprompt"></div><div class="wjoy"><i></i></div><div class="wtoast" style="opacity:0"></div>`;
  document.body.appendChild(ov);document.body.classList.add('lock');try{if(!matchMedia('(pointer:fine)').matches)ov.requestFullscreen&&ov.requestFullscreen().catch(()=>{})}catch(e){}
@@ -2008,7 +2008,7 @@ async function enter2(){if(!WM)WM=await import('./vendor/three/world.js?v='+Date
  let pet=null;if(pd&&pd.sp){const L=1+Math.floor(Math.sqrt((pd.xp||0)/30));pet={sp:pd.sp,acc:pd.acc||[],g:Math.min(1,(L-1)/11)}}
  V=WM.mountWorld(ov.querySelector('.wcv'),{pet,wall:data.wall,floor:data.floor,lowQ:window.__LITE,
   onMove:p=>{const c2=ctx();if(c2.pk&&c2.db)c2.db.collection('games').doc(c2.pk+'_here').set({members:c2.pk.split('+'),[c2.me]:{...p,at:Date.now(),w:1}},{merge:true}).catch(()=>{})},
-  onFocus:(f,g)=>prompt(f,g),onKey:k=>{if(k=='use')use();if(k=='rot')V.rotGhost();if(k=='bag')openPanel('bag')},onTap:()=>{}});
+  onFocus:(f,g)=>prompt(f,g),onLost:()=>{toast('3D-графика сбросилась. Выйди и зайди снова; если не поможет — перезапусти Chrome.')},onKey:k=>{if(k=='use')use();if(k=='rot')V.rotGhost();if(k=='bag')openPanel('bag')},onTap:()=>{}});
  V.setItems(data.items);V.setBeds(data.beds);hud();
  if(R){unsub=R.onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;data=d.data();V&&V.setItems(data.items||[]);V&&V.setBeds(data.beds);hud()},()=>{});
   unsubHere=c.db.collection('games').doc(c.pk+'_here').onSnapshot(d=>{const D=d.exists?d.data():{};for(const id of c.pk.split('+')){if(id==c.me)continue;const p=D[id];const ok=p&&p.w&&Date.now()-p.at<25000;V&&V.setPartner(id,ok?p:null,{name:c.nb||'💞',col:0x4aa8ff});if(ok&&!enter.seen){enter.seen=1;toast(`💞 ${c.nb||'Партнёр'} тоже в мире!`)}}},()=>{})}

@@ -128,4 +128,4 @@ export function mountHouse(host,o){
   setPartner(id,p,info){if(!p){if(others[id]){sc.remove(others[id].g);delete others[id]}return}if(!others[id]){const g=avatar(info.col||0x4aa8ff,info.hair||0x2a1a12,info.name||'💞');g.position.set(p.x,0,p.z);sc.add(g);others[id]={g,tx:p.x,tz:p.z}}others[id].tx=p.x;others[id].tz=p.z},
   setFloorColor(c){fLiving.material.color.set(c)},setWallColor(c){wallMat.color.set(c);wallMeshes.forEach(m=>m.material.color.set(c))},
   meTo(x,z){me.position.set(x,0,z)},
-  dispose(){live=false;ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',kd);r.dispose();el.remove()}}}
+  dispose(){live=false;ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',kd);r.dispose(),r.forceContextLoss();el.remove()}}}

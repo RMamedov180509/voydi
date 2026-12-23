@@ -137,7 +137,7 @@ function avatarMesh(col,hair,name){const g=new T.Group(),b=new T.Group();g.add(b
 // ================= mount =================
 export function mountWorld(host,o){
  const W={col:[],inter:[],anim:{lamps:[]},wall:o.wall,floor:o.floor};
- const r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(devicePixelRatio||1,o.lowQ?1:1.6));r.setSize(host.clientWidth,host.clientHeight);r.shadowMap.enabled=!o.lowQ;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;host.appendChild(r.domElement);const el=r.domElement;el.style.touchAction='none';el.style.display='block';
+ const r=new T.WebGLRenderer({antialias:(devicePixelRatio||1)<1.5&&!o.lowQ,powerPreference:'default'});r.setPixelRatio(Math.min(devicePixelRatio||1,o.lowQ?1:1.25));r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();o.onLost&&o.onLost()});r.setSize(host.clientWidth,host.clientHeight);r.shadowMap.enabled=!o.lowQ;r.shadowMap.type=T.PCFShadowMap;r.outputColorSpace=T.SRGBColorSpace;host.appendChild(r.domElement);const el=r.domElement;el.style.touchAction='none';el.style.display='block';
  const sc=new T.Scene();const h=new Date().getHours(),night=h>=21||h<6,eve=h>=18&&h<21;
  const skyC=night?0x141a3a:eve?0xffb38a:0x9fd8ff;sc.background=new T.Color(skyC);sc.fog=new T.Fog(skyC,40,110);
  const cam=new T.PerspectiveCamera(70,host.clientWidth/host.clientHeight,.05,200);
@@ -226,4 +226,4 @@ export function mountWorld(host,o){
   setPartner(id,p,info){if(!p){if(others[id]){sc.remove(others[id].g);delete others[id]}return}if(!others[id]){const g=avatarMesh(info.col||0x4aa8ff,info.hair||0x2a1a12,info.name||'💞');g.position.set(p.x,0,p.z);sc.add(g);others[id]={g,tx:p.x,tz:p.z}}others[id].tx=p.x;others[id].tz=p.z},
   setWall(c){W.wallMeshes.forEach(m=>m.material=M(new T.Color(c).getHex()))},setFloor(c){W.fLiving.material=M(new T.Color(c).getHex())},
   noLock(v){W.noLock=v;if(v&&document.pointerLockElement)document.exitPointerLock()},
-  dispose(){live=false;ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',kd);document.removeEventListener('mousemove',mm);if(document.pointerLockElement)document.exitPointerLock();r.dispose();el.remove()}}}
+  dispose(){live=false;ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',kd);document.removeEventListener('mousemove',mm);if(document.pointerLockElement)document.exitPointerLock();r.dispose(),r.forceContextLoss();el.remove()}}}

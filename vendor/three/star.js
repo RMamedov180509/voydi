@@ -25,4 +25,4 @@ export function mount(host,temp){
  el.onwheel=e=>{e.preventDefault();cam.position.z=Math.max(1.7,Math.min(9,cam.position.z*(e.deltaY>0?1.08:.93)))};
  const rs=()=>{r.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix()};addEventListener('resize',rs);
  const t0=performance.now();const loop=()=>{if(!live)return;requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;mat.uniforms.t.value=t;if(!dr){vy+=(.003-vy)*.02;vx*=.94;star.rotation.y+=vy;star.rotation.x+=vx}rays.material.rotation=t*.02;const pulse=1+.03*Math.sin(t*1.3);glow.scale.set(5.2*pulse,5.2*pulse,1);r.render(sc,cam)};loop();
- return ()=>{live=false;removeEventListener('resize',rs);r.dispose();mat.dispose();gm.map.dispose();rm.map.dispose();bg.dispose();el.remove()}}
+ return ()=>{live=false;removeEventListener('resize',rs);r.dispose(),r.forceContextLoss();mat.dispose();gm.map.dispose();rm.map.dispose();bg.dispose();el.remove()}}

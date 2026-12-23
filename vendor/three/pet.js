@@ -253,4 +253,4 @@ export function mount(host,spId){
    else if(type=='coin'){for(let i=0;i<(o.n||6);i++)setTimeout(()=>addFx('🪙',(Math.random()-.5)*1.2,1.6,.6,{s:.25,vy:1,grav:1.2,life:1.2,spin:3}),i*70);voice('pop')}
    else if(type=='level'){act={type:'jump',t:0,d:.8};for(let i=0;i<14;i++)addFx(['🎉','⭐','✨'][i%3],(Math.random()-.5)*2,1+Math.random(),.5,{s:.3,vy:1.2+Math.random(),grav:1.5,life:1.8,spin:2})}},
   voice:(m)=>voice(sp.v,m,1,1+.5*(1-state.g)),
-  dispose(){live=false;ro.disconnect();r.dispose();r.domElement.remove()}}}
+  dispose(){live=false;ro.disconnect();r.dispose(),r.forceContextLoss();r.domElement.remove()}}}

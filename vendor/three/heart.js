@@ -17,4 +17,4 @@ export function mount(host,W,H,state,color){
  sc.add(new T.HemisphereLight(0xffeef2,0x301018,1.2));const k=new T.DirectionalLight(0xffffff,2.6);k.position.set(-2.5,3,4);sc.add(k);const rim=new T.DirectionalLight(0xff9ab5,2.2);rim.position.set(3,-1,-3);sc.add(rim);
  const mat=new T.MeshPhysicalMaterial({color:new T.Color(color()),roughness:.28,metalness:0,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new T.Color(0xffb0c8)});
  const m=new T.Mesh(geo(),mat);sc.add(m);let col='';
- return {render(){const s=state();if(!s)return;const c=color();if(c!==col){col=c;mat.color.set(c)}m.rotation.set(-s.rx,s.ry,0);m.scale.setScalar(s.beat*.98);r.render(sc,cam)},dispose(){r.dispose();mat.dispose();m.geometry.dispose();el.remove()}}}
+ return {render(){const s=state();if(!s)return;const c=color();if(c!==col){col=c;mat.color.set(c)}m.rotation.set(-s.rx,s.ry,0);m.scale.setScalar(s.beat*.98);r.render(sc,cam)},dispose(){r.dispose(),r.forceContextLoss();mat.dispose();m.geometry.dispose();el.remove()}}}
