@@ -238,6 +238,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="contact"><div class="box"><h2 style="margin:0">✉️ Связь</h2><p class="msg">Напиши отзыв, идею или сообщи об ошибке — сообщение придёт владельцу сайта.</p><div class="dd" id="fkind"><button type="button" class="ddb"><span>Род сообщения</span><i>▾</i></button><div class="ddl" hidden></div></div><textarea id="ftext" rows="6" maxlength="2000" placeholder="Сообщение (минимум 20 символов)"></textarea><small id="fcnt" style="text-align:right;color:var(--mute)">0 / 20</small><button class="pri" id="fsend">Отправить</button><p class="msg" id="fmsg"></p></div></section>
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
+<section id="pet"><div id="petbox"></div></section>
 <section id="widget"><div id="wgbox"></div></section>
 <section id="download">
 <div class="box"><h2>🔗 Ссылка на сайт</h2><p class="msg">Отправь её партнёру или друзьям — сайт открывается в любом браузере.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sitelink" readonly value="https://loverquest.onrender.com" style="flex:1;min-width:200px"><button class="pri" id="sitecopy">📋 Копировать</button><button id="siteshare">📤 Поделиться</button></div><p class="msg" id="sitemsg"></p></div>
@@ -267,13 +268,13 @@ if(TD){new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')trNode
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
-const NAV=[['',['account','games']],['Для пары',['chat','pair','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes']],['Ещё',['contact','download','owner']]];
+const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['pet','Наш питомец','кормить, поить, играть'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
+const NAV=[['',['account','games']],['Для пары',['chat','pair','pet','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes']],['Ещё',['contact','download','owner']]];
 const GT=id=>G.find(g=>g[0]==id);
 $('links').innerHTML=NAV.map(([h,ids])=>(h?`<p class="nh">${h}</p>`:'')+ids.map(id=>{const g=GT(id);return `<a href="#${id}" data-g="${id}">${g[1]}<small>${g[2]}</small></a>`}).join('')).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const GAMEIDS=['cards','truth','who','never','coupons','play','mini'];
 const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
-$('burg').onclick=()=>menu(true);$('ttl').onclick=()=>{if(location.hash!='#games')location.hash='#games';else scrollTo({top:0,behavior:'smooth'})};$('dim').onclick=()=>menu(false);
+$('burg').onclick=()=>menu(true);window.uiAsk=uiAsk;window.__petCtx=()=>({db:fb&&fb.db,me,pk:pairKey(),na:me?nick(me):'Я',nb:partId?nick(partId):''});$('ttl').onclick=()=>{if(location.hash!='#games')location.hash='#games';else scrollTo({top:0,behavior:'smooth'})};$('dim').onclick=()=>menu(false);
 function route(){const id=G.some(g=>g[0]==location.hash.slice(1))?location.hash.slice(1):'games';document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id==id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.g==id||(a.dataset.g=='games'&&GAMEIDS.includes(id))));$('ttl').textContent=G.find(g=>g[0]==id)[1];if(id=='owner'&&!isAdminUI())location.hash='#games';$('mode').style.visibility=['games','cards','truth','date','play','coupons'].includes(id)?'':'hidden';menu(false);scrollTo(0,0)}
 addEventListener('hashchange',route);const isAdminUI=()=>document.querySelector('a[data-g="owner"]')?.style.display!='none';
 const chips=(el,arr,i,cb)=>{el.innerHTML=arr.map((t,k)=>`<button data-i="${k}" class="${k==i?'on':''}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.classList.toggle('on',x==b));cb(+b.dataset.i)}};
@@ -1579,6 +1580,84 @@ function openSky(){loadSky();const o=document.createElement('div');o.className='
   if(!st||t-st.t0>900+4000+Math.random()*3000){st={t0:t,x:Math.random()*W,y:Math.random()*H*.4,dx:(Math.random()<.5?-1:1)*(200+Math.random()*200),dy:120+Math.random()*120}}
   if(fly){const k=Math.min(1,(performance.now()-fly.t0)/1100),e2=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;v.az=fly.az0+(fly.az1-fly.az0)*e2;v.alt=fly.alt0+(fly.alt1-fly.alt0)*e2;v.fov=fly.fov0+(14-fly.fov0)*e2;if(k>=1){const h=fly.h;fly=null;openStar(h,()=>{v.fov=Math.max(v.fov,70)})}}
   hits=[];drawSky(g,W,H,v,t,{big:true,lines,labels:lines,st,hits});const {dt}=skyCtx();$('skyclock').textContent=new Date(dt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};requestAnimationFrame(loop)}
+})();
+</script>
+
+<style>
+#petbox{display:grid;gap:14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pgrid button{display:grid;gap:4px;justify-items:center;padding:12px 6px;border-radius:18px;background:var(--sf2);min-height:0}
+.pgrid button i{font-style:normal;font-size:40px;line-height:1}.pgrid button b{font-size:13px}
+.pstage{position:relative;height:min(380px,62vh);border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#ffe3ec,#f4b6c9 55%,#c97a96);box-shadow:inset 0 -30px 60px #0002}
+body.night .pstage{background:radial-gradient(circle at 50% 35%,#4a3a6a,#2a1f44 60%,#140d24)}
+.pstage .ptop{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;z-index:2;pointer-events:none}
+.pname{background:#ffffffcc;color:#5a2038;font-weight:800;padding:6px 12px;border-radius:14px;font-size:15px}.plv{background:var(--hi);color:#fff;font-weight:800;padding:5px 10px;border-radius:12px;font-size:13px}
+.pmood{position:absolute;left:0;right:0;bottom:10px;text-align:center;z-index:2;pointer-events:none}.pmood span{background:#ffffffd9;color:#5a2038;padding:6px 12px;border-radius:14px;font-weight:700;font-size:14px}
+.pbars{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pbar{background:var(--sf2);border-radius:14px;padding:8px 10px}.pbar small{display:flex;justify-content:space-between;font-weight:700}.pbar div{height:8px;border-radius:6px;background:#ffffff18;margin-top:6px;overflow:hidden}.pbar div i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.pacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pacts button{display:grid;justify-items:center;gap:2px;padding:10px 4px;font-size:13px;min-height:0}.pacts button i{font-style:normal;font-size:26px}
+.pfood{display:flex;gap:8px;flex-wrap:wrap}.pfood button{flex:1 1 70px;display:grid;justify-items:center;padding:8px 4px;min-height:0;font-size:12px}.pfood button i{font-style:normal;font-size:30px}.pfood button.fav{box-shadow:0 0 0 2px var(--hi)}
+.plog{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.pxp{height:6px;border-radius:4px;background:#ffffff18;overflow:hidden}.pxp i{display:block;height:100%;background:linear-gradient(90deg,var(--hi),#ffd36b)}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let PM=null,view=null,pet=null,unsub=null,subKey=null,foodOpen=false,accOpen=false,lastLv=0,busy=false;
+const ctx=()=>window.__petCtx?window.__petCtx():{};
+const local=()=>{try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}};
+const DEC={h:6,t:8,f:5,c:3};
+function cur(p){if(!p)return null;const hrs=(Date.now()-p.at)/36e5,s={...p.st};for(const k in DEC)s[k]=Math.max(0,s[k]-DEC[k]*hrs);let sleep=p.sleep;if(sleep){s.e=Math.min(100,s.e+15*hrs);if(s.e>=100||Date.now()-sleep>8*36e5)sleep=0}else s.e=Math.max(0,s.e-4*hrs);return{...p,st:s,sleep}}
+const lvl=xp=>1+Math.floor(Math.sqrt((xp||0)/30)),lvXp=l=>30*(l-1)*(l-1);
+async function save(p){const c=ctx();p.at=Date.now();if(c.pk&&c.db){await c.db.collection('games').doc(c.pk+'_pet').set({...p,members:c.pk.split('+')})}else{try{localStorage.setItem('va_pet',JSON.stringify(p))}catch(e){}pet=p;draw()}}
+function sub(){const c=ctx(),key=(c.pk||'local')+'|'+(c.me||'');if(key===subKey)return;subKey=key;if(unsub){unsub();unsub=null}
+ if(c.pk&&c.db){unsub=c.db.collection('games').doc(c.pk+'_pet').onSnapshot(d=>{pet=d.exists?d.data():null;draw()},()=>{pet=local();draw()})}else{pet=local();draw()}}
+const moodOf=s=>{if(s.sleep)return['sleep','Спит… 💤 Тсс'];const st=s.st,low=Object.entries(st).sort((a,b)=>a[1]-b[1])[0];if(low[1]<20)return[low[0]=='h'?'hungry':'sad',{h:'Очень голоден! 🍽️',t:'Хочет пить 💧',f:'Скучает, поиграй с ним 🥺',e:'Устал, уложи спать 😪',c:'Пора помыться 🛁'}[low[0]]];if(low[1]<45)return['idle',{h:'Не отказался бы поесть',t:'Хочет попить',f:'Хочет поиграть',e:'Немного устал',c:'Немного испачкался'}[low[0]]];return['happy','Всё отлично, он счастлив 💖']};
+async function ensure3D(){if(!PM)PM=await import('./vendor/three/pet.js');return PM}
+async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;const M=await ensure3D(),c=ctx();
+ if(!pet){if(view){view.dispose();view=null}
+  el.innerHTML=`<div class="box"><h2 style="margin-top:0">🐾 Заведите питомца</h2><p class="msg">${c.pk?'Он будет общий для вас двоих: кормить, поить и играть можете оба.':'Сейчас питомец живёт только на этом устройстве. Станьте парой в профиле, чтобы он был общим.'} Выбери, кто будет жить у вас:</p><div class="pgrid">${M.SPECIES.map(s=>`<button data-sp="${s.id}"><i>${s.e}</i><b>${s.n}</b></button>`).join('')}</div></div>`;
+  el.querySelector('.pgrid').onclick=e=>{const b=e.target.closest('[data-sp]');if(b)adopt(b.dataset.sp)};return}
+ const p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp)||M.SPECIES[0],L=lvl(p.xp),[mood,mtxt]=moodOf(p);
+ if(!el.querySelector('.pstage')||el.dataset.sp!=p.sp){el.dataset.sp=p.sp;if(view){view.dispose();view=null}
+  el.innerHTML=`<div class="pstage" id="pst"><div class="ptop"><span class="pname" id="pnm"></span><span class="plv" id="plv"></span></div><div class="pmood"><span id="pmd"></span></div></div>
+  <div class="pxp"><i id="pxp"></i></div><div class="pbars" id="pbars"></div>
+  <div class="pacts" id="pacts"><button data-a="feed"><i>🍽️</i>Кормить</button><button data-a="drink"><i>💧</i>Поить</button><button data-a="play"><i>🎾</i>Играть</button><button data-a="wash"><i>🛁</i>Мыть</button><button data-a="sleep"><i>😴</i><span id="psl">Спать</span></button><button data-a="acc"><i>🎀</i>Наряды</button></div>
+  <div class="pfood" id="pfood" hidden></div><div class="pfood" id="pacc" hidden></div>
+  <div class="box"><h2 style="margin:0 0 6px;font-size:17px">📜 Что было</h2><div class="plog" id="plog"></div></div>
+  <div class="row"><button id="pren">✏️ Переименовать</button><button id="pnew">🔄 Другой питомец</button></div>
+  <p class="msg" style="text-align:center;font-size:13px">Тапни питомца, чтобы погладить. Тяни вбок, чтобы покрутить.</p>`;
+  try{view=M.mount($('pst'),p.sp);view.onTap(()=>act('pet'))}catch(e){$('pst').insertAdjacentHTML('beforeend',`<div style="display:grid;place-items:center;height:100%;font-size:120px">${sp.e}</div>`)}
+  $('pacts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='feed'){foodOpen=!foodOpen;accOpen=false;draw()}else if(a=='acc'){accOpen=!accOpen;foodOpen=false;draw()}else act(a)};
+  $('pfood').onclick=e=>{const b=e.target.closest('[data-f]');if(b)act('eat',+b.dataset.f)};
+  $('pacc').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;const k=b.dataset.ac,acc=new Set(pet.acc||[]);acc.has(k)?acc.delete(k):acc.add(k);const np={...cur(pet),acc:[...acc]};save(np)};
+  $('pren').onclick=async()=>{const n=prompt('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
+  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true}):confirm('Завести другого?'))){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
+  lastLv=L}
+ $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('plv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
+ $('pxp').style.width=Math.min(100,((p.xp||0)-lvXp(L))/(lvXp(L+1)-lvXp(L))*100)+'%';
+ const B=[['h','🍖','Сытость','#ff9f43'],['t','💧','Вода','#4aa8ff'],['f','🎈','Радость','#ff5c9a'],['e','⚡','Энергия','#ffd23f'],['c','🫧','Чистота','#7ee0c3']];
+ $('pbars').innerHTML=B.map(([k,e,n,col])=>{const v=Math.round(p.st[k]);return`<div class="pbar"><small><span>${e} ${n}</span><span>${v}%</span></small><div><i style="width:${v}%;background:${v<20?'#ff4d4d':col}"></i></div></div>`}).join('');
+ $('pfood').hidden=!foodOpen;$('pfood').innerHTML=sp.food.map((f,i)=>`<button data-f="${i}" class="${i==0?'fav':''}"><i>${f[0]}</i>${esc(f[1])}${i==0?' ⭐':''}</button>`).join('');
+ const M2=PM;$('pacc').hidden=!accOpen;$('pacc').innerHTML=M2.ACCS.map(([lv,k,e,n])=>L>=lv?`<button data-ac="${k}" class="${(p.acc||[]).includes(k)?'fav':''}"><i>${e}</i>${n}</button>`:`<button disabled style="opacity:.45"><i>🔒</i>${n} · ур.${lv}</button>`).join('');
+ $('plog').innerHTML=(p.log||[]).slice().reverse().map(l=>`<div>${esc(l.a)} — <b>${esc(l.w)}</b> · ${ago(l.at)}</div>`).join('')||'Пока ничего. Покорми питомца!';
+ if(view){view.set({mood,sleep:!!p.sleep,dirty:p.st.c<30,size:.85+Math.min(.35,(L-1)*.05),acc:p.acc||[]})}
+ if(L>lastLv&&lastLv){view&&view.play('level');setTimeout(()=>window.uiAsk&&window.uiAsk(`🎉 ${esc(p.name||sp.n)} вырос до ${L} уровня!${PM.ACCS.find(a=>a[0]==L)?' Открыт новый наряд: '+PM.ACCS.find(a=>a[0]==L)[2]:''}`,{alert:true}),900)}lastLv=L}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
+async function adopt(id){const M=await ensure3D(),sp=M.SPECIES.find(s=>s.id==id);const n=prompt(`Как назовёте ${sp.n.toLowerCase()}а?`.replace('аа','а'),'');if(n===null)return;const c=ctx();
+ await save({sp:id,name:(n.trim()||sp.n).slice(0,24),born:Date.now(),st:{h:80,t:80,f:80,e:90,c:100},xp:0,acc:[],sleep:0,log:[{w:c.na||'Я',a:'Завели питомца '+sp.e,at:Date.now()}]})}
+async function act(a,fi){if(busy||!pet)return;const M=PM,p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp),c=ctx(),st=p.st;let txt='',xp=0;
+ if(p.sleep&&a!='sleep'&&a!='pet'){view&&view.play('talk',{mood:'sad'});return toast('Тсс, он спит 💤')}
+ if(a=='eat'){if(st.h>95){view&&view.play('talk',{mood:'happy'});return toast('Он уже сыт 😋')}const f=sp.food[fi];st.h=Math.min(100,st.h+30);st.f=Math.min(100,st.f+(fi==0?12:5));xp=fi==0?7:5;txt=`Покормил(а): ${f[0]} ${f[1]}`;view&&view.play('eat',{e:f[0]});foodOpen=false;if(fi==0)setTimeout(()=>toast('Обожает это! ⭐'),1200)}
+ if(a=='drink'){if(st.t>95)return toast('Не хочет пить');st.t=Math.min(100,st.t+40);xp=3;txt='Напоил(а) 💧';view&&view.play('drink')}
+ if(a=='play'){if(st.e<15){view&&view.play('talk',{mood:'sad'});return toast('Слишком устал, уложи спать 😪')}st.f=Math.min(100,st.f+25);st.e=Math.max(0,st.e-10);st.h=Math.max(0,st.h-5);st.t=Math.max(0,st.t-5);st.c=Math.max(0,st.c-8);xp=8;txt='Поиграл(а) 🎾';view&&view.play('play',{e:['🎾','⚽','🧶','🪀','🥏'][Math.random()*5|0]})}
+ if(a=='wash'){st.c=100;st.f=Math.min(100,st.f+3);xp=4;txt='Помыл(а) 🛁';view&&view.play('wash')}
+ if(a=='sleep'){if(p.sleep){p.sleep=0;txt='Разбудил(а) ☀️';view&&view.play('jump')}else{if(st.e>85)return toast('Ещё не хочет спать');p.sleep=Date.now();txt='Уложил(а) спать 😴'}xp=2}
+ if(a=='pet'){st.f=Math.min(100,st.f+3);view&&view.play('pet');const now=Date.now();if(now-(window.__lastPet||0)<20000){return}window.__lastPet=now;xp=1;txt='Погладил(а) 💕'}
+ p.xp=(p.xp||0)+xp;p.log=[...(p.log||[]),{w:c.na||'Я',a:txt,at:Date.now()}].slice(-8);busy=true;try{await save(p)}catch(e){toast('Не сохранилось, проверь интернет')}busy=false}
+function toast(t){const e=$('pmd');if(e){e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>draw(),2200)}}
+addEventListener('hashchange',()=>{if(location.hash=='#pet'){sub();draw()}else if(view){view.dispose();view=null;const el=$('petbox');if(el){el.innerHTML='';el.dataset.sp=''}}});
+setInterval(()=>{if(location.hash=='#pet'){sub();draw()}},30000);setTimeout(()=>{if(location.hash=='#pet'){sub();draw()}},1500);
 })();
 </script>
 
