@@ -274,7 +274,7 @@ const GT=id=>G.find(g=>g[0]==id);
 $('links').innerHTML=NAV.map(([h,ids])=>(h?`<p class="nh">${h}</p>`:'')+ids.map(id=>{const g=GT(id);return `<a href="#${id}" data-g="${id}">${g[1]}<small>${g[2]}</small></a>`}).join('')).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const GAMEIDS=['cards','truth','who','never','coupons','play','mini'];
 const menu=o=>{document.body.classList.toggle('lock',o);$('nav').classList.toggle('open',o);$('dim').classList.toggle('open',o)};
-$('burg').onclick=()=>menu(true);window.__petCtx=()=>({db:fb&&fb.db,me,pk:pairKey(),na:me?nick(me):'Я',nb:partId?nick(partId):''});$('ttl').onclick=()=>{if(location.hash!='#games')location.hash='#games';else scrollTo({top:0,behavior:'smooth'})};$('dim').onclick=()=>menu(false);
+$('burg').onclick=()=>menu(true);$('ttl').onclick=()=>{if(location.hash!='#games')location.hash='#games';else scrollTo({top:0,behavior:'smooth'})};$('dim').onclick=()=>menu(false);
 function route(){const id=G.some(g=>g[0]==location.hash.slice(1))?location.hash.slice(1):'games';document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id==id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('cur',a.dataset.g==id||(a.dataset.g=='games'&&GAMEIDS.includes(id))));$('ttl').textContent=G.find(g=>g[0]==id)[1];if(id=='owner'&&!isAdminUI())location.hash='#games';$('mode').style.visibility=['games','cards','truth','date','play','coupons'].includes(id)?'':'hidden';menu(false);scrollTo(0,0)}
 addEventListener('hashchange',route);const isAdminUI=()=>document.querySelector('a[data-g="owner"]')?.style.display!='none';
 const chips=(el,arr,i,cb)=>{el.innerHTML=arr.map((t,k)=>`<button data-i="${k}" class="${k==i?'on':''}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.classList.toggle('on',x==b));cb(+b.dataset.i)}};
@@ -359,7 +359,7 @@ function start(D){
   show(pick())};
  // ---------- accounts, pair, lots, owner (Firebase) ----------
  const ADMIN='ramalmamedov1805@gmail.com';
- let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';
+ let fb=null,me=null,my=null,part=null,partId=null,incoming={},used={},unsubC=null,subs=[],unsubPart=null,banned=false,isAdmin=false,flash='',authMode='login';window.__petCtx=()=>({db:fb&&fb.db,me,pk:pairKey(),na:me?nick(me):'Я',nb:partId?nick(partId):''});
  const hidden=new Set(store.get('declined',[]));
  const DEMO='demo-partner',demoOn=()=>{try{return isAdmin&&+localStorage.getItem('va_demo')>Date.now()}catch(e){return false}};
  const partner=()=>partId==DEMO&&demoOn()?DEMO:my&&my.pairWith&&part&&part.pairWith==me?my.pairWith:null;
