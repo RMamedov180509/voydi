@@ -1605,6 +1605,7 @@ body.night .pstage{background:radial-gradient(circle at 50% 35%,#4a3a6a,#2a1f44 
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let PM=null,view=null,pet=null,unsub=null,subKey=null,foodOpen=false,accOpen=false,lastLv=0,busy=false;
 const ctx=()=>window.__petCtx?window.__petCtx():{};
+const ask=(msg,val='')=>new Promise(res=>{const d=document.createElement('div');d.className='uidlg';d.innerHTML=`<div class="uibox"><p>${esc(msg)}</p><input maxlength="24" value="${esc(val)}" style="width:100%;margin:6px 0 12px"><div class="row"><button data-n>Отмена</button><button class="pri" data-y>Готово</button></div></div>`;document.body.appendChild(d);const i=d.querySelector('input');setTimeout(()=>i.focus(),50);const done=v=>{d.remove();res(v)};d.querySelector('[data-n]').onclick=()=>done(null);d.querySelector('[data-y]').onclick=()=>done(i.value);i.onkeydown=e=>{if(e.key=='Enter')done(i.value)}});
 const local=()=>{try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}};
 const DEC={h:6,t:8,f:5,c:3};
 function cur(p){if(!p)return null;const hrs=(Date.now()-p.at)/36e5,s={...p.st};for(const k in DEC)s[k]=Math.max(0,s[k]-DEC[k]*hrs);let sleep=p.sleep;if(sleep){s.e=Math.min(100,s.e+15*hrs);if(s.e>=100||Date.now()-sleep>8*36e5)sleep=0}else s.e=Math.max(0,s.e-4*hrs);return{...p,st:s,sleep}}
@@ -1631,8 +1632,8 @@ async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;
   $('pacts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='feed'){foodOpen=!foodOpen;accOpen=false;draw()}else if(a=='acc'){accOpen=!accOpen;foodOpen=false;draw()}else act(a)};
   $('pfood').onclick=e=>{const b=e.target.closest('[data-f]');if(b)act('eat',+b.dataset.f)};
   $('pacc').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;const k=b.dataset.ac,acc=new Set(pet.acc||[]);acc.has(k)?acc.delete(k):acc.add(k);const np={...cur(pet),acc:[...acc]};save(np)};
-  $('pren').onclick=async()=>{const n=prompt('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
-  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true}):confirm('Завести другого?'))){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
+  $('pren').onclick=async()=>{const n=await ask('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
+  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true})!0)){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
   lastLv=L}
  $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('plv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
  $('pxp').style.width=Math.min(100,((p.xp||0)-lvXp(L))/(lvXp(L+1)-lvXp(L))*100)+'%';
@@ -1642,9 +1643,9 @@ async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;
  const M2=PM;$('pacc').hidden=!accOpen;$('pacc').innerHTML=M2.ACCS.map(([lv,k,e,n])=>L>=lv?`<button data-ac="${k}" class="${(p.acc||[]).includes(k)?'fav':''}"><i>${e}</i>${n}</button>`:`<button disabled style="opacity:.45"><i>🔒</i>${n} · ур.${lv}</button>`).join('');
  $('plog').innerHTML=(p.log||[]).slice().reverse().map(l=>`<div>${esc(l.a)} — <b>${esc(l.w)}</b> · ${ago(l.at)}</div>`).join('')||'Пока ничего. Покорми питомца!';
  if(view){view.set({mood,sleep:!!p.sleep,dirty:p.st.c<30,size:.85+Math.min(.35,(L-1)*.05),acc:p.acc||[]})}
- if(L>lastLv&&lastLv){view&&view.play('level');setTimeout(()=>window.uiAsk&&window.uiAsk(`🎉 ${esc(p.name||sp.n)} вырос до ${L} уровня!${PM.ACCS.find(a=>a[0]==L)?' Открыт новый наряд: '+PM.ACCS.find(a=>a[0]==L)[2]:''}`,{alert:true}),900)}lastLv=L}
+ if(L>lastLv&&lastLv){view&&view.play('level');setTimeout(()=>window.uiAsk&&window.uiAsk(`🎉 ${p.name||sp.n} вырос до ${L} уровня!${PM.ACCS.find(a=>a[0]==L)?' Открыт новый наряд: '+PM.ACCS.find(a=>a[0]==L)[2]:''}`,{alert:true}),900)}lastLv=L}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
-async function adopt(id){const M=await ensure3D(),sp=M.SPECIES.find(s=>s.id==id);const n=prompt(`Как назовёте ${sp.n.toLowerCase()}а?`.replace('аа','а'),'');if(n===null)return;const c=ctx();
+async function adopt(id){const M=await ensure3D(),sp=M.SPECIES.find(s=>s.id==id);const n=await ask(`${sp.e} Как назовёте питомца?`,'');if(n===null)return;const c=ctx();
  await save({sp:id,name:(n.trim()||sp.n).slice(0,24),born:Date.now(),st:{h:80,t:80,f:80,e:90,c:100},xp:0,acc:[],sleep:0,log:[{w:c.na||'Я',a:'Завели питомца '+sp.e,at:Date.now()}]})}
 async function act(a,fi){if(busy||!pet)return;const M=PM,p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp),c=ctx(),st=p.st;let txt='',xp=0;
  if(p.sleep&&a!='sleep'&&a!='pet'){view&&view.play('talk',{mood:'sad'});return toast('Тсс, он спит 💤')}
