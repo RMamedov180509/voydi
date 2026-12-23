@@ -90,7 +90,7 @@ function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),h
  const lc=sp.limbs||cb,legs=[];
  if(up){for(const s of[-1,1]){const f=at(S(.17,sp.beak?sp.c[2]:lc),s*.25,.08,.18,1.2,.5,1.5);body.add(f);legs.push(f)}
   if(sp.flippers||sp.wings){for(const s of[-1,1]){const w=at(S(.3,sp.flippers?cb:cb),s*.58,.7,0,.35,1,.7);w.rotation.z=s*.35;body.add(w);legs.push(w);w.userData.wing=s}}}
- else for(const [x,z] of[[-.3,.28],[.3,.28],[-.3,-.28],[.3,-.28]]){const l=at(S(.18,lc),x,.15,z,1,1.1,1);body.add(l);legs.push(l);if(z>0&&!sp.shell){l.add(at(S(.065,0xff9ab5),0,-.25,.6,1,.6,.6));for(let k=-1;k<=1;k++)l.add(at(S(.032,0xff9ab5),k*.32,-.05,.88,1,.8,.6))}}
+ else for(const [x,z] of[[-.3,.28],[.3,.28],[-.3,-.28],[.3,-.28]]){const l=at(S(.18,lc),x,.15,z,1,1.1,1);body.add(l);legs.push(l);if(z>0&&!sp.shell){l.add(at(S(.055,0xff9ab5),0,-.06,.15,1,.7,.5));for(let k=-1;k<=1;k++)l.add(at(S(.026,0xff9ab5),k*.06,.02,.165,1,.9,.5))}}
  // ears
  const ears=[];const ear=(m,s)=>{head.add(m);ears.push(m);m.userData.s=s;return m};
  for(const s of[-1,1]){
