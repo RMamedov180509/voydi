@@ -1,7 +1,7 @@
-const C='voydi-v99';
+const C='voydi-v100';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='lq-static').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='lq-static').map(x=>caches.delete(x)))).then(()=>caches.open('lq-static')).then(c=>c.keys().then(K=>Promise.all(K.filter(q=>{const p=new URL(q.url).pathname;return p.includes('/vendor/')&&!/\/vendor\/(ml|ns|seg)\/|three\.module\.min\.js$/.test(p)}).map(q=>c.delete(q))))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  // firebase SDK and big third-party libs: cache-first, kept across versions
  if(u.host=='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')||(u.origin===location.origin&&/\/vendor\/(ml|ns|seg)\/|three\.module\.min\.js$/.test(u.pathname))){e.respondWith(caches.open('lq-static').then(c=>c.match(r).then(h=>h||fetch(r).then(n=>{if(n.ok)c.put(r,n.clone());return n}))));return}
