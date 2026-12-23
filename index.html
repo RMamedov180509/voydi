@@ -2031,7 +2031,7 @@ const has=(cat,id)=>((data.inv||{})[cat]||{})[id]||0;
 function toast(t,ms=2800){const e=ov&&ov.querySelector('.wtoast');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,ms)}
 function coins(n,why){data.coins+=n;if(n>0)sfx('coin');hud();if(why)toast(why)}
 // ---------- catalogs ----------
-const F=id=>(WM.FOOD.find(f=>f[0]==id)||DISHI(id)||WM.FISH.find(f=>f[0]==id)),FU=id=>WM.ALLF.find(f=>f[0]==id),SE=id=>WM.SEEDS.find(s=>s[0]==id),fprice=f=>f[3]||40;
+const F=id=>(WM.FOOD.find(f=>f[0]==id)||(WM.SHELF||[]).find(f=>f[0]==id)||DISHI(id)||WM.FISH.find(f=>f[0]==id)),FU=id=>WM.ALLF.find(f=>f[0]==id),SE=id=>WM.SEEDS.find(s=>s[0]==id),fprice=f=>f[3]||40;
 const DISH=[['omelet','Омлет','🍳',{egg:2,milk:1},45,4],['pancakes','Блинчики','🥞',{egg:1,milk:1,strawberry:1},55,7],['fishsoup','Уха','🍲',{fish:1,carrot:1,tomato:1},70,5],['vegsalad','Салат с огорода','🥗',{tomato:2,carrot:1,corn:1},50,4],['pumpkinpie','Тыквенный пирог','🥧',{pumpkin:1,egg:1,milk:1},80,8],['grillfish','Рыба на гриле','🍢',{fish:1},35,3],['smoothie','Смузи','🥤',{banana:1,strawberry:1,milk:1},40,7],['caramelcorn','Карамельный попкорн','🍿',{corn:2,sunflower:1},30,7],['sushiset','Сет роллов','🍱',{fish:2,corn:1},85,8],['dinner','Ужин при свечах','🕯️',{pasta:1,tomato:2,cheese:1},90,12],['cocoa','Какао','🫖',{milk:1,chocolate:1},30,9],['fruitbowl','Фруктовая тарелка','🍉',{apple:1,banana:1,grapes:1},45,6]];
 const ingPrice=id=>id=='fish'?12:(WM.FOOD.find(f=>f[0]==id)||[0,0,0,5])[3];
 const DISHI=id=>{const d=DISH.find(x=>x[0]==id);return d?[d[0],d[1],d[2],Math.round(Object.entries(d[3]).reduce((a,[k,n])=>a+ingPrice(k)*n,0)*1.5),d[4],d[5]]:null};
@@ -2070,7 +2070,7 @@ async function enter2(){if(!WM)WM=await import('./vendor/three/world.js?v='+Date
  V=WM.mountWorld(ov.querySelector('.wcv'),{pet,wall:data.wall,floor:data.floor,lowQ:window.__LITE,sound:snd,
   onMove:p=>{const c2=ctx();if(c2.pk&&c2.db)c2.db.collection('games').doc(c2.pk+'_here').set({members:c2.pk.split('+'),[c2.me]:{...p,at:Date.now(),w:1}},{merge:true}).catch(()=>{});const d=V?V.dist:0;if(d-distBase>20){qev('walk',Math.round((d-distBase)/.7));distBase=d}},
   onFocus:(f,g)=>prompt(f,g),onKey:k=>{if(panel||ov.querySelector('.warc,.whelp'))return;if(k=='use')use();if(k=='rot')V.rotGhost();if(k=='bag')openPanel('bag');if(k=='map')openPanel('travel');if(k=='pick'&&focus&&focus.kind=='placed')pickUp(focus)},
-  onFish:onFish,onEvent:e=>{if(e=='car')toast('🚗 Би-бип! Осторожно на дороге')},onLost:()=>toast('3D-графика сбросилась. Выйди и зайди снова; если не поможет — перезапусти Chrome.',6000)});
+  onFish:onFish,onEvent:e=>{if(e=='car')toast('🚗 Би-бип! Осторожно на дороге');if(e=='busKick'){toast('🚌 Водитель: «Конечная! Освобождаем салон!» 😅',3500);V.sfx('honk')}},onLost:()=>toast('3D-графика сбросилась. Выйди и зайди снова; если не поможет — перезапусти Chrome.',6000)});
  V.setItems(data.items);V.setBeds(data.beds);quests();hud();try{if(localStorage.getItem('va_world_test')=='1')window.__WV=V}catch(e){}
  if(R){unsub=R.onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;const nd=d.data();const myQ=(data.q||{})[me()],mySt=(data.stats||{})[me()];data=nd;for(const k in fr)if(data[k]==null)data[k]=fr[k];if(myQ)data.q={...(data.q||{}),[me()]:myQ};if(mySt)data.stats={...(data.stats||{}),[me()]:mySt};V&&V.setItems(data.items||[]);V&&V.setBeds(data.beds);hud()},()=>{});
   unsubHere=c.db.collection('games').doc(c.pk+'_here').onSnapshot(d=>{const D=d.exists?d.data():{};for(const id of c.pk.split('+')){if(id==c.me)continue;const p=D[id];const ok=p&&p.w&&Date.now()-p.at<25000;const lk=(data.look||{})[id]||{};V&&V.setPartner(id,ok?p:null,{name:c.nb||'💞',col:lk.c||0x4aa8ff,hair:lk.h||0x2a1a12,hat:lk.hat=='none'?'x':lk.hat,hatC:lk.hatC,scarf:lk.scarf,style:lk.style});if(ok&&!enter.seen){enter.seen=1;toast(`💞 ${c.nb||'Половинка'} тоже в мире!`)}
@@ -2114,7 +2114,7 @@ function promptText(f){if(!f)return null;switch(f.kind){
  case'bed':{const b=(data.beds||[])[f.i];if(!b)return'🌱 Посадить семена';const S=SE(b.s),k=(Date.now()-b.t)/(S[4]*36e5);return k>=1?`🧺 Собрать урожай: ${S[2]}`:`⏳ Растёт ${S[2]} · ещё ${Math.ceil((1-k)*S[4]*60)} мин`}
  case'mail':return'📬 Открыть почтовый ящик';case'cook':return'🍳 Готовить';case'fridge':return'🧊 Открыть холодильник';case'shower':return'🚿 Принять душ';
  case'fish':return'🎣 Закинуть удочку';case'swing':return'🎠 Покачаться';case'slide':return'🛝 Скатиться с горки';case'gift':return(data.gift||{})[me()]==todayK()?'🎄 Подарок уже открыт сегодня':'🎁 Открыть подарок под ёлкой';
- case'snowman':return'⛄ Поздороваться со снеговиком';case'fwork':return'🎆 Запустить салют · 20 🪙';case'bus':return V&&V.busHere?'🚌 Сесть в автобус №14':`🚌 Автобус №14 через ~${V?V.busEta():30} с`;case'arcade':return'🕹️ Играть в аркаду'}return null}
+ case'snowman':return'⛄ Поздороваться со снеговиком';case'fwork':return'🎆 Запустить салют · 20 🪙';case'door':return V&&V.doorOpen?'🚪 Закрыть дверь':'🚪 Открыть дверь';case'wc':return'🚽 Воспользоваться туалетом';case'sink':return'🚰 Умыться';case'bus':return V&&V.busHere?'🚌 Автобус стоит — заходи в дверь или нажми, чтобы поехать':`🚌 Автобус №14 через ~${V?V.busEta():30} с`;case'arcade':return'🕹️ Играть в аркаду'}return null}
 let lastP='';function prompt(f,g){focus=f;if(!ov)return;ov.querySelector('.wch').classList.toggle('on',!!f);const el=ov.querySelector('.wprompt');let h='';const K=matchMedia('(pointer:fine)').matches;
  if(V&&V.fishing){h=V.fishing=='bite'?`<button data-p="use" class="big">${K?'E · ':''}❗ Подсечь!</button>`:`<button data-p="use">${K?'E · ':''}🎣 Ждём поклёвку… (рано — спугнёшь)</button>`}
  else if(g){h=`<button data-p="use" class="pri">${g.ok?'✅ Поставить сюда':'⛔ Только внутри дома'}</button><button data-p="rot">↻</button><button data-p="cancel">✕</button>`}
@@ -2125,7 +2125,7 @@ let lastP='';function prompt(f,g){focus=f;if(!ov)return;ov.querySelector('.wch')
 function fade(txt,sub,ms=1600){return new Promise(res=>{const f=ov.querySelector('.wfade');f.innerHTML=`${txt||''}${sub?`<small>${esc(sub)}</small>`:''}`;f.classList.add('on');setTimeout(()=>{res();setTimeout(()=>f.classList.remove('on'),150)},ms)})}
 // ---------- actions ----------
 async function pickUp(f){const it=(data.items||[])[f.idx];if(!it)return;data.items=data.items.filter((_,i)=>i!=f.idx);add('furn',it.k,1);V.setItems(data.items);save();toast('📦 Убрано в рюкзак');sfx('pop')}
-function eat(x,where){const s=st();if(s.h>=98){toast('Ты уже сыт(а) 😊');return false}setSt(x[4],x[5]>=6?5:0);V.eat(x[2]);toast(`Ням! ${x[2]} ${x[1]} · сытость +${x[4]}${x[5]>=6?' · настроение ↑':''}`);qev('eat');if(where=='cafe')qev('cafe');if(x[0]=='coffee'||x[0]=='cocoa'){setSt(0,15);toast('☕ Бодрость +15 ⚡')}hud();return true}
+function eat(x,where){const s=st();if(s.h>=98){toast('Ты уже сыт(а) 😊');return false}setSt(x[4],x[5]>=6?5:0);V.eat(x[2]);toast(`Ням! ${x[2]} ${x[1]} · сытость +${x[4]}${x[5]>=6?' · настроение ↑':''}`);qev('eat');if(where=='cafe')qev('cafe');if(x[0]=='coffee'||x[0]=='cocoa'||x[0]=='tea'||x[0]=='cola'){setSt(0,15);toast('☕ Бодрость +15 ⚡')}hud();return true}
 async function use(){if(!V)return;
  if(V.fishing){const r=V.tug();if(r)onFish(r);return}
  const g=V.ghostState();if(g){if(!g.ok)return toast('Ставить можно только внутри дома');add('furn',g.k,-1);data.items=[...(data.items||[]),{k:g.k,x:g.x,z:g.z,r:g.r}];V.stopGhost();V.setItems(data.items);save();toast('Поставлено ✨');sfx('pop');qev('furn');return}
@@ -2141,6 +2141,9 @@ async function use(){if(!V)return;
  if(f.kind=='fish'){if(V.startFish())toast('🎣 Ждём поклёвку… Когда поплавок задёргается — жми «Подсечь»!',3500);return}
  if(f.kind=='swing'){V.swing();toast('🎠 Ииии! Двигайся, чтобы слезть');qev('play');return}
  if(f.kind=='slide'){V.slide();qev('play');return}
+ if(f.kind=='door'){const r=V.toggleDoor();if(r===false)toast('Отойди от проёма, чтобы закрыть дверь');return}
+ if(f.kind=='wc'){V.sfx('shower');await fade('🚽','Минуточку…',1400);toast(['😌 Полегчало!','🧻 Не забудь помыть руки','🚽 Смыто!'][Math.random()*3|0]);return}
+ if(f.kind=='sink'){V.sfx('shower');setSt(0,4);hud();toast('🫧 Умылся(ась) — свежесть ⚡ +4');return}
  if(f.kind=='fwork'){if(data.coins<20)return toast('Нужно 20 🪙');data.coins-=20;hud();save();V.fireworks(8);toast('🎆 Салют! Половинка тоже его видит',3500);const c=ctx();if(c.pk&&c.db)c.db.collection('games').doc(c.pk+'_here').set({members:c.pk.split('+'),[c.me]:{emo:{e:'🎆',at:Date.now(),to:pid}}},{merge:true}).catch(()=>{});return}
  if(f.kind=='snowman'){V.emote('❄️');sfx('bell');toast(['⛄ «С наступающим! Не растайте от любви!»','⛄ «Морковку не трогать!»','⛄ «Я бы обнял, но у меня ветки…»','⛄ «Загадайте желание вдвоём!»'][Math.random()*4|0]);return}
  if(f.kind=='bus'){if(!V.busHere)return toast(`🚌 Автобус №14 будет через ~${V.busEta()} сек. Подожди на остановке`);openPanel('travel','bus');return}

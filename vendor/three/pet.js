@@ -51,25 +51,35 @@ const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTim
 function tone(type,f0,f1,dur,v=.15,flt=null,vib=0,t0=0){const a=ac(),t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);let n=o;if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=f0*.04;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
  if(flt){const b=a.createBiquadFilter();b.type=flt[0];b.frequency.value=flt[1];b.Q.value=flt[2]||1;o.connect(b);n=b}env(g,t,Math.min(.03,dur/4),dur,v);n.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 function noise(dur,v=.15,f=1200,q=1,t0=0,type='bandpass'){const a=ac(),t=a.currentTime+t0,b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type=type;fl.frequency.value=f;fl.Q.value=q;env(g,t,.01,dur,v);s.connect(fl).connect(g).connect(a.destination);s.start(t)}
-export function voice(kind,mood='happy',vol=1,pm=1){try{const p=(mood=='sad'?.8:mood=='excited'?1.2:1)*pm,V=.16*vol;
- const M={meow:()=>{tone('sawtooth',520*p,780*p,.18,V,['bandpass',1400,3]);tone('sawtooth',780*p,430*p,.32,V,['bandpass',1200,3],0,.16)},
-  woof:()=>{noise(.08,V*.8,700,1.5);tone('sawtooth',330*p,170*p,.16,V*1.3,['lowpass',1100,1]);if(mood!='sad'){noise(.07,V*.7,700,1.5,.24);tone('sawtooth',360*p,180*p,.14,V*1.2,['lowpass',1100,1],0,.24)}},
-  squeak:()=>{tone('sine',1800*p,2600*p,.08,V*.8);tone('sine',2000*p,2900*p,.07,V*.7,null,0,.11)},
-  bear:()=>{tone('sawtooth',140*p,95*p,.5,V*1.2,['lowpass',600,2],7)},
-  yip:()=>{tone('square',900*p,1500*p,.09,V*.6,['bandpass',1600,2]);tone('square',1000*p,1600*p,.08,V*.5,['bandpass',1600,2],0,.13)},
-  chirp:()=>{for(let i=0;i<3;i++)tone('sine',2200*p,3400*p,.06,V*.7,null,0,i*.08)},
-  hoot:()=>{tone('sine',420*p,400*p,.22,V*1.2,['lowpass',900,1]);tone('sine',380*p,350*p,.35,V*1.2,['lowpass',900,1],0,.3)},
-  quack:()=>{tone('sawtooth',600*p,420*p,.16,V,['bandpass',1100,5]);tone('sawtooth',620*p,430*p,.14,V,['bandpass',1100,5],0,.2)},
-  ribbit:()=>{for(let i=0;i<2;i++){tone('square',260*p,200*p,.09,V*.7,['bandpass',900,4],30,i*.14)}},
-  tiny:()=>{tone('sine',900*p,700*p,.12,V*.5)},
-  neigh:()=>{tone('sawtooth',900*p,500*p,.55,V*.8,['bandpass',1500,3],12)},
-  roar:()=>{noise(.45,V*.6,500,.8);tone('sawtooth',220*p,120*p,.45,V,['lowpass',800,1],9)},
-  oink:()=>{noise(.12,V*.7,600,2);tone('square',220*p,180*p,.12,V*.7,['bandpass',700,4]);noise(.1,V*.6,600,2,.18);tone('square',230*p,190*p,.1,V*.6,['bandpass',700,4],0,.18)},
-  moo:()=>{tone('sawtooth',170*p,140*p,.8,V,['bandpass',600,3],4)},
-  baa:()=>{tone('sawtooth',480*p,440*p,.55,V*.8,['bandpass',1300,4],18)},
-  chitter:()=>{for(let i=0;i<5;i++)tone('square',1300*p+Math.random()*300,1700*p,.04,V*.45,['bandpass',1800,3],0,i*.06)},
-  grunt:()=>{tone('sawtooth',200*p,160*p,.18,V*.7,['lowpass',700,2]);tone('sawtooth',190*p,150*p,.2,V*.6,['lowpass',700,2],0,.22)},
-  trumpet:()=>{tone('sawtooth',600*p,900*p,.5,V*.9,['bandpass',1400,2],10)},
+// formant voice synth: f = [[t,hz],...] pitch curve, fm = [[t,[F1,F2,F3]],...] formant curve
+function voc({f,fm,dur,vol=.16,vib=0,vibD=0,rough=0,breath=.15,src='sawtooth',att=.03,rel=.12,delay=0,q=[6,8,10],am=0,amD=0}){const a=ac(),t0=a.currentTime+delay,o=a.createOscillator();o.type=src;f.forEach(([t,hz],k)=>k?o.frequency.linearRampToValueAtTime(hz,t0+t*dur):o.frequency.setValueAtTime(hz,t0));
+ if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=vibD;l.connect(lg).connect(o.frequency);l.start(t0);l.stop(t0+dur+.1)}
+ const mix=a.createGain();mix.gain.value=1;o.connect(mix);
+ if(breath||rough){const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*(dur+.2)|0,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;n.buffer=b;const ng=a.createGain();ng.gain.value=breath+rough;n.connect(ng).connect(mix);n.start(t0);n.stop(t0+dur+.1)}
+ const env=a.createGain();env.gain.setValueAtTime(0,t0);env.gain.linearRampToValueAtTime(vol,t0+att);env.gain.setValueAtTime(vol,t0+Math.max(att,dur-rel));env.gain.linearRampToValueAtTime(0,t0+dur);
+ if(am){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=am;lg.gain.value=amD*vol;l.connect(lg).connect(env.gain);l.start(t0);l.stop(t0+dur+.1)}
+ const out=a.createGain();out.gain.value=1;env.connect(out).connect(a.destination);
+ for(let k=0;k<3;k++){const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=q[k];fm.forEach(([t,F],i)=>i?bp.frequency.linearRampToValueAtTime(F[k],t0+t*dur):bp.frequency.setValueAtTime(F[k],t0));const g=a.createGain();g.gain.value=[1,.7,.35][k]*2.2;mix.connect(bp).connect(g).connect(env)}
+ o.start(t0);o.stop(t0+dur+.05)}
+export function voice(kind,mood='happy',vol=1,pm=1){try{const p=(mood=='sad'?.85:mood=='excited'?1.15:1)*pm,V=.14*vol,sad=mood=='sad';
+ const M={meow:()=>voc({f:[[0,420*p],[.35,(sad?560:720)*p],[1,(sad?360:470)*p]],fm:[[0,[350,2000,2900]],[.3,[800,1700,2700]],[.7,[700,1100,2500]],[1,[400,800,2300]]],dur:sad?.75:.55,vol:V,vib:6,vibD:12,breath:.05}),
+  woof:()=>{const b=d=>voc({f:[[0,260*p],[.2,300*p],[1,170*p]],fm:[[0,[600,1300,2400]],[1,[450,1000,2200]]],dur:.17,vol:V*1.4,rough:.5,breath:.2,att:.008,rel:.08,delay:d,q:[3,4,5]});b(0);if(!sad)b(.26)},
+  squeak:()=>{for(let i=0;i<(sad?1:2);i++)voc({f:[[0,2400*p],[.5,3300*p],[1,2700*p]],fm:[[0,[2600,4200,6000]]],dur:.08,vol:V*.7,src:'triangle',breath:.02,att:.005,rel:.03,delay:i*.12,q:[3,3,3]})},
+  bear:()=>voc({f:[[0,105*p],[.5,95*p],[1,80*p]],fm:[[0,[350,750,2200]],[1,[300,650,2000]]],dur:.9,vol:V*1.4,rough:.6,breath:.3,am:28,amD:.5,q:[4,5,6]}),
+  yip:()=>{for(let i=0;i<2;i++)voc({f:[[0,750*p],[.3,1150*p],[1,820*p]],fm:[[0,[950,2300,3400]]],dur:.12,vol:V*.9,breath:.08,att:.01,rel:.05,delay:i*.16})},
+  chirp:()=>{for(let i=0;i<4;i++)voc({f:[[0,3200*p],[.4,4300*p],[1,3600*p]],fm:[[0,[3500,5000,7000]]],dur:.07,vol:V*.6,src:'sine',vib:40,vibD:300,breath:0,att:.005,rel:.03,delay:i*.09,q:[1,1,1]})},
+  hoot:()=>{const h=(d,l)=>voc({f:[[0,390*p],[1,360*p]],fm:[[0,[380,700,1200]]],dur:l,vol:V*1.2,src:'sine',breath:.08,att:.06,rel:.15,delay:d,q:[2,2,2]});h(0,.28);h(.4,.5)},
+  quack:()=>{for(let i=0;i<2;i++)voc({f:[[0,330*p],[1,250*p]],fm:[[0,[1100,2400,3400]],[1,[800,1800,3000]]],dur:.18,vol:V*1.1,src:'square',rough:.2,att:.01,rel:.06,delay:i*.22,q:[9,10,10]})},
+  ribbit:()=>{for(let i=0;i<2;i++)voc({f:[[0,140*p],[1,115*p]],fm:[[0,[450,1300,2400]]],dur:.16,vol:V*1.2,am:32,amD:.9,rough:.2,delay:i*.2})},
+  tiny:()=>voc({f:[[0,1100*p],[1,900*p]],fm:[[0,[1200,2600,3500]]],dur:.12,vol:V*.5,src:'sine',breath:0,q:[2,2,2]}),
+  neigh:()=>voc({f:[[0,650*p],[.25,1150*p],[.7,700*p],[1,420*p]],fm:[[0,[800,1700,2700]],[1,[600,1300,2400]]],dur:1.1,vol:V*1.1,vib:13,vibD:90,breath:.15,rough:.15}),
+  roar:()=>voc({f:[[0,110*p],[.3,150*p],[1,85*p]],fm:[[0,[400,900,2200]],[.4,[600,1100,2400]],[1,[350,800,2000]]],dur:1.2,vol:V*1.6,rough:.8,breath:.4,am:22,amD:.35,att:.15,rel:.4,q:[3,4,5]}),
+  oink:()=>{for(let i=0;i<2;i++)voc({f:[[0,240*p],[1,200*p]],fm:[[0,[650,1800,2800]]],dur:.15,vol:V*1.1,rough:.5,breath:.3,am:45,amD:.6,att:.01,rel:.05,delay:i*.2,q:[5,7,8]})},
+  moo:()=>voc({f:[[0,150*p],[.6,135*p],[1,105*p]],fm:[[0,[250,650,2200]],[.35,[300,700,2300]],[1,[480,850,2300]]],dur:sad?1.6:1.25,vol:V*1.3,att:.25,rel:.35,breath:.12}),
+  baa:()=>voc({f:[[0,430*p],[1,390*p]],fm:[[0,[650,1700,2600]],[1,[750,1300,2500]]],dur:.75,vol:V,am:17,amD:.6,vib:17,vibD:22,breath:.1}),
+  chitter:()=>{for(let i=0;i<6;i++)voc({f:[[0,1600*p+Math.random()*400],[1,2100*p]],fm:[[0,[1800,3200,4500]]],dur:.045,vol:V*.6,src:'square',att:.004,rel:.02,delay:i*.06,breath:.1})},
+  grunt:()=>{for(let i=0;i<2;i++)voc({f:[[0,120*p],[1,100*p]],fm:[[0,[420,950,2300]]],dur:.2,vol:V*1.1,rough:.35,am:30,amD:.4,delay:i*.26})},
+  trumpet:()=>voc({f:[[0,500*p],[.3,950*p],[1,780*p]],fm:[[0,[1100,2400,3500]],[1,[1300,2700,3800]]],dur:1.0,vol:V*1.2,rough:.3,breath:.2,vib:8,vibD:30,att:.06}),
   purr:()=>{const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.type='sawtooth';o.frequency.value=55;l.frequency.value=24;lg.gain.value=.05*vol;l.connect(lg).connect(g.gain);g.gain.value=.05*vol;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=300;o.connect(f).connect(g).connect(a.destination);o.start(t);l.start(t);g.gain.setValueAtTime(.05*vol,t+1.1);g.gain.linearRampToValueAtTime(0,t+1.4);o.stop(t+1.45);l.stop(t+1.45)},
   chomp:()=>{for(let i=0;i<3;i++)noise(.05,V*.6,2500,1,i*.16)},
   slurp:()=>{tone('sine',300,900,.25,V*.4,['bandpass',800,2]);noise(.2,V*.2,1500,2,.05)},
