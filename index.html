@@ -1951,62 +1951,136 @@ setInterval(banner,5000);setTimeout(banner,3000);
 </script>
 
 <style>
-#housebox{display:grid;gap:10px}
-.hstage{position:relative;height:calc(100dvh - 230px);min-height:380px;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px var(--sh);background:#ffe6ee}
-.htop{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:3}
-.htop button,.hbar button{min-height:0;padding:7px 11px;font-size:13px;background:#ffffffe0;color:#4a1a30;border-radius:12px;box-shadow:0 4px 12px #0002}.htop button.on{background:var(--hi);color:#fff}
-.htop .hc{background:#ffd23f;color:#5a3a00;font-weight:800;padding:6px 10px;border-radius:12px;font-size:13px}
-.hpart{position:absolute;left:10px;bottom:10px;z-index:3;background:#000a;color:#fff;font-size:12px;padding:5px 10px;border-radius:10px}
-.hhint{position:absolute;right:10px;bottom:10px;z-index:3;background:#ffffffd0;color:#4a1a30;font-size:12px;padding:5px 10px;border-radius:10px;max-width:60%}
-.hbar{display:grid;gap:8px;background:var(--sf);border-radius:20px;padding:10px}.hcat{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.hcat button{flex:0 0 auto;display:grid;justify-items:center;gap:2px;width:86px;padding:8px 4px;border-radius:16px;background:var(--sf2);min-height:0;font-size:11px}.hcat button i{font-style:normal;font-size:28px}.hcat button b{font-size:11px}
-.hsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hsel span{flex:1;font-weight:700;font-size:14px}
-.hcol{display:flex;gap:8px;flex-wrap:wrap}.hcol button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff4}
-.hph{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.hph button{padding:0;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sf2)}.hph img{width:100%;height:100%;object-fit:cover}
+#housebox{display:grid;gap:12px}
+.wenter{position:relative;border-radius:26px;overflow:hidden;min-height:300px;background:linear-gradient(160deg,#9fd8ff,#ffe0ea 60%,#8ccf6a);display:grid;place-content:center;justify-items:center;text-align:center;padding:30px 20px;color:#3a1a28;box-shadow:0 14px 34px var(--sh)}
+.wenter i{font-style:normal;font-size:90px;line-height:1;animation:tbounce 2s ease-in-out infinite}.wenter h2{color:#3a1a28;margin:10px 0 4px;font-size:24px}.wenter p{margin:0 0 16px;opacity:.8;max-width:420px}
+.wenter button{font-size:18px;padding:14px 28px}
+.wov{position:fixed;inset:0;z-index:150;background:#000;user-select:none;-webkit-user-select:none}
+.wov .wcv{position:absolute;inset:0}
+.wch{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;pointer-events:none;z-index:2}
+.whud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:3;pointer-events:none}.whud span{background:#000a;color:#fff;font:800 13px Manrope,sans-serif;padding:6px 10px;border-radius:12px}
+.whud .hb{display:flex;align-items:center;gap:6px}.whud .hb b{display:block;width:70px;height:7px;border-radius:4px;background:#ffffff30;overflow:hidden}.whud .hb b i{display:block;height:100%;background:#ffb02e}
+.wtop{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:3}.wtop button,.wbar button{min-height:0;padding:9px 12px;background:#000a;color:#fff;border-radius:14px;font-size:14px}
+.wbar{position:absolute;right:10px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.wprompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:3;display:flex;gap:6px}.wprompt button{min-height:0;padding:12px 18px;font-size:15px;font-weight:800;border-radius:16px;background:#fffffff0;color:#3a1a28;box-shadow:0 6px 20px #0006;white-space:nowrap}.wprompt button.pri{background:var(--hi);color:#fff}
+.wjoy{position:absolute;left:24px;bottom:30px;width:130px;height:130px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff44;z-index:3;touch-action:none}.wjoy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffcc}
+@media (pointer:fine){.wjoy{display:none}}
+.wtoast{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:4;background:#000c;color:#fff;padding:8px 14px;border-radius:14px;font-weight:700;font-size:14px;pointer-events:none;transition:opacity .4s;max-width:90%;text-align:center}
+.wpanel{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,96vw);max-height:62vh;overflow:auto;background:var(--sf);color:var(--ink);border-radius:22px;padding:14px;z-index:5;box-shadow:0 20px 50px #000a}
+.wpanel h3{margin:0 0 8px;font-size:17px}.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.wgrid button{display:grid;justify-items:center;gap:2px;padding:8px 4px;min-height:0;font-size:12px;border-radius:14px;background:var(--sf2)}.wgrid button i{font-style:normal;font-size:28px}
+.wtabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.wtabs button{min-height:0;padding:6px 10px;font-size:13px}.wtabs button.on{background:var(--hi);color:#fff}
+.whelp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:#000d;color:#fff;border-radius:22px;padding:20px;max-width:min(440px,92vw);text-align:center;line-height:1.6}
 </style>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let HM=null,view=null,house=null,petDoc=null,uH=null,uP=null,uHere=null,key=null,mode='walk',selIt=null,meMoveT=0;
+const OWNER='PxFa1JkWtRMG3t1oSTRQEbVTCG33';
+let WM=null,V=null,ov=null,data=null,unsub=null,unsubHere=null,cart=[],panel=null,focus=null,todayK=()=>new Date().toISOString().slice(0,10);
 const ctx=()=>window.__petCtx?window.__petCtx():{};
-const lsH=()=>{try{return JSON.parse(localStorage.getItem('va_house'))}catch(e){return null}},lsP=()=>{try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}};
-async function saveHouse(h){const c=ctx();house=h;if(c.pk&&c.db)await c.db.collection('games').doc(c.pk+'_house').set({...h,members:c.pk.split('+')});else{try{localStorage.setItem('va_house',JSON.stringify(h))}catch(e){}}}
-async function spend(n){const c=ctx();if(c.pk&&c.db){const ref=c.db.collection('games').doc(c.pk+'_pet');return c.db.runTransaction(async tx=>{const d=await tx.get(ref);const co=(d.exists&&d.data().coins)||0;if(co<n)throw'nomoney';tx.update(ref,{coins:co-n})}).then(()=>true).catch(()=>false)}const p=lsP();if(!p||(p.coins||0)<n)return false;p.coins-=n;localStorage.setItem('va_pet',JSON.stringify(p));petDoc=p;return true}
-async function refund(n){const c=ctx();if(c.pk&&c.db){await c.db.collection('games').doc(c.pk+'_pet').update({coins:firebase.firestore.FieldValue.increment(n)}).catch(()=>{})}else{const p=lsP();if(p){p.coins=(p.coins||0)+n;localStorage.setItem('va_pet',JSON.stringify(p));petDoc=p}}}
-function sub(){const c=ctx(),k=(c.pk||'local')+'|'+(c.me||'');if(k===key)return;key=k;[uH,uP,uHere].forEach(u=>u&&u());uH=uP=uHere=null;
- if(c.pk&&c.db){uH=c.db.collection('games').doc(c.pk+'_house').onSnapshot(d=>{house=d.exists?d.data():null;apply()},()=>{});uP=c.db.collection('games').doc(c.pk+'_pet').onSnapshot(d=>{petDoc=d.exists?d.data():null;coinsUI()},()=>{});
-  uHere=c.db.collection('games').doc(c.pk+'_here').onSnapshot(d=>{const D=d.exists?d.data():{};const now=Date.now();for(const id of c.pk.split('+')){if(id==c.me)continue;const p=D[id];const fresh=p&&now-p.at<20000;view&&view.setPartner(id,fresh?p:null,{name:c.nb||'💞',col:0x4aa8ff,hair:0x2a1a12});const el=$('hpart');if(el){el.hidden=!fresh;el.textContent=`💞 ${c.nb||'Партнёр'} сейчас в домике`}}},()=>{})}
- else{house=lsH();petDoc=lsP();apply();coinsUI()}}
-function coinsUI(){const e=$('hcoin');if(e)e.textContent='🪙 '+((petDoc&&petDoc.coins)||0)}
-function apply(){if(!view)return;const h=house||{items:HM.STARTER,frames:[]};view.setItems(h.items||[]);const ph=(window.__photos&&window.__photos())||[];view.setFrames((h.frames||[]).map(id=>{const p=ph.find(x=>x.id==id);return p&&(p.thumb||p.full)||null}));if(h.wall)view.setWallColor(h.wall);if(h.floor)view.setFloorColor(h.floor)}
-async function draw(){const el=$('housebox');if(!el||location.hash!='#house')return;if(view)return;if(!HM)HM=await import('./vendor/three/house.js');const c=ctx();sub();
- el.innerHTML=`<div class="hstage" id="hst"><div class="htop"><span class="hc" id="hcoin">🪙 0</span><button data-m="edit">🛠️ Обставить</button><button data-m="photos">🖼️ Фото на стены</button><button data-m="colors">🎨 Цвета</button></div><div class="hpart" id="hpart" hidden></div><div class="hhint" id="hhint">Тапни по полу — пойдёшь туда. Тяни — поворот камеры, колёсико/2 пальца — зум. На ПК можно WASD.</div></div><div id="hpanel"></div>`;
- const pd=petDoc||lsP();let pet=null;if(pd&&pd.sp){const L=1+Math.floor(Math.sqrt((pd.xp||0)/30));pet={sp:pd.sp,acc:pd.acc||[],g:Math.min(1,(L-1)/11)}}
- try{view=HM.mountHouse($('hst'),{me:{name:c.na||'Я',col:0xff5c9a,hair:0x5a3a2a},pet,night:document.body.classList.contains('night'),
-  onMove:p=>{const c2=ctx();if(c2.pk&&c2.db)c2.db.collection('games').doc(c2.pk+'_here').set({members:c2.pk.split('+'),[c2.me]:{...p,at:Date.now()}},{merge:true}).catch(()=>{})},
-  onPlace:async it=>{const f=HM.FURN.find(f=>f[0]==it.k);const free=f[3]==0&&!(house&&house.items||[]).some(x=>x.k==it.k);if(!free&&f[3]>0){const ok=await spend(f[3]);if(!ok){hint('Не хватает монет 🪙 — заработай их в «Питомце»');return}}const h={...(house||{items:HM.STARTER.slice(),frames:[]})};h.items=[...(h.items||[]),it];view.cancelGhost();await saveHouse(h);apply();coinsUI();hint(`${f[2]} ${f[1]} поставлен${f[3]?` (−${f[3]} 🪙)`:''}. Выбери, чтобы подвинуть или повернуть`);panel()},
-  onSelect:it=>{selIt=it;panel()},onChange:async items=>{const h={...(house||{frames:[]}),items};await saveHouse(h)}})}catch(e){$('hst').innerHTML='<p class="msg" style="padding:20px">3D не запустилось на этом устройстве 😢</p>';return}
- apply();coinsUI();
- el.querySelector('.htop').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=mode==b.dataset.m?'walk':b.dataset.m;el.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==mode));view.setEdit(mode=='edit');selIt=null;panel()};
- panel()}
-function hint(t){const e=$('hhint');if(e){e.textContent=t;e.hidden=false}}
-function panel(){const p=$('hpanel');if(!p)return;const h=house||{items:HM.STARTER,frames:[]};
- if(mode=='walk'){p.innerHTML='';return}
- if(mode=='edit'){const owned=k=>(h.items||[]).some(x=>x.k==k);p.innerHTML=`<div class="hbar">${selIt?`<div class="hsel"><span>${HM.FURN.find(f=>f[0]==selIt.k)[2]} ${HM.FURN.find(f=>f[0]==selIt.k)[1]} — тяни, чтобы подвинуть</span><button data-a="rot">↻ Повернуть</button><button data-a="del">🗑️ Убрать</button></div>`:'<p class="msg" style="margin:0">Выбери вещь ниже и тапни по полу, чтобы поставить. Или тапни на мебель в доме, чтобы её подвинуть.</p>'}
-  <div class="hcat">${HM.FURN.map(([k,n,e,pr])=>`<button data-k="${k}"><i>${e}</i><b>${n}</b>${pr&&!(pr==0)?pr+' 🪙':owned(k)?'есть':'бесплатно'}</button>`).join('')}</div><div class="row"><button data-a="rotg">↻ Повернуть</button><button data-a="cancel">Отмена</button><button class="pri" data-a="done">Готово</button></div></div>`;
-  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){view.startGhost(b.dataset.k);hint('Тапни по полу, куда поставить. ↻ — повернуть');return}
-   const a=b.dataset.a;if(a=='rot'||a=='rotg')view.rotateGhost();if(a=='cancel'){view.cancelGhost();hint('Отменено')}if(a=='done'){mode='walk';view.setEdit(false);document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel();hint('Готово! Гуляй по домику 🏠')}
-   if(a=='del'&&selIt){const it=view.removeSel();if(it){const f=HM.FURN.find(f=>f[0]==it.k);if(f[3])await refund(Math.round(f[3]/2));hint(`Убрано${f[3]?`, вернул ${Math.round(f[3]/2)} 🪙`:''}`)}selIt=null;panel()}};return}
- if(mode=='photos'){const ph=(window.__photos&&window.__photos())||[];const fr=(h.frames||[]).slice();let slot=fr.length<6?fr.length:0;
-  p.innerHTML=`<div class="hbar"><p class="msg" style="margin:0">${ph.length?'Выбери рамку и фото из вашего альбома. Всего 6 рамок на стенах.':'В альбоме пока нет фото — добавь их в «Фотоальбом».'}</p><div class="chips" id="hslots">${[0,1,2,3,4,5].map(i=>`<button data-s="${i}" class="${i==slot?'on':''}">Рамка ${i+1}${fr[i]?' ✓':''}</button>`).join('')}</div><div class="hph">${ph.filter(x=>!x.video).map(x=>`<button data-p="${esc(x.id)}"><img src="${esc(x.thumb)}" alt="" loading="lazy"></button>`).join('')}</div><div class="row"><button data-clr>Очистить рамку</button><button class="pri" data-ok>Готово</button></div></div>`;
-  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){slot=+b.dataset.s;p.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));return}if(b.dataset.p||b.hasAttribute('data-clr')){const f=(house&&house.frames||[]).slice();while(f.length<6)f.push(null);f[slot]=b.dataset.p||null;await saveHouse({...(house||{items:HM.STARTER}),frames:f});apply();slot=(slot+1)%6;panel();return}if(b.hasAttribute('data-ok')){mode='walk';document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel()}};return}
- if(mode=='colors'){const WC=['#fff3e6','#ffe0ea','#e6f0ff','#e8ffe6','#f3e6ff','#fff8d6','#3a2f4a'],FC=['#e8c9a6','#c99566','#8a5a3a','#d9d9e0','#f6dfa4','#b9a3d6','#2a2030'];
-  p.innerHTML=`<div class="hbar"><b>Стены</b><div class="hcol">${WC.map(c=>`<button data-w="${c}" style="background:${c}"></button>`).join('')}</div><b>Пол гостиной</b><div class="hcol">${FC.map(c=>`<button data-f="${c}" style="background:${c}"></button>`).join('')}</div><div class="row"><button class="pri" data-ok>Готово</button></div></div>`;
-  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){view.setWallColor(b.dataset.w);await saveHouse({...(house||{items:HM.STARTER,frames:[]}),wall:b.dataset.w})}if(b.dataset.f){view.setFloorColor(b.dataset.f);await saveHouse({...(house||{items:HM.STARTER,frames:[]}),floor:b.dataset.f})}if(b.hasAttribute('data-ok')){mode='walk';document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel()}}}}
-addEventListener('hashchange',()=>{if(location.hash=='#house')draw();else if(view){const c=ctx();if(c.pk&&c.db)c.db.collection('games').doc(c.pk+'_here').set({members:c.pk.split('+'),[c.me]:{x:0,z:0,r:0,at:0}},{merge:true}).catch(()=>{});view.dispose();view=null;mode='walk';const el=$('housebox');if(el)el.innerHTML=''}});
-setTimeout(()=>{if(location.hash=='#house')draw()},1500);
+const allowed=()=>{const c=ctx();try{if(localStorage.getItem('va_world_test')=='1')return true}catch(e){}return !!(c.me&&c.pk&&c.pk.split('+').includes(OWNER))};
+window.__worldAllowed=allowed;
+const lsW=()=>{try{return JSON.parse(localStorage.getItem('va_world'))}catch(e){return null}};
+const fresh=()=>({coins:300,inv:{furn:{},food:{},seeds:{},prod:{}},items:null,beds:[null,null,null,null,null,null],bank:{a:0,t:Date.now()},stats:{},mail:{}});
+const ref=()=>{const c=ctx();return c.pk&&c.db?c.db.collection('games').doc(c.pk+'_world'):null};
+async function save(){const R=ref(),c=ctx();if(R)await R.set({...data,members:c.pk.split('+')}).catch(e=>toast('Не сохранилось: проверь интернет'));else{try{localStorage.setItem('va_world',JSON.stringify(data))}catch(e){}}}
+const me=()=>ctx().me||'local';
+const hunger=()=>{const s=(data.stats||{})[me()];if(!s)return 80;return Math.max(0,s.h-4*(Date.now()-s.at)/36e5)};
+const setHunger=v=>{data.stats={...(data.stats||{}),[me()]:{h:Math.min(100,v),at:Date.now()}}};
+const bankBal=()=>{const b=data.bank||{a:0,t:Date.now()};return Math.min(50000,Math.floor(b.a*Math.pow(1.03,(Date.now()-b.t)/864e5)))};
+const add=(cat,id,n=1)=>{data.inv=data.inv||{};data.inv[cat]={...(data.inv[cat]||{})};data.inv[cat][id]=(data.inv[cat][id]||0)+n;if(data.inv[cat][id]<=0)delete data.inv[cat][id]};
+function toast(t){const e=ov&&ov.querySelector('.wtoast');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2600)}
+function hud(){if(!ov)return;const h=hunger();ov.querySelector('.whud').innerHTML=`<span>🪙 ${data.coins}</span><span class="hb">🍗 <b><i style="width:${h}%;background:${h<25?'#ff4d4d':'#ffb02e'}"></i></b></span>${cart.length?`<span>🛒 ${cart.length} · ${cart.reduce((a,x)=>a+x.p,0)} 🪙</span>`:''}`}
+// ---------- section (entry screen) ----------
+async function draw(){const el=$('housebox');if(!el||location.hash!='#house')return;
+ if(!allowed()){el.innerHTML='<div class="box"><h2>🔒 Закрыто</h2><p class="msg">Этот домик — личное пространство одной пары.</p></div>';return}
+ el.innerHTML=`<div class="wenter"><i>🏡</i><h2>Наш мир</h2><p>Ваш домик, огород, гипермаркет «Уют» с мебелью и едой, кафе и банк. Ходите от первого лица — вместе, онлайн.</p><button class="pri" id="wgo">Войти в мир</button></div>
+ <div class="box"><h2 style="margin:0">Как это работает</h2><p class="msg" style="margin:0">💰 Монетки мира: старт 300 🪙, ежедневное письмо в почтовом ящике, огород (купи семена → посади → собери → продай в «Скупке»), банк с ростом 3% в день. Можно перевести монетки из копилки питомца в банке.<br>🛒 В гипермаркете кладёшь товары в корзину и платишь на кассе. Мебель потом ставишь дома, еду ешь из рюкзака или сразу в кафе.</p></div>`;
+ $('wgo').onclick=enter}
+async function enter(){if(!WM)WM=await import('./vendor/three/world.js');
+ ov=document.createElement('div');ov.className='wov';ov.innerHTML=`<div class="wcv"></div><div class="wch"></div><div class="whud"></div><div class="wtop"><button data-a="help">❔</button><button data-a="exit">✕ Выйти</button></div><div class="wbar"><button data-a="bag">🎒 Рюкзак</button><button data-a="cart">🛒 Корзина</button><button data-a="edit">🛠️ Дом</button></div><div class="wprompt"></div><div class="wjoy"><i></i></div><div class="wtoast" style="opacity:0"></div>`;
+ document.body.appendChild(ov);document.body.classList.add('lock');try{if(!matchMedia('(pointer:fine)').matches)ov.requestFullscreen&&ov.requestFullscreen().catch(()=>{})}catch(e){}
+ const c=ctx();const R=ref();
+ if(R){const d=await R.get().catch(()=>null);data=d&&d.exists?d.data():fresh()}else data=lsW()||fresh();
+ if(!data.items)data.items=(await import('./vendor/three/house.js')).STARTER.map(x=>({...x}));
+ const pd=await (async()=>{if(c.pk&&c.db){const d=await c.db.collection('games').doc(c.pk+'_pet').get().catch(()=>null);return d&&d.exists?d.data():null}try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}})();
+ let pet=null;if(pd&&pd.sp){const L=1+Math.floor(Math.sqrt((pd.xp||0)/30));pet={sp:pd.sp,acc:pd.acc||[],g:Math.min(1,(L-1)/11)}}
+ V=WM.mountWorld(ov.querySelector('.wcv'),{pet,wall:data.wall,floor:data.floor,lowQ:window.__LITE,
+  onMove:p=>{const c2=ctx();if(c2.pk&&c2.db)c2.db.collection('games').doc(c2.pk+'_here').set({members:c2.pk.split('+'),[c2.me]:{...p,at:Date.now(),w:1}},{merge:true}).catch(()=>{})},
+  onFocus:(f,g)=>prompt(f,g),onKey:k=>{if(k=='use')use();if(k=='rot')V.rotGhost();if(k=='bag')openPanel('bag')},onTap:()=>{}});
+ V.setItems(data.items);V.setBeds(data.beds);hud();
+ if(R){unsub=R.onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;data=d.data();V&&V.setItems(data.items||[]);V&&V.setBeds(data.beds);hud()},()=>{});
+  unsubHere=c.db.collection('games').doc(c.pk+'_here').onSnapshot(d=>{const D=d.exists?d.data():{};for(const id of c.pk.split('+')){if(id==c.me)continue;const p=D[id];const ok=p&&p.w&&Date.now()-p.at<25000;V&&V.setPartner(id,ok?p:null,{name:c.nb||'💞',col:0x4aa8ff});if(ok&&!enter.seen){enter.seen=1;toast(`💞 ${c.nb||'Партнёр'} тоже в мире!`)}}},()=>{})}
+ // controls
+ const joy=ov.querySelector('.wjoy'),kn=joy.querySelector('i');let jid=null;
+ const jm=e=>{const b=joy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let x=(e.clientX-cx)/(b.width/2),y=(e.clientY-cy)/(b.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}kn.style.transform=`translate(${x*40}px,${y*40}px)`;V.setJoy(x,y,true)};
+ joy.onpointerdown=e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)};joy.onpointermove=e=>{if(e.pointerId===jid)jm(e)};joy.onpointerup=joy.onpointercancel=()=>{jid=null;kn.style.transform='';V.setJoy(0,0,false)};
+ ov.querySelector('.wtop').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a=='exit')exit();if(b.dataset.a=='help')help()};
+ ov.querySelector('.wbar').onclick=e=>{const b=e.target.closest('[data-a]');if(b)openPanel(b.dataset.a)};
+ ov.querySelector('.wprompt').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p=='use')use();if(b.dataset.p=='rot')V.rotGhost();if(b.dataset.p=='cancel'){V.stopGhost();prompt(null)}};
+ addEventListener('keydown',escK);let seen=false;try{seen=localStorage.getItem('va_whelp')=='1'}catch(e){}if(!seen)help();
+ // daily mail reminder
+ if((data.mail||{})[me()]!=todayK())setTimeout(()=>toast('📬 В почтовом ящике у дома тебя ждёт письмо!'),2500);
+ hud.iv=setInterval(hud,10000)}
+function escK(e){if(e.key=='Escape'&&panel){closePanel()}}
+function help(){V&&V.noLock(true);const d=document.createElement('div');d.className='whelp';d.innerHTML=`<h2 style="margin:0 0 8px;color:#fff">🎮 Управление</h2><p style="margin:0 0 12px"><b>Компьютер:</b> кликни по экрану, чтобы управлять мышкой. WASD — ходить, Shift — бег, мышь — смотреть, <b>E</b> — действие, R — повернуть мебель, Q — рюкзак, Esc — отпустить мышь.<br><b>Телефон:</b> джойстик слева — ходить, тяни экран — смотреть, кнопка внизу — действие.</p><p style="margin:0 0 12px">Наведи центр экрана (точку) на предмет, продавца или грядку — появится кнопка действия.</p><button class="pri">Понятно!</button>`;ov.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();V.noLock(false);try{localStorage.setItem('va_whelp','1')}catch(e){}}}
+function exit(){const c=ctx();if(c.pk&&c.db)c.db.collection('games').doc(c.pk+'_here').set({members:c.pk.split('+'),[c.me]:{x:0,z:0,at:0,w:0}},{merge:true}).catch(()=>{});[unsub,unsubHere].forEach(u=>u&&u());unsub=unsubHere=null;clearInterval(hud.iv);removeEventListener('keydown',escK);V&&V.dispose();V=null;ov&&ov.remove();ov=null;document.body.classList.remove('lock');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+// ---------- focus prompt ----------
+const F=id=>WM.FOOD.find(f=>f[0]==id),FU=id=>WM.ALLF.find(f=>f[0]==id),SE=id=>WM.SEEDS.find(s=>s[0]==id),fprice=f=>f[3]||40;
+function promptText(f){if(!f)return null;switch(f.kind){
+ case'food':{const x=F(f.id);return`🛒 В корзину: ${x[2]} ${x[1]} · ${x[3]} 🪙`}
+ case'furn':{const x=FU(f.id);return`🛒 В корзину: ${x[2]} ${x[1]} · ${fprice(x)} 🪙`}
+ case'seed':{const x=SE(f.id);return`🛒 В корзину: ${x[2]} ${x[1]} · ${x[3]} 🪙`}
+ case'cafe':{const x=F(f.id);return`🍽️ Купить и съесть: ${x[2]} ${x[1]} · ${x[3]} 🪙`}
+ case'pay':return cart.length?`💳 Оплатить ${cart.length} товар(а) · ${cart.reduce((a,x)=>a+x.p,0)} 🪙`:'💳 Касса (корзина пуста)';
+ case'sell':return'💰 Продать урожай';case'bank':return'🏦 Банк: вклад и перевод';case'sit':return'🪑 Присесть';case'pet':return'💕 Погладить питомца';
+ case'bed':{const b=(data.beds||[])[f.i];if(!b)return'🌱 Посадить семена';const S=SE(b.s),k=(Date.now()-b.t)/(S[4]*36e5);return k>=1?`🧺 Собрать урожай: ${S[2]}`:`⏳ Растёт ${S[2]} · ещё ${Math.ceil((1-k)*S[4]*60)} мин`}
+ case'placed':{const it=(data.items||[])[f.idx];const x=it&&FU(it.k);return x?`📦 Убрать в рюкзак: ${x[2]} ${x[1]}`:null}
+ case'mail':return'📬 Открыть почтовый ящик'}return null}
+let lastP='';function prompt(f,g){focus=f;if(!ov)return;const el=ov.querySelector('.wprompt');let h='';if(g){h=`<button data-p="use" class="pri">${g.ok?'✅ Поставить сюда':'⛔ Только внутри дома'}</button><button data-p="rot">↻</button><button data-p="cancel">✕</button>`}else{const t=promptText(f);if(t)h=`<button data-p="use" class="pri">${matchMedia('(pointer:fine)').matches?'E · ':''}${esc(t)}</button>`}if(h!==lastP){el.innerHTML=h;lastP=h}}
+// ---------- actions ----------
+async function use(){if(!V)return;const g=V.ghostState();if(g){if(!g.ok)return toast('Ставить можно только внутри дома');add('furn',g.k,-1);data.items=[...(data.items||[]),{k:g.k,x:g.x,z:g.z,r:g.r}];V.stopGhost();V.setItems(data.items);await save();toast('Поставлено ✨');return}
+ const f=focus;if(!f)return;
+ if(f.kind=='food'||f.kind=='furn'||f.kind=='seed'){const x=f.kind=='food'?F(f.id):f.kind=='furn'?FU(f.id):SE(f.id);cart.push({k:f.kind,id:f.id,p:f.kind=='furn'?fprice(x):x[3],n:x[1],e:x[2]});toast(`${x[2]} в корзине · всего ${cart.length}`);hud();return}
+ if(f.kind=='pay'){if(!cart.length)return toast('Корзина пуста — возьми что-нибудь с полок');const sum=cart.reduce((a,x)=>a+x.p,0);if(data.coins<sum)return toast(`Не хватает ${sum-data.coins} 🪙 — убери что-то в 🛒 Корзине`);data.coins-=sum;for(const it of cart)add(it.k=='food'?'food':it.k=='furn'?'furn':'seeds',it.id,1);const n=cart.length;cart=[];await save();hud();toast(`Оплачено ${sum} 🪙 · ${n} товар(а) в рюкзаке 🎒`);return}
+ if(f.kind=='cafe'){const x=F(f.id);if(data.coins<x[3])return toast('Не хватает монет');data.coins-=x[3];eat(x,true);await save();return}
+ if(f.kind=='sit'){V.sit();toast('Присел(а). Двигайся, чтобы встать');return}
+ if(f.kind=='pet'){V.petJoy();return}
+ if(f.kind=='sell'){openPanel('sell');return}if(f.kind=='bank'){openPanel('bank');return}
+ if(f.kind=='mail'){if((data.mail||{})[me()]==todayK())return toast('Сегодня письмо уже было. Приходи завтра 💌');const st=((data.mail||{})[me()+'_s']||0);const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const streak=(data.mail||{})[me()]==y?st+1:1;const amt=40+Math.min(60,streak*10);data.coins+=amt;data.mail={...(data.mail||{}),[me()]:todayK(),[me()+'_s']:streak};await save();hud();toast(`💌 «Зарплата за любовь»: +${amt} 🪙 (дней подряд: ${streak})`);return}
+ if(f.kind=='bed'){const b=(data.beds||[])[f.i];if(!b){openPanel('plant',f.i);return}const S=SE(b.s);if((Date.now()-b.t)<S[4]*36e5)return toast('Ещё растёт 🌱');add('prod',S[5],S[6]);data.beds=data.beds.slice();data.beds[f.i]=null;V.setBeds(data.beds);await save();toast(`Собрано: ${S[2]} ×${S[6]} — продай в «Скупке» или съешь`);return}
+ if(f.kind=='placed'){const it=(data.items||[])[f.idx];if(!it)return;data.items=data.items.filter((_,i)=>i!=f.idx);add('furn',it.k,1);V.setItems(data.items);await save();toast('Убрано в рюкзак 🎒');return}}
+function eat(x,now){const h=hunger();setHunger(h+x[4]);V.eat(x[2]);toast(`Ням! ${x[2]} ${x[1]} · сытость +${x[4]}${x[5]>4?' · настроение ↑':''}`);hud()}
+// ---------- panels ----------
+function closePanel(){if(panel){panel.remove();panel=null}V&&V.noLock(false)}
+function openPanel(kind,arg){closePanel();if(!ov)return;V.noLock(true);panel=document.createElement('div');panel.className='wpanel';ov.appendChild(panel);let tab='food';
+ const R2=()=>{let h='';const inv=data.inv||{};
+  if(kind=='bag'){const L={food:[...Object.entries(inv.food||{}),...Object.entries(inv.prod||{}).map(([k,v])=>[k,v,1])],furn:Object.entries(inv.furn||{}),seeds:Object.entries(inv.seeds||{})};
+   h=`<h3>🎒 Рюкзак</h3><div class="wtabs">${[['food','🍎 Еда'],['furn','🛋️ Мебель'],['seeds','🌱 Семена']].map(([k,n])=>`<button data-t="${k}" class="${tab==k?'on':''}">${n}</button>`).join('')}</div><div class="wgrid">${(L[tab]||[]).map(([id,n,pr])=>{const x=tab=='furn'?FU(id):tab=='seeds'?SE(id):F(id);return x?`<button data-${tab=='food'?(pr?'eatp':'eat'):tab=='furn'?'place':'seedinfo'}="${id}"><i>${x[2]}</i>${esc(x[1])} ×${n}<small>${tab=='food'?'съесть':tab=='furn'?'поставить':'посади на грядке'}</small></button>`:''}).join('')||'<p class="msg">Пусто. Загляни в гипермаркет «Уют» через дорогу 🛒</p>'}</div>
+   ${tab=='furn'?'<p class="msg" style="margin:8px 0 0">Мебель ставится внутри дома. Смотри на мебель дома и жми действие, чтобы убрать её обратно.</p>':''}`}
+  if(kind=='cart'){const sum=cart.reduce((a,x)=>a+x.p,0);h=`<h3>🛒 Корзина · ${sum} 🪙 (у тебя ${data.coins})</h3><div class="wgrid">${cart.map((x,i)=>`<button data-rm="${i}"><i>${x.e}</i>${esc(x.n)}<small>${x.p} 🪙 · убрать</small></button>`).join('')||'<p class="msg">Пусто. Подойди к полке и нажми действие.</p>'}</div><p class="msg" style="margin:8px 0 0">Оплатить — на любой кассе в гипермаркете.</p>`}
+  if(kind=='edit'){h=`<h3>🛠️ Дом</h3><p class="msg" style="margin:0 0 8px">Мебель из рюкзака ставится через 🎒 → Мебель. Здесь — цвета.</p><b>Стены</b><div class="wgrid" style="grid-template-columns:repeat(7,1fr)">${['#fff3e6','#ffe0ea','#e6f0ff','#e8ffe6','#f3e6ff','#fff8d6','#d9d0e8'].map(c=>`<button data-w="${c}" style="background:${c};height:40px"></button>`).join('')}</div><b>Пол гостиной</b><div class="wgrid" style="grid-template-columns:repeat(7,1fr)">${['#c99a6e','#e8c9a6','#8a5a3a','#d9d9e0','#f6dfa4','#b9a3d6','#5a4a5a'].map(c=>`<button data-fl="${c}" style="background:${c};height:40px"></button>`).join('')}</div>`}
+  if(kind=='sell'){const P=Object.entries(inv.prod||{}).concat(Object.entries(inv.food||{}));const price=id=>Math.max(1,Math.round(F(id)[3]*.8));const tot=Object.entries(inv.prod||{}).reduce((a,[id,n])=>a+price(id)*n,0);h=`<h3>💰 Скупка урожая</h3><p class="msg" style="margin:0 0 8px">Покупаем всё, что выросло на огороде и в рюкзаке, по 80% цены.</p><div class="wgrid">${P.map(([id,n])=>`<button data-sell="${id}"><i>${F(id)[2]}</i>${esc(F(id)[1])} ×${n}<small>+${price(id)} 🪙 за шт</small></button>`).join('')||'<p class="msg">Нечего продать. Посади семена на огороде у дома 🌱</p>'}</div>${tot?`<div class="row" style="margin-top:10px"><button class="pri" data-sellall>Продать весь урожай · +${tot} 🪙</button></div>`:''}`}
+  if(kind=='bank'){const b=bankBal();h=`<h3>🏦 Банк «Любовь»</h3><p class="msg" style="margin:0 0 8px">Вклад растёт на <b>3% каждый день</b> сам по себе — это ваш пассивный доход (до 50 000 🪙).</p><p style="margin:0 0 10px">На вкладе: <b>${b} 🪙</b> · в кошельке: <b>${data.coins} 🪙</b></p><div class="wtabs">${[50,100,500].map(n=>`<button data-dep="${n}">+${n} на вклад</button>`).join('')}<button data-dep="all">Всё на вклад</button></div><div class="wtabs"><button data-wd="all">Снять всё</button><button data-wd="100">Снять 100</button></div><div class="wtabs"><button data-pet="1">🐾 Перевести монетки из копилки питомца</button></div>`}
+  if(kind=='plant'){const S=Object.entries(inv.seeds||{});h=`<h3>🌱 Что посадить?</h3><div class="wgrid">${S.map(([id,n])=>{const x=SE(id);return`<button data-plant="${id}"><i>${x[2]}</i>${esc(x[1])} ×${n}<small>${x[4]} ч · даст ${x[6]} шт</small></button>`}).join('')||'<p class="msg">Нет семян. Купи их в отделе «🌱 САД» в гипермаркете.</p>'}</div>`}
+  panel.innerHTML=h+`<div class="row" style="margin-top:10px"><button data-x>Закрыть</button></div>`};
+ R2();
+ panel.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.hasAttribute('data-x'))return closePanel();if(d.t){tab=d.t;R2();return}
+  if(d.eat||d.eatp){const id=d.eat||d.eatp,x=F(id);add(d.eatp?'prod':'food',id,-1);eat(x);await save();R2();return}
+  if(d.place){closePanel();V.startGhost(d.place);toast('Наведи на пол в доме и нажми «Поставить». R / ↻ — повернуть');return}
+  if(d.seedinfo){toast('Подойди к грядке на огороде слева от дома');return}
+  if(d.rm){cart.splice(+d.rm,1);hud();R2();return}
+  if(d.w){data.wall=d.w;V.setWall(d.w);await save();return}if(d.fl){data.floor=d.fl;V.setFloor(d.fl);await save();return}
+  if(d.sell){const id=d.sell,cat=(data.inv.prod||{})[id]?'prod':'food';add(cat,id,-1);data.coins+=Math.max(1,Math.round(F(id)[3]*.8));await save();hud();R2();return}
+  if(b.hasAttribute('data-sellall')){let t=0;for(const [id,n] of Object.entries(data.inv.prod||{})){t+=Math.max(1,Math.round(F(id)[3]*.8))*n}data.inv.prod={};data.coins+=t;await save();hud();R2();toast(`Продано на ${t} 🪙 💰`);return}
+  if(d.dep){const n=d.dep=='all'?data.coins:Math.min(+d.dep,data.coins);if(n<=0)return toast('В кошельке пусто');data.bank={a:bankBal()+n,t:Date.now()};data.coins-=n;await save();hud();R2();return}
+  if(d.wd){const bal=bankBal(),n=d.wd=='all'?bal:Math.min(+d.wd,bal);if(n<=0)return;data.bank={a:bal-n,t:Date.now()};data.coins+=n;await save();hud();R2();return}
+  if(d.pet){const c=ctx();let moved=0;if(c.pk&&c.db){const pr=c.db.collection('games').doc(c.pk+'_pet');moved=await c.db.runTransaction(async tx=>{const s=await tx.get(pr);const co=(s.exists&&s.data().coins)||0;if(co>0)tx.update(pr,{coins:0});return co}).catch(()=>0)}else{try{const p=JSON.parse(localStorage.getItem('va_pet'));if(p){moved=p.coins||0;p.coins=0;localStorage.setItem('va_pet',JSON.stringify(p))}}catch(x){}}data.coins+=moved;await save();hud();R2();toast(moved?`Переведено ${moved} 🪙 из копилки питомца`:'В копилке питомца пусто');return}
+  if(d.plant){add('seeds',d.plant,-1);data.beds=(data.beds||[null,null,null,null,null,null]).slice();data.beds[arg]={s:d.plant,t:Date.now()};V.setBeds(data.beds);await save();closePanel();toast(`Посажено ${SE(d.plant)[2]}! Приходи через ${SE(d.plant)[4]} ч`);return}}}
+addEventListener('hashchange',()=>{if(location.hash=='#house')draw()});setTimeout(()=>{if(location.hash=='#house')draw()},1500);
 })();
 </script>
+
 
 <style>
 #g3dbox{display:grid;gap:12px}
