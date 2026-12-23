@@ -54,7 +54,7 @@ export function mountHouse(host,o){
  const tile=(x0,x1,z0,z1,c)=>{const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),M(c));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0,(z0+z1)/2);m.receiveShadow=true;fl.add(m);return m};
  const fLiving=tile(-6,0,-4,4,o.floor||0xe8c9a6),fBed=tile(0,6,-4,0,0xd9c2e6),fKit=tile(0,6,0,4,0xf3f3f6);
  const ground=new T.Mesh(new T.CircleGeometry(30,48),M(o.night?0x2a3a2a:0x9ad67a));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;sc.add(ground);
- const WH=1.25,WT=.18,walls=[],wallMat=M(o.wall||0xfff3e6);const wall=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),m=new T.Mesh(new T.BoxGeometry(len+WT,WH,WT),wallMat);m.position.set((x0+x1)/2,WH/2,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);m.castShadow=m.receiveShadow=true;sc.add(m);walls.push([x0,z0,x1,z1]);const cap=new T.Mesh(new T.BoxGeometry(len+WT+.02,.05,WT+.04),M(0xd9a0b0));cap.position.set(m.position.x,WH+.02,m.position.z);cap.rotation.y=m.rotation.y;sc.add(cap)};
+ const WH=1.25,WT=.18,walls=[],wallMeshes=[],wallMat=M(o.wall||0xfff3e6);const wall=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),m=new T.Mesh(new T.BoxGeometry(len+WT,WH,WT),wallMat.clone());m.material.transparent=true;wallMeshes.push(m);m.position.set((x0+x1)/2,WH/2,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);m.castShadow=m.receiveShadow=true;sc.add(m);walls.push([x0,z0,x1,z1]);const cap=new T.Mesh(new T.BoxGeometry(len+WT+.02,.05,WT+.04),M(0xd9a0b0));cap.position.set(m.position.x,WH+.02,m.position.z);cap.rotation.y=m.rotation.y;sc.add(cap)};
  wall(-6,-4,6,-4);wall(-6,4,-1,4);wall(1,4,6,4);wall(-6,-4,-6,4);wall(6,-4,6,4);
  wall(0,-4,0,-2.2);wall(0,-1,0,1);wall(0,2.2,0,4);wall(0,0,1.8,0);wall(3,0,6,0);
  // windows (light panels) & photo frames on back wall
@@ -114,6 +114,8 @@ export function mountHouse(host,o){
   furn.traverse(c=>{if(c.userData.fire){c.scale&&c.isMesh&&(c.scale.y=1+Math.sin(t*14+c.id)*.15);if(c.isLight)c.intensity=2.2+Math.sin(t*9)*.6}if(c.userData.blink!==undefined)c.material.color.setHSL(((t*.2+c.userData.blink*.13)%1),.9,.6);if(c.userData.fish!==undefined){c.position.x=Math.sin(t*.8+c.userData.fish*1.7)*.38;c.rotation.y=Math.cos(t*.8+c.userData.fish*1.7)>0?0:Math.PI}if(c.userData.bob!==undefined)c.position.y=1.6+(c.userData.bob%2)*.2+Math.sin(t*1.5+c.userData.bob)*.05;if(c.userData.tv)c.material.color.setHSL((t*.05)%1,.5,.55)});
   // camera
   tgt.lerp(new T.Vector3(me.position.x,.8,me.position.z),Math.min(1,dt*6));cam.position.set(tgt.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,tgt.y+Math.sin(camPitch)*camDist,tgt.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);cam.lookAt(tgt);
+  // fade walls between camera and me
+  {const hp=new T.Vector3(me.position.x,.7,me.position.z),dir=hp.clone().sub(cam.position),dl=dir.length();ray.set(cam.position,dir.normalize());ray.far=dl;const hit=new Set(ray.intersectObjects(wallMeshes,false).map(h=>h.object));for(const m of wallMeshes){const tg=hit.has(m)?.28:1;m.material.opacity+=(tg-m.material.opacity)*Math.min(1,dt*10);m.material.depthWrite=m.material.opacity>.9}ray.far=Infinity}
   r.render(sc,cam)}
  loop();
  return{
@@ -124,6 +126,6 @@ export function mountHouse(host,o){
   rotateGhost(){if(ghost)ghost.rotation.y+=Math.PI/2;else if(sel!=null){items[sel].r=((items[sel].r||0)+Math.PI/2)%(Math.PI*2);furn.children.find(c=>c.userData.idx==sel).rotation.y=items[sel].r;o.onChange&&o.onChange(items)}},
   removeSel(){if(sel==null)return null;const it=items.splice(sel,1)[0];sel=null;setItems(items);o.onChange&&o.onChange(items);return it},
   setPartner(id,p,info){if(!p){if(others[id]){sc.remove(others[id].g);delete others[id]}return}if(!others[id]){const g=avatar(info.col||0x4aa8ff,info.hair||0x2a1a12,info.name||'💞');g.position.set(p.x,0,p.z);sc.add(g);others[id]={g,tx:p.x,tz:p.z}}others[id].tx=p.x;others[id].tz=p.z},
-  setFloorColor(c){fLiving.material.color.set(c)},setWallColor(c){wallMat.color.set(c)},
+  setFloorColor(c){fLiving.material.color.set(c)},setWallColor(c){wallMat.color.set(c);wallMeshes.forEach(m=>m.material.color.set(c))},
   meTo(x,z){me.position.set(x,0,z)},
   dispose(){live=false;ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',kd);r.dispose();el.remove()}}}
