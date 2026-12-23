@@ -1621,7 +1621,7 @@ async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;
   el.querySelector('.pgrid').onclick=e=>{const b=e.target.closest('[data-sp]');if(b)adopt(b.dataset.sp)};return}
  const p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp)||M.SPECIES[0],L=lvl(p.xp),[mood,mtxt]=moodOf(p);
  if(!el.querySelector('.pstage')||el.dataset.sp!=p.sp){el.dataset.sp=p.sp;if(view){view.dispose();view=null}
-  el.innerHTML=`<div class="pstage" id="pst"><div class="ptop"><span class="pname" id="pnm"></span><span class="plv" id="plv"></span></div><div class="pmood"><span id="pmd"></span></div></div>
+  el.innerHTML=`<div class="pstage" id="pst"><div class="ptop"><span class="pname" id="pnm"></span><span class="plv" id="ptlv"></span></div><div class="pmood"><span id="pmd"></span></div></div>
   <div class="pxp"><i id="pxp"></i></div><div class="pbars" id="pbars"></div>
   <div class="pacts" id="pacts"><button data-a="feed"><i>🍽️</i>Кормить</button><button data-a="drink"><i>💧</i>Поить</button><button data-a="play"><i>🎾</i>Играть</button><button data-a="wash"><i>🛁</i>Мыть</button><button data-a="sleep"><i>😴</i><span id="psl">Спать</span></button><button data-a="acc"><i>🎀</i>Наряды</button></div>
   <div class="pfood" id="pfood" hidden></div><div class="pfood" id="pacc" hidden></div>
@@ -1635,7 +1635,7 @@ async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;
   $('pren').onclick=async()=>{const n=await ask('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
   $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true}):true)){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
   lastLv=L}
- $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('plv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
+ $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('ptlv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
  $('pxp').style.width=Math.min(100,((p.xp||0)-lvXp(L))/(lvXp(L+1)-lvXp(L))*100)+'%';
  const B=[['h','🍖','Сытость','#ff9f43'],['t','💧','Вода','#4aa8ff'],['f','🎈','Радость','#ff5c9a'],['e','⚡','Энергия','#ffd23f'],['c','🫧','Чистота','#7ee0c3']];
  $('pbars').innerHTML=B.map(([k,e,n,col])=>{const v=Math.round(p.st[k]);return`<div class="pbar"><small><span>${e} ${n}</span><span>${v}%</span></small><div><i style="width:${v}%;background:${v<20?'#ff4d4d':col}"></i></div></div>`}).join('');
