@@ -1598,65 +1598,119 @@ body.night .pstage{background:radial-gradient(circle at 50% 35%,#4a3a6a,#2a1f44 
 .pacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pacts button{display:grid;justify-items:center;gap:2px;padding:10px 4px;font-size:13px;min-height:0}.pacts button i{font-style:normal;font-size:26px}
 .pfood{display:flex;gap:8px;flex-wrap:wrap}.pfood button{flex:1 1 70px;display:grid;justify-items:center;padding:8px 4px;min-height:0;font-size:12px}.pfood button i{font-style:normal;font-size:30px}.pfood button.fav{box-shadow:0 0 0 2px var(--hi)}
 .plog{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.pcoin{background:#ffd23f;color:#5a3a00;font-weight:800;padding:5px 10px;border-radius:12px;font-size:13px}
+.pacts{grid-template-columns:repeat(4,1fr)!important}.pacts button.glow{box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23f88}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.sitem{display:grid;gap:4px;justify-items:center;text-align:center;background:var(--sf2);border-radius:16px;padding:10px 6px}.sitem i{font-style:normal;font-size:34px}.sitem b{font-size:13px}.sitem small{color:var(--mute);font-size:11px;min-height:14px}.sitem button{min-height:0;padding:6px 8px;font-size:12px;width:100%}
+.pgame{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#ffe3ec,#f4b6c9 60%,#c97a96);touch-action:none}.pgame canvas{position:absolute;inset:0;width:100%;height:100%}.pgtop{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2;font:800 20px Manrope,sans-serif;color:#5a2038}.pgtop span{background:#fff;border-radius:14px;padding:4px 12px}
+.pgstart{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;color:#5a2038;z-index:3;background:#ffffff66}.pgstart h2{margin:0;font:800 26px Unbounded,sans-serif}
+.room-garden{background:radial-gradient(circle at 50% 30%,#e8ffe0,#b8e6a6 55%,#6fb35a)!important}.room-beach{background:linear-gradient(#8fd3ff,#d9f2ff 55%,#ffe6a8)!important}.room-winter{background:radial-gradient(circle at 50% 30%,#ffffff,#d9e9ff 55%,#9ab9e6)!important}.room-space{background:radial-gradient(circle at 50% 30%,#3a2f6a,#1a1440 60%,#0a0820)!important}.room-castle{background:radial-gradient(circle at 50% 30%,#fff1d6,#e0c49a 55%,#9a7a52)!important}
 .pxp{height:6px;border-radius:4px;background:#ffffff18;overflow:hidden}.pxp i{display:block;height:100%;background:linear-gradient(90deg,var(--hi),#ffd36b)}
 </style>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let PM=null,view=null,pet=null,unsub=null,subKey=null,foodOpen=false,accOpen=false,lastLv=0,busy=false;
+let PM=null,view=null,pet=null,unsub=null,subKey=null,foodOpen=false,lastLv=0,busy=false;
 const ctx=()=>window.__petCtx?window.__petCtx():{};
 const ask=(msg,val='')=>new Promise(res=>{const d=document.createElement('div');d.className='uidlg';d.innerHTML=`<div class="uibox"><p>${esc(msg)}</p><input maxlength="24" value="${esc(val)}" style="width:100%;margin:6px 0 12px"><div class="row"><button data-n>Отмена</button><button class="pri" data-y>Готово</button></div></div>`;document.body.appendChild(d);const i=d.querySelector('input');setTimeout(()=>i.focus(),50);const done=v=>{d.remove();res(v)};d.querySelector('[data-n]').onclick=()=>done(null);d.querySelector('[data-y]').onclick=()=>done(i.value);i.onkeydown=e=>{if(e.key=='Enter')done(i.value)}});
 const local=()=>{try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}};
-const DEC={h:6,t:8,f:5,c:3};
-function cur(p){if(!p)return null;const hrs=(Date.now()-p.at)/36e5,s={...p.st};for(const k in DEC)s[k]=Math.max(0,s[k]-DEC[k]*hrs);let sleep=p.sleep;if(sleep){s.e=Math.min(100,s.e+15*hrs);if(s.e>=100||Date.now()-sleep>8*36e5)sleep=0}else s.e=Math.max(0,s.e-4*hrs);return{...p,st:s,sleep}}
-const lvl=xp=>1+Math.floor(Math.sqrt((xp||0)/30)),lvXp=l=>30*(l-1)*(l-1);
+const DEC={h:6,t:8,f:5,c:3},today=()=>new Date().toISOString().slice(0,10);
+function cur(p){if(!p)return null;const hrs=(Date.now()-p.at)/36e5,s={...p.st};for(const k in DEC)s[k]=Math.max(0,s[k]-DEC[k]*hrs);let sleep=p.sleep;if(sleep){s.e=Math.min(100,s.e+15*hrs);if(s.e>=100||Date.now()-sleep>8*36e5)sleep=0}else s.e=Math.max(0,s.e-4*hrs);return{coins:0,inv:{},cons:{},acc:[],decor:[],room:'home',daily:{},mg:{},...p,st:s,sleep}}
+const lvl=xp=>1+Math.floor(Math.sqrt((xp||0)/30)),lvXp=l=>30*(l-1)*(l-1),grow=L=>Math.min(1,(L-1)/11);
 async function save(p){const c=ctx();p.at=Date.now();if(c.pk&&c.db){await c.db.collection('games').doc(c.pk+'_pet').set({...p,members:c.pk.split('+')})}else{try{localStorage.setItem('va_pet',JSON.stringify(p))}catch(e){}pet=p;draw()}}
 function sub(){const c=ctx(),key=(c.pk||'local')+'|'+(c.me||'');if(key===subKey)return;subKey=key;if(unsub){unsub();unsub=null}
  if(c.pk&&c.db){unsub=c.db.collection('games').doc(c.pk+'_pet').onSnapshot(d=>{pet=d.exists?d.data():null;draw()},()=>{pet=local();draw()})}else{pet=local();draw()}}
 const moodOf=s=>{if(s.sleep)return['sleep','Спит… 💤 Тсс'];const st=s.st,low=Object.entries(st).sort((a,b)=>a[1]-b[1])[0];if(low[1]<20)return[low[0]=='h'?'hungry':'sad',{h:'Очень голоден! 🍽️',t:'Хочет пить 💧',f:'Скучает, поиграй с ним 🥺',e:'Устал, уложи спать 😪',c:'Пора помыться 🛁'}[low[0]]];if(low[1]<45)return['idle',{h:'Не отказался бы поесть',t:'Хочет попить',f:'Хочет поиграть',e:'Немного устал',c:'Немного испачкался'}[low[0]]];return['happy','Всё отлично, он счастлив 💖']};
+const ageName=L=>L<3?'малыш':L<6?'подросток':L<10?'юный':'взрослый';
 async function ensure3D(){if(!PM)PM=await import('./vendor/three/pet.js');return PM}
 async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;const M=await ensure3D(),c=ctx();
  if(!pet){if(view){view.dispose();view=null}
-  el.innerHTML=`<div class="box"><h2 style="margin-top:0">🐾 Заведите питомца</h2><p class="msg">${c.pk?'Он будет общий для вас двоих: кормить, поить и играть можете оба.':'Сейчас питомец живёт только на этом устройстве. Станьте парой в профиле, чтобы он был общим.'} Выбери, кто будет жить у вас:</p><div class="pgrid">${M.SPECIES.map(s=>`<button data-sp="${s.id}"><i>${s.e}</i><b>${s.n}</b></button>`).join('')}</div></div>`;
+  el.innerHTML=`<div class="box"><h2 style="margin-top:0">🐾 Заведите питомца</h2><p class="msg">${c.pk?'Он будет общий для вас двоих: кормить, поить и играть можете оба.':'Сейчас питомец живёт только на этом устройстве. Станьте парой в профиле, чтобы он был общим.'} Он появится малышом и будет расти, пока вы о нём заботитесь. Выбери, кто будет жить у вас:</p><div class="pgrid">${M.SPECIES.map(s=>`<button data-sp="${s.id}"><i>${s.e}</i><b>${s.n}</b></button>`).join('')}</div></div>`;
   el.querySelector('.pgrid').onclick=e=>{const b=e.target.closest('[data-sp]');if(b)adopt(b.dataset.sp)};return}
- const p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp)||M.SPECIES[0],L=lvl(p.xp),[mood,mtxt]=moodOf(p);
+ const p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp)||M.SPECIES[0],L=lvl(p.xp),[mood,mtxt]=moodOf(p),me=c.me||'local',bonus=(p.daily||{})[me]!=today();
  if(!el.querySelector('.pstage')||el.dataset.sp!=p.sp){el.dataset.sp=p.sp;if(view){view.dispose();view=null}
-  el.innerHTML=`<div class="pstage" id="pst"><div class="ptop"><span class="pname" id="pnm"></span><span class="plv" id="ptlv"></span></div><div class="pmood"><span id="pmd"></span></div></div>
+  el.innerHTML=`<div class="pstage" id="pst"><div class="ptop"><span class="pname" id="pnm"></span><span style="display:flex;gap:6px"><span class="pcoin" id="pcn"></span><span class="plv" id="ptlv"></span></span></div><div class="pmood"><span id="pmd"></span></div></div>
   <div class="pxp"><i id="pxp"></i></div><div class="pbars" id="pbars"></div>
-  <div class="pacts" id="pacts"><button data-a="feed"><i>🍽️</i>Кормить</button><button data-a="drink"><i>💧</i>Поить</button><button data-a="play"><i>🎾</i>Играть</button><button data-a="wash"><i>🛁</i>Мыть</button><button data-a="sleep"><i>😴</i><span id="psl">Спать</span></button><button data-a="acc"><i>🎀</i>Наряды</button></div>
-  <div class="pfood" id="pfood" hidden></div><div class="pfood" id="pacc" hidden></div>
+  <div class="pacts" id="pacts"><button data-a="feed"><i>🍽️</i>Кормить</button><button data-a="drink"><i>💧</i>Поить</button><button data-a="play"><i>🎾</i>Играть</button><button data-a="wash"><i>🛁</i>Мыть</button><button data-a="sleep"><i>😴</i><span id="psl">Спать</span></button><button data-a="shop"><i>🛒</i>Магазин</button><button data-a="game"><i>🎮</i>Лови вкусняшки</button><button data-a="bonus" id="pbon"><i>🎁</i><span>Бонус дня</span></button></div>
+  <div class="pfood" id="pfood" hidden></div>
   <div class="box"><h2 style="margin:0 0 6px;font-size:17px">📜 Что было</h2><div class="plog" id="plog"></div></div>
   <div class="row"><button id="pren">✏️ Переименовать</button><button id="pnew">🔄 Другой питомец</button></div>
-  <p class="msg" style="text-align:center;font-size:13px">Тапни питомца, чтобы погладить. Тяни вбок, чтобы покрутить.</p>`;
+  <p class="msg" style="text-align:center;font-size:13px">Тапни питомца, чтобы погладить. Тяни вбок, чтобы покрутить. Монетки 🪙 дают за заботу, бонус дня и мини-игру.</p>`;
   try{view=M.mount($('pst'),p.sp);view.onTap(()=>act('pet'))}catch(e){$('pst').insertAdjacentHTML('beforeend',`<div style="display:grid;place-items:center;height:100%;font-size:120px">${sp.e}</div>`)}
-  $('pacts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='feed'){foodOpen=!foodOpen;accOpen=false;draw()}else if(a=='acc'){accOpen=!accOpen;foodOpen=false;draw()}else act(a)};
+  $('pacts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='feed'){foodOpen=!foodOpen;draw()}else if(a=='shop')shop();else if(a=='game')game();else act(a)};
   $('pfood').onclick=e=>{const b=e.target.closest('[data-f]');if(b)act('eat',+b.dataset.f)};
-  $('pacc').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;const k=b.dataset.ac,acc=new Set(pet.acc||[]);acc.has(k)?acc.delete(k):acc.add(k);const np={...cur(pet),acc:[...acc]};save(np)};
   $('pren').onclick=async()=>{const n=await ask('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
-  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true}):true)){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
+  $('pnew').onclick=async()=>{if(await window.uiAsk('Завести другого питомца? Уровень, монеты и покупки этого пропадут.',{yes:'Да, другого',danger:true})){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
   lastLv=L}
- $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('ptlv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
+ $('pnm').textContent=(p.name||sp.n)+' '+sp.e+' · '+ageName(L);$('ptlv').textContent='Ур. '+L;$('pcn').textContent='🪙 '+(p.coins||0);$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
+ $('pbon').classList.toggle('glow',bonus);$('pbon').querySelector('span').textContent=bonus?'Бонус дня':'Бонус ✓';
  $('pxp').style.width=Math.min(100,((p.xp||0)-lvXp(L))/(lvXp(L+1)-lvXp(L))*100)+'%';
  const B=[['h','🍖','Сытость','#ff9f43'],['t','💧','Вода','#4aa8ff'],['f','🎈','Радость','#ff5c9a'],['e','⚡','Энергия','#ffd23f'],['c','🫧','Чистота','#7ee0c3']];
  $('pbars').innerHTML=B.map(([k,e,n,col])=>{const v=Math.round(p.st[k]);return`<div class="pbar"><small><span>${e} ${n}</span><span>${v}%</span></small><div><i style="width:${v}%;background:${v<20?'#ff4d4d':col}"></i></div></div>`}).join('');
- $('pfood').hidden=!foodOpen;$('pfood').innerHTML=sp.food.map((f,i)=>`<button data-f="${i}" class="${i==0?'fav':''}"><i>${f[0]}</i>${esc(f[1])}${i==0?' ⭐':''}</button>`).join('');
- const M2=PM;$('pacc').hidden=!accOpen;$('pacc').innerHTML=M2.ACCS.map(([lv,k,e,n])=>L>=lv?`<button data-ac="${k}" class="${(p.acc||[]).includes(k)?'fav':''}"><i>${e}</i>${n}</button>`:`<button disabled style="opacity:.45"><i>🔒</i>${n} · ур.${lv}</button>`).join('');
+ const treats=M.SHOP.filter(i=>i[1]=='treat'&&(p.cons||{})[i[0]]>0);
+ $('pfood').hidden=!foodOpen;$('pfood').innerHTML=sp.food.map((f,i)=>`<button data-f="${i}" class="${i==0?'fav':''}"><i>${f[0]}</i>${esc(f[1])}${i==0?' ⭐':''}</button>`).join('')+treats.map(i=>`<button data-t="${i[0]}"><i>${i[2]}</i>${esc(i[3])} ×${p.cons[i[0]]}</button>`).join('');
+ $('pfood').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>useTreat(b.dataset.t));
  $('plog').innerHTML=(p.log||[]).slice().reverse().map(l=>`<div>${esc(l.a)} — <b>${esc(l.w)}</b> · ${ago(l.at)}</div>`).join('')||'Пока ничего. Покорми питомца!';
- if(view){view.set({mood,sleep:!!p.sleep,dirty:p.st.c<30,size:.85+Math.min(.35,(L-1)*.05),acc:p.acc||[]})}
- if(L>lastLv&&lastLv){view&&view.play('level');setTimeout(()=>window.uiAsk&&window.uiAsk(`🎉 ${p.name||sp.n} вырос до ${L} уровня!${PM.ACCS.find(a=>a[0]==L)?' Открыт новый наряд: '+PM.ACCS.find(a=>a[0]==L)[2]:''}`,{alert:true}),900)}lastLv=L}
+ const g=grow(L);$('pst').className='pstage room-'+(p.room||'home');
+ if(view){view.set({mood,sleep:!!p.sleep,dirty:p.st.c<30,size:.55+.7*g,g,acc:p.acc||[],room:p.room||'home',decor:p.decor||[]})}
+ if(L>lastLv&&lastLv){view&&view.play('level');setTimeout(()=>window.uiAsk&&window.uiAsk(`🎉 ${p.name||sp.n} вырос до ${L} уровня! +100 🪙`,{alert:true}),900)}lastLv=L}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
-async function adopt(id){const M=await ensure3D(),sp=M.SPECIES.find(s=>s.id==id);const n=await ask(`${sp.e} Как назовёте питомца?`,'');if(n===null)return;const c=ctx();
- await save({sp:id,name:(n.trim()||sp.n).slice(0,24),born:Date.now(),st:{h:80,t:80,f:80,e:90,c:100},xp:0,acc:[],sleep:0,log:[{w:c.na||'Я',a:'Завели питомца '+sp.e,at:Date.now()}]})}
-async function act(a,fi){if(busy||!pet)return;const M=PM,p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp),c=ctx(),st=p.st;let txt='',xp=0;
- if(p.sleep&&a!='sleep'&&a!='pet'){view&&view.play('talk',{mood:'sad'});return toast('Тсс, он спит 💤')}
- if(a=='eat'){if(st.h>95){view&&view.play('talk',{mood:'happy'});return toast('Он уже сыт 😋')}const f=sp.food[fi];st.h=Math.min(100,st.h+30);st.f=Math.min(100,st.f+(fi==0?12:5));xp=fi==0?7:5;txt=`Покормил(а): ${f[0]} ${f[1]}`;view&&view.play('eat',{e:f[0]});foodOpen=false;if(fi==0)setTimeout(()=>toast('Обожает это! ⭐'),1200)}
- if(a=='drink'){if(st.t>95)return toast('Не хочет пить');st.t=Math.min(100,st.t+40);xp=3;txt='Напоил(а) 💧';view&&view.play('drink')}
- if(a=='play'){if(st.e<15){view&&view.play('talk',{mood:'sad'});return toast('Слишком устал, уложи спать 😪')}st.f=Math.min(100,st.f+25);st.e=Math.max(0,st.e-10);st.h=Math.max(0,st.h-5);st.t=Math.max(0,st.t-5);st.c=Math.max(0,st.c-8);xp=8;txt='Поиграл(а) 🎾';view&&view.play('play',{e:['🎾','⚽','🧶','🪀','🥏'][Math.random()*5|0]})}
- if(a=='wash'){st.c=100;st.f=Math.min(100,st.f+3);xp=4;txt='Помыл(а) 🛁';view&&view.play('wash')}
+async function adopt(id){const M=await ensure3D(),sp=M.SPECIES.find(s=>s.id==id);const n=await ask(`${sp.e} Как назовёте малыша?`,'');if(n===null)return;const c=ctx();
+ await save({sp:id,name:(n.trim()||sp.n).slice(0,24),born:Date.now(),st:{h:80,t:80,f:80,e:90,c:100},xp:0,coins:50,inv:{},cons:{},acc:[],decor:[],room:'home',daily:{},mg:{},sleep:0,log:[{w:c.na||'Я',a:'Завели малыша '+sp.e+' (+50 🪙 на старт)',at:Date.now()}]})}
+const logAdd=(p,txt)=>{const c=ctx();p.log=[...(p.log||[]),{w:c.na||'Я',a:txt,at:Date.now()}].slice(-10)};
+async function commit(p,xp,coins,txt){const L0=lvl(p.xp);p.xp=(p.xp||0)+xp;p.coins=(p.coins||0)+coins;if(lvl(p.xp)>L0)p.coins+=100;if(txt)logAdd(p,txt+(coins?` +${coins} 🪙`:''));busy=true;try{await save(p)}catch(e){toast('Не сохранилось, проверь интернет')}busy=false;if(coins&&view)view.play('coin',{n:Math.min(8,2+coins/3|0)})}
+async function act(a,fi){if(busy||!pet)return;const M=PM,p=cur(pet),sp=M.SPECIES.find(s=>s.id==p.sp),c=ctx(),st=p.st;let txt='',xp=0,co=0;
+ if(p.sleep&&!['sleep','pet','bonus'].includes(a)){view&&view.play('talk',{mood:'sad'});return toast('Тсс, он спит 💤')}
+ if(a=='eat'){if(st.h>95){view&&view.play('talk',{mood:'happy'});return toast('Он уже сыт 😋')}const f=sp.food[fi];st.h=Math.min(100,st.h+30);st.f=Math.min(100,st.f+(fi==0?12:5));xp=fi==0?7:5;co=5;txt=`Покормил(а): ${f[0]} ${f[1]}`;view&&view.play('eat',{e:f[0]});foodOpen=false;if(fi==0)setTimeout(()=>toast('Обожает это! ⭐'),1200)}
+ if(a=='drink'){if(st.t>95)return toast('Не хочет пить');st.t=Math.min(100,st.t+40);xp=3;co=3;txt='Напоил(а) 💧';view&&view.play('drink')}
+ if(a=='play'){if(st.e<15){view&&view.play('talk',{mood:'sad'});return toast('Слишком устал, уложи спать 😪')}st.f=Math.min(100,st.f+25);st.e=Math.max(0,st.e-10);st.h=Math.max(0,st.h-5);st.t=Math.max(0,st.t-5);st.c=Math.max(0,st.c-8);xp=8;co=8;txt='Поиграл(а)';const toys=['🎾',...M.SHOP.filter(i=>i[1]=='toy'&&(p.inv||{})[i[0]]).map(i=>i[6])];view&&view.play('play',{e:toys[Math.random()*toys.length|0]})}
+ if(a=='wash'){if(st.c>90)return toast('Он и так чистый ✨');st.c=100;st.f=Math.min(100,st.f+3);xp=4;co=5;txt='Помыл(а) 🛁';view&&view.play('wash')}
  if(a=='sleep'){if(p.sleep){p.sleep=0;txt='Разбудил(а) ☀️';view&&view.play('jump')}else{if(st.e>85)return toast('Ещё не хочет спать');p.sleep=Date.now();txt='Уложил(а) спать 😴'}xp=2}
- if(a=='pet'){st.f=Math.min(100,st.f+3);view&&view.play('pet');const now=Date.now();if(now-(window.__lastPet||0)<20000){return}window.__lastPet=now;xp=1;txt='Погладил(а) 💕'}
- p.xp=(p.xp||0)+xp;p.log=[...(p.log||[]),{w:c.na||'Я',a:txt,at:Date.now()}].slice(-8);busy=true;try{await save(p)}catch(e){toast('Не сохранилось, проверь интернет')}busy=false}
+ if(a=='pet'){st.f=Math.min(100,st.f+3);view&&view.play('pet');const now=Date.now();if(now-(window.__lastPet||0)<20000)return;window.__lastPet=now;xp=1;co=1;txt='Погладил(а) 💕'}
+ if(a=='bonus'){const me=c.me||'local';if((p.daily||{})[me]==today())return toast('Бонус уже получен, приходи завтра 🎁');p.daily={...(p.daily||{}),[me]:today()};co=50;txt='Забрал(а) бонус дня 🎁';view&&view.play('jump')}
+ st.h=Math.min(100,st.h);await commit(p,xp,co,txt)}
+async function useTreat(id){const M=PM,p=cur(pet),it=M.SHOP.find(i=>i[0]==id);if(!it||!(p.cons[id]>0))return;const ef=it[6];p.cons={...p.cons,[id]:p.cons[id]-1};for(const k of['h','t','f','e'])if(ef[k])p.st[k]=Math.min(100,p.st[k]+ef[k]);if(ef.c)p.st.c=100;view&&view.play(ef.c?'wash':'eat',{e:it[2]});foodOpen=false;await commit(p,ef.xp||3,0,`Угостил(а): ${it[2]} ${it[3]}`)}
 function toast(t){const e=$('pmd');if(e){e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>draw(),2200)}}
+// ---------- shop ----------
+function shop(tab='wear'){const M=PM,p=cur(pet),L=lvl(p.xp);const o=document.createElement('div');o.className='uidlg pshop';
+ const CAT=[['wear','👒 Наряды'],['treat','🍰 Вкусняшки'],['toy','🧸 Игрушки'],['room','🏠 Комнаты'],['decor','🪴 Декор'],['mine','🎒 Моё']];
+ const render=()=>{const p=cur(pet);const items=tab=='mine'?M.SHOP.filter(i=>(p.inv||{})[i[0]]||(p.cons||{})[i[0]]>0):M.SHOP.filter(i=>i[1]==tab);
+  o.innerHTML=`<div class="uibox" style="max-width:560px;width:94vw;max-height:86vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🛒 Магазин</h2><b>🪙 ${p.coins||0}</b></div><div class="chips" style="margin:10px 0">${CAT.map(([k,n])=>`<button data-c="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</div>
+  ${tab=='room'||tab=='mine'?`<p class="msg" style="margin:0 0 8px">${tab=='room'?'Комната меняет фон и землю под питомцем.':'Здесь всё купленное: надевай, ставь, угощай.'}</p>`:''}
+  <div class="sgrid">${tab=='room'?`<div class="sitem"><i>🏠</i><b>Домик</b><small>стандартная</small><button data-room="home" class="${(p.room||'home')=='home'?'pri':''}">${(p.room||'home')=='home'?'Выбрана':'Выбрать'}</button></div>`:''}${items.map(i=>{const [id,cat,e,n,price,minL,x]=i,own=(p.inv||{})[id],cnt=(p.cons||{})[id]||0,lock=L<minL;let btn;
+   if(cat=='treat')btn=`<button data-buy="${id}" ${lock?'disabled':''}>${lock?'🔒 ур.'+minL:price+' 🪙'}</button>${cnt?`<button data-use="${id}" class="pri">Угостить ×${cnt}</button>`:''}`;
+   else if(!own)btn=`<button data-buy="${id}" ${lock?'disabled':''}>${lock?'🔒 ур.'+minL:price+' 🪙'}</button>`;
+   else if(cat=='wear'){const on=(p.acc||[]).includes(id);btn=`<button data-wear="${id}" class="${on?'pri':''}">${on?'Снять':'Надеть'}</button>`}
+   else if(cat=='room'){const on=p.room==x;btn=`<button data-room="${x}" class="${on?'pri':''}">${on?'Выбрана':'Выбрать'}</button>`}
+   else if(cat=='decor'){const on=(p.decor||[]).includes(x);btn=`<button data-decor="${x}" class="${on?'pri':''}">${on?'Убрать':'Поставить'}</button>`}
+   else btn=`<button disabled>Куплено ✓</button>`;
+   const desc=cat=='treat'?Object.entries(x).map(([k,v])=>({h:'🍖',t:'💧',f:'🎈',e:'⚡',c:'🫧',xp:'⭐'}[k]+'+'+(k=='c'?'100%':v))).join(' '):cat=='toy'?'для игр':cat=='wear'?{head:'на голову',face:'на мордочку',neck:'на шею'}[x]:'';
+   return`<div class="sitem"><i>${e}</i><b>${esc(n)}</b><small>${desc}</small>${btn}</div>`}).join('')||'<p class="msg">Пока пусто. Купи что-нибудь!</p>'}</div>
+  <div class="row" style="margin-top:12px"><button data-x class="pri">Готово</button></div></div>`};
+ render();document.body.appendChild(o);
+ o.onclick=async e=>{const b=e.target.closest('button');if(!b){if(e.target===o)o.remove();return}if(b.hasAttribute('data-x')){o.remove();return}if(b.dataset.c){tab=b.dataset.c;render();return}
+  const p=cur(pet);
+  if(b.dataset.buy){const it=M.SHOP.find(i=>i[0]==b.dataset.buy);if((p.coins||0)<it[4]){b.textContent='Не хватает 🪙';setTimeout(render,1200);return}p.coins-=it[4];if(it[1]=='treat')p.cons={...p.cons,[it[0]]:((p.cons||{})[it[0]]||0)+1};else{p.inv={...p.inv,[it[0]]:true};if(it[1]=='wear'){p.acc=(p.acc||[]).filter(a=>{const s2=M.SHOP.find(i=>i[0]==a);return!s2||s2[6]!=it[6]});p.acc.push(it[0])}if(it[1]=='room')p.room=it[6];if(it[1]=='decor')p.decor=[...(p.decor||[]),it[6]]}logAdd(p,`Купил(а): ${it[2]} ${it[3]} −${it[4]} 🪙`);await save(p);view&&view.play('jump');render();return}
+  if(b.dataset.use){o.remove();useTreat(b.dataset.use);return}
+  if(b.dataset.wear){const id=b.dataset.wear,it=M.SHOP.find(i=>i[0]==id);let acc=(p.acc||[]).slice();if(acc.includes(id))acc=acc.filter(a=>a!=id);else{acc=acc.filter(a=>{const s2=M.SHOP.find(i=>i[0]==a);return!s2||s2[6]!=it[6]});acc.push(id)}p.acc=acc;await save(p);render();return}
+  if(b.dataset.room){p.room=b.dataset.room;await save(p);render();return}
+  if(b.dataset.decor){const d=b.dataset.decor;p.decor=(p.decor||[]).includes(d)?p.decor.filter(x=>x!=d):[...(p.decor||[]),d];await save(p);render();return}}}
+// ---------- mini game ----------
+function game(){const M=PM,p=cur(pet),c=ctx(),me=c.me||'local',sp=M.SPECIES.find(s=>s.id==p.sp),mg=(p.mg||{})[me]||{};const played=mg.d==today()?mg.n:0;
+ if(played>=5)return toast('На сегодня игры кончились, приходи завтра 🎮');
+ const o=document.createElement('div');o.className='pgame';o.innerHTML=`<canvas></canvas><div class="pgtop"><b id="pgsc">🪙 0</b><span id="pgt">30</span><button class="x3" style="position:static">✕</button></div><div class="pgstart"><h2>${sp.e} Лови вкусняшки!</h2><p>Тапай по еде, пока она не упала. 🧅 и 💣 не трогай!<br>Осталось игр сегодня: ${5-played}</p><button class="pri">Начать</button></div>`;document.body.appendChild(o);
+ const cv=o.querySelector('canvas'),g=cv.getContext('2d');let W,H,items=[],score=0,left=30,run=false,live=true,last=0,spawn=0;
+ const rs=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
+ const close=()=>{live=false;removeEventListener('resize',rs);o.remove()};o.querySelector('.x3').onclick=close;
+ const foods=sp.food.map(f=>f[0]);
+ o.querySelector('.pgstart button').onclick=()=>{o.querySelector('.pgstart').remove();run=true;last=performance.now()};
+ cv.onpointerdown=e=>{if(!run)return;for(let i=items.length-1;i>=0;i--){const it=items[i];if(Math.hypot(it.x-e.clientX,it.y-e.clientY)<it.s*.7){items.splice(i,1);if(it.bad){score=Math.max(0,score-5);burst(it.x,it.y,'💥')}else{score+=it.gold?5:1;burst(it.x,it.y,it.gold?'🌟':'✨');PM.voice('pop')}$('pgsc').textContent='🪙 '+score;break}}};
+ const fx=[];const burst=(x,y,e)=>fx.push({x,y,e,t:0});
+ const loop=t=>{if(!live)return;requestAnimationFrame(loop);g.clearRect(0,0,W,H);if(run){const dt=Math.min(.05,(t-last)/1000);last=t;left-=dt;$('pgt').textContent=Math.ceil(left);spawn-=dt;if(spawn<0){spawn=Math.max(.28,.7-((30-left)/30)*.4);const r=Math.random();items.push({x:40+Math.random()*(W-80),y:-40,v:140+Math.random()*120+(30-left)*6,s:54,e:r<.12?'🧅':r<.18?'💣':r<.25?'⭐':foods[Math.random()*4|0],bad:r<.18,gold:r>=.18&&r<.25,rot:Math.random()*6})}
+   for(const it of items){it.y+=it.v*dt;it.rot+=dt}items=items.filter(it=>it.y<H+60);if(left<=0){run=false;finish()}}
+  g.textAlign='center';g.textBaseline='middle';for(const it of items){g.save();g.translate(it.x,it.y);g.rotate(Math.sin(it.rot)*.3);g.font=`${it.s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;g.fillText(it.e,0,0);g.restore()}
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=.03;g.globalAlpha=1-f.t;g.font=`${40+f.t*40}px sans-serif`;g.fillText(f.e,f.x,f.y-f.t*40);g.globalAlpha=1;if(f.t>=1)fx.splice(i,1)}};requestAnimationFrame(loop);
+ async function finish(){const coins=Math.min(60,score);const box=document.createElement('div');box.className='pgstart';box.innerHTML=`<h2>Время вышло! ⏰</h2><p>Поймано на <b>${coins} 🪙</b>${score>60?' (максимум 60 за игру)':''}</p><button class="pri">Забрать</button>`;o.appendChild(box);
+  box.querySelector('button').onclick=async()=>{close();const p2=cur(pet);p2.mg={...(p2.mg||{}),[me]:{d:today(),n:played+1}};p2.st.f=Math.min(100,p2.st.f+10);await commit(p2,4,coins,'Сыграл(а) в «Лови вкусняшки»')}}}
 addEventListener('hashchange',()=>{if(location.hash=='#pet'){sub();draw()}else if(view){view.dispose();view=null;const el=$('petbox');if(el){el.innerHTML='';el.dataset.sp=''}}});
 setInterval(()=>{if(location.hash=='#pet'){sub();draw()}},30000);setTimeout(()=>{if(location.hash=='#pet'){sub();draw()}},1500);
 })();
