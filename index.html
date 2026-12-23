@@ -238,6 +238,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="contact"><div class="box"><h2 style="margin:0">✉️ Связь</h2><p class="msg">Напиши отзыв, идею или сообщи об ошибке — сообщение придёт владельцу сайта.</p><div class="dd" id="fkind"><button type="button" class="ddb"><span>Род сообщения</span><i>▾</i></button><div class="ddl" hidden></div></div><textarea id="ftext" rows="6" maxlength="2000" placeholder="Сообщение (минимум 20 символов)"></textarea><small id="fcnt" style="text-align:right;color:var(--mute)">0 / 20</small><button class="pri" id="fsend">Отправить</button><p class="msg" id="fmsg"></p></div></section>
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
+<section id="tales"><div id="talebox"></div></section>
 <section id="pet"><div id="petbox"></div></section>
 <section id="widget"><div id="wgbox"></div></section>
 <section id="download">
@@ -268,8 +269,8 @@ if(TD){new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')trNode
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['pet','Наш питомец','кормить, поить, играть'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
-const NAV=[['',['account','games']],['Для пары',['chat','pair','pet','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes']],['Ещё',['contact','download','owner']]];
+const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['pet','Наш питомец','кормить, поить, играть'],['tales','Сказки на ночь','добрые сказки перед сном'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
+const NAV=[['',['account','games']],['Для пары',['chat','pair','pet','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes','tales']],['Ещё',['contact','download','owner']]];
 const GT=id=>G.find(g=>g[0]==id);
 $('links').innerHTML=NAV.map(([h,ids])=>(h?`<p class="nh">${h}</p>`:'')+ids.map(id=>{const g=GT(id);return `<a href="#${id}" data-g="${id}">${g[1]}<small>${g[2]}</small></a>`}).join('')).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const GAMEIDS=['cards','truth','who','never','coupons','play','mini'];
@@ -1737,9 +1738,9 @@ main{padding-bottom:110px!important}
 </style>
 <script>
 (()=>{
-const IC={account:'👤',contact:'✉️',chat:'💬',games:'🎮',cards:'🃏',truth:'🔥',who:'👉',never:'🙊',coupons:'🎲',play:'⚡',mini:'🕹️',pair:'💞',calendar:'📅',album:'📸',capsule:'⏳',bucket:'🏆',promises:'🤞',date:'💑',movies:'🎬',recipes:'🍝',download:'📲',owner:'👑',widget:'📱',pet:'🐾'};
+const IC={account:'👤',contact:'✉️',chat:'💬',games:'🎮',cards:'🃏',truth:'🔥',who:'👉',never:'🙊',coupons:'🎲',play:'⚡',mini:'🕹️',pair:'💞',calendar:'📅',album:'📸',capsule:'⏳',bucket:'🏆',promises:'🤞',date:'💑',movies:'🎬',recipes:'🍝',download:'📲',owner:'👑',widget:'📱',pet:'🐾',tales:'🌙'};
 const MAIN=[['games','🏠','Главная'],['chat','💬','Чат'],['pet','🐾','Питомец'],['pair','💞','Пара']];
-const GROUPS=[['Для пары',['calendar','album','capsule','bucket','promises','widget']],['Досуг',['date','movies','recipes']],['Игры',['cards','truth','who','never','coupons','play','mini']],['Ещё',['account','contact','download','owner']]];
+const GROUPS=[['Для пары',['calendar','album','capsule','bucket','promises','widget']],['Досуг',['tales','date','movies','recipes']],['Игры',['cards','truth','who','never','coupons','play','mini']],['Ещё',['account','contact','download','owner']]];
 const bar=document.createElement('div');bar.id='tabbar';bar.setAttribute('role','navigation');
 bar.innerHTML='<div class="tb">'+MAIN.map(([id,e,n])=>`<a href="#${id}" data-t="${id}"><i>${e}</i>${n}</a>`).join('')+'<button data-more><i>⋯</i>Ещё</button></div>';
 document.body.appendChild(bar);
@@ -1835,6 +1836,67 @@ async function backup(){const c=window.__chatX&&window.__chatX(),P=window.__petC
  const day=new Date().toISOString().slice(0,10);dl(`LoverQuest-копия-${day}.json`,JSON.stringify(out,null,1),'application/json');if(txt)setTimeout(()=>dl(`LoverQuest-переписка-${day}.txt`,txt,'text/plain'),600);
  try{localStorage.setItem('va_bk',String(Date.now()))}catch(e){}bmsg();bm.textContent+=` · Скачано: ${Array.isArray(out.chat)?out.chat.length+' сообщений, ':''}${Array.isArray(out.photos)?out.photos.length+' фото':''}`}
 const bg=$('backupgo');if(bg)bg.onclick=backup;
+})();
+</script>
+
+<style>
+#talebox{display:grid;gap:14px}
+.tday{position:relative;overflow:hidden;border-radius:26px;padding:20px;background:radial-gradient(circle at 80% 20%,#3a2f6a,#1a1440 60%,#0e0a26);color:#fff;cursor:pointer;box-shadow:0 14px 34px var(--sh)}
+.tday small{opacity:.75;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:12px}.tday h2{margin:6px 0;font-size:22px;color:#fff}.tday p{margin:0;opacity:.8;font-size:14px}.tday i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:64px;opacity:.9}
+.tday::before{content:'✦ · ✧ · ✦';position:absolute;right:20px;top:14px;opacity:.5;letter-spacing:6px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.titem{display:grid;gap:6px;text-align:left;padding:14px;border-radius:20px;background:var(--sf);box-shadow:0 8px 20px var(--sh);min-height:0;position:relative}
+.titem i{font-style:normal;font-size:34px}.titem b{font-size:15px;line-height:1.25}.titem small{color:var(--mute);font-size:12px}.titem .tf{position:absolute;right:10px;top:10px;font-size:15px}.titem.rd{opacity:.65}
+.trd{position:fixed;inset:0;z-index:100;background:#0b0818;color:#f3ecff;overflow:auto;animation:fade3 .3s}
+.trd::before{content:'';position:fixed;inset:0;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 20%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff5,transparent),radial-gradient(1px 1px at 85% 60%,#fff7,transparent),radial-gradient(1px 1px at 10% 85%,#fff5,transparent),radial-gradient(circle at 50% -20%,#2a2258,transparent 60%);pointer-events:none}
+.trbar{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:10px 12px;background:#0b0818e6;backdrop-filter:blur(8px)}
+.trbar button{min-height:0;padding:8px 12px;background:#ffffff14;color:#fff;border-radius:12px;font-size:14px}.trbar button.on{background:var(--hi)}.trbar .sp{flex:1}
+.trprog{position:sticky;top:52px;height:3px;background:#ffffff10;z-index:2}.trprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hi),#ffd36b)}
+.trin{position:relative;max-width:640px;margin:0 auto;padding:20px 22px 120px}
+.trin .te2{font-size:80px;text-align:center;margin:10px 0}.trin h1{font:800 26px/1.2 Unbounded,sans-serif;text-align:center;margin:0 0 6px;color:#fff}.trin .tm{text-align:center;opacity:.6;font-size:14px;margin-bottom:24px}
+.trin p{font-size:var(--tfs,19px);line-height:1.75;margin:0 0 1em;color:#e9e2ff}.trin p.speak{background:#ffffff12;border-radius:10px;box-shadow:0 0 0 6px #ffffff12}
+.trend{text-align:center;margin-top:30px;font-size:30px;opacity:.8}
+.tsleep{position:fixed;inset:0;z-index:101;background:#000;display:grid;place-items:center;color:#6a5a8a;font-size:15px;animation:fade3 2s}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ST=null,cat='all';const CATS=[['all','Все'],['fav','❤️ Избранное'],['calm','😴 Убаюкивающие'],['love','💞 Романтичные'],['magic','✨ Волшебные'],['animals','🐾 Про зверят'],['funny','😄 Смешные'],['classic','📜 Классика']];
+const CN={calm:'Убаюкивающая',love:'Романтичная',magic:'Волшебная',animals:'Про зверят',funny:'Смешная',classic:'Классика'};
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},lw=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=()=>ST?Promise.resolve(ST):fetch('vendor/stories.json').then(r=>r.json()).then(d=>ST=d);
+const dayIdx=()=>{const d=new Date(),n=d.getFullYear()*372+d.getMonth()*31+d.getDate();return(n*7919)%ST.length};
+async function draw(){const el=$('talebox');if(!el||location.hash!='#tales')return;await load();const fav=ls('va_tfav',[]),rd=ls('va_tread',[]),td=ST[dayIdx()];
+ const L=ST.filter(s=>cat=='all'||(cat=='fav'?fav.includes(s.id):s.c==cat));
+ el.innerHTML=`<div class="tday" data-id="${td.id}"><small>🌙 Сказка на сегодня</small><h2>${esc(td.t)}</h2><p>${CN[td.c]} · ${td.m} мин · нажми, чтобы читать</p><i>${td.e}</i></div>
+ <div class="chips">${CATS.map(([k,n])=>`<button data-c="${k}" class="${k==cat?'on':''}">${n}</button>`).join('')}</div>
+ <p class="msg" style="margin:0">${ST.length} сказок · прочитано ${rd.length}. Нажми 🔊 в сказке — её прочитают вслух, можно поставить таймер сна.</p>
+ <div class="tlist">${L.map(s=>`<button class="titem ${rd.includes(s.id)?'rd':''}" data-id="${s.id}">${fav.includes(s.id)?'<span class="tf">❤️</span>':''}<i>${s.e}</i><b>${esc(s.t)}</b><small>${CN[s.c]} · ${s.m} мин${rd.includes(s.id)?' · ✓':''}</small></button>`).join('')||'<p class="msg">Тут пока пусто. Нажми ❤️ в сказке, чтобы добавить её в избранное.</p>'}</div>`;
+ el.onclick=e=>{const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;draw();return}const t=e.target.closest('[data-id]');if(t)read(+t.dataset.id)}}
+let speaking=false,sleepT=null;
+function stopSpeak(){speaking=false;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.trin p.speak').forEach(p=>p.classList.remove('speak'));const b=document.querySelector('[data-tts]');if(b){b.classList.remove('on');b.textContent='🔊 Вслух'}}
+function read(id){const s=ST.find(x=>x.id==id);if(!s)return;stopSpeak();const fav=ls('va_tfav',[]);let fs=ls('va_tfs',19);
+ const o=document.createElement('div');o.className='trd';o.style.setProperty('--tfs',fs+'px');
+ o.innerHTML=`<div class="trbar"><button data-x>←</button><span class="sp"></span><button data-tts>🔊 Вслух</button><button data-tmr>⏲️</button><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-fav class="${fav.includes(id)?'on':''}">❤️</button></div><div class="trprog"><i></i></div>
+ <div class="trin"><div class="te2">${s.e}</div><h1>${esc(s.t)}</h1><div class="tm">${CN[s.c]} · ${s.m} мин</div>${s.x.split(/\n\n+/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}<div class="trend">🌙 ✨ 💤</div><p style="text-align:center;opacity:.6;font-size:15px">Сладких снов</p></div>`;
+ document.body.appendChild(o);document.body.classList.add('lock');
+ const close=()=>{stopSpeak();clearTimeout(sleepT);o.remove();document.body.classList.remove('lock');draw()};
+ const prog=o.querySelector('.trprog i');o.onscroll=()=>{const k=o.scrollTop/(o.scrollHeight-o.clientHeight||1);prog.style.width=Math.min(100,k*100)+'%';if(k>.92){const rd=ls('va_tread',[]);if(!rd.includes(id)){rd.push(id);lw('va_tread',rd)}}};
+ o.querySelector('.trbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-x'))return close();
+  if(b.dataset.fs){fs=Math.max(15,Math.min(28,fs+ +b.dataset.fs*2));lw('va_tfs',fs);o.style.setProperty('--tfs',fs+'px')}
+  if(b.hasAttribute('data-fav')){let f=ls('va_tfav',[]);f=f.includes(id)?f.filter(x=>x!=id):[...f,id];lw('va_tfav',f);b.classList.toggle('on',f.includes(id))}
+  if(b.hasAttribute('data-tts')){if(speaking)return stopSpeak();speak(o,b)}
+  if(b.hasAttribute('data-tmr')){const opts=[0,10,20,30,60],cur=b.dataset.m?+b.dataset.m:0,nx=opts[(opts.indexOf(cur)+1)%opts.length];b.dataset.m=nx;b.textContent=nx?'⏲️ '+nx+' мин':'⏲️';b.classList.toggle('on',!!nx);clearTimeout(sleepT);if(nx)sleepT=setTimeout(()=>{stopSpeak();const d=document.createElement('div');d.className='tsleep';d.textContent='💤 Сладких снов. Нажми, чтобы вернуться';d.onclick=()=>d.remove();document.body.appendChild(d)},nx*60e3)}};
+ addEventListener('keydown',function k(e){if(!document.body.contains(o))return removeEventListener('keydown',k);if(e.key=='Escape')close()})}
+function speak(o,btn){if(!window.speechSynthesis){btn.textContent='Нет голоса на этом устройстве';return}
+ const ps=[...o.querySelectorAll('.trin p')].filter(p=>p.textContent.trim().length>1);const vs=speechSynthesis.getVoices(),v=vs.find(x=>/ru/i.test(x.lang)&&/female|milena|irina|svetlana|google/i.test(x.name))||vs.find(x=>/ru/i.test(x.lang));
+ if(!v&&vs.length){btn.textContent='Нет русского голоса';return}
+ speaking=true;btn.classList.add('on');btn.textContent='⏸ Стоп';let i=0;
+ const next=()=>{if(!speaking||!document.body.contains(o))return;document.querySelectorAll('.trin p.speak').forEach(p=>p.classList.remove('speak'));if(i>=ps.length){stopSpeak();return}const p=ps[i++];p.classList.add('speak');p.scrollIntoView({behavior:'smooth',block:'center'});
+  const u=new SpeechSynthesisUtterance(p.textContent.replace(/—/g,',  '));u.lang='ru-RU';if(v)u.voice=v;u.rate=.88;u.pitch=1.02;u.onend=()=>setTimeout(next,450);u.onerror=()=>stopSpeak();speechSynthesis.speak(u)};next()}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+addEventListener('hashchange',draw);setTimeout(draw,800);
 })();
 </script>
 
