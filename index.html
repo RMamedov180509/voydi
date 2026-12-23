@@ -1719,16 +1719,16 @@ setInterval(()=>{if(location.hash=='#pet'){sub();draw()}},30000);setTimeout(()=>
 <style>
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
 #tabbar .tb{display:flex;width:100%;max-width:560px;justify-content:space-around}
-#tabbar a,#tabbar button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;background:none;border:0;color:var(--mute);text-decoration:none;font:700 11px Manrope,sans-serif;min-height:0;cursor:pointer;transition:color .2s,background .2s}
+#tabbar a,#tabbar button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;background:none!important;box-shadow:none!important;border:0;color:var(--mute);text-decoration:none;font:700 11px Manrope,sans-serif;min-height:0;cursor:pointer;transition:color .2s,background .2s}
 #tabbar i{font-style:normal;font-size:23px;line-height:1;transition:transform .2s}
-#tabbar .on{color:var(--ink);background:#ffffff10}#tabbar .on i{transform:translateY(-2px) scale(1.12)}
+#tabbar .lqon{color:var(--ink);background:#ffffff14!important}#tabbar .lqon i{transform:translateY(-2px) scale(1.12)}
 main{padding-bottom:110px!important}
 #burg{display:none!important}body.arting #tabbar{display:none}
 #moresheet{position:fixed;inset:0;z-index:30;background:#0008;opacity:0;pointer-events:none;transition:opacity .25s}
 #moresheet.open{opacity:1;pointer-events:auto}
 #moresheet .ms{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--sf);border-radius:26px 26px 0 0;padding:10px 16px calc(90px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px #0006}
 #moresheet.open .ms{transform:none}
-#moresheet .lqgrab{width:44px;height:5px;border-radius:3px;background:#ffffff30;margin:2px auto 12px}
+#moresheet .lqgrab{width:44px!important;height:5px!important;border-radius:3px;background:#ffffff30!important;margin:2px auto 12px;padding:0!important;border:0!important;box-shadow:none!important}
 #moresheet .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto;padding:0;background:none;border:0;box-shadow:none;width:100%}
 #moresheet .mgrid a{display:grid;background:none;box-shadow:none;border:0;justify-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--ink);font:700 12px/1.2 Manrope,sans-serif;padding:10px 2px;border-radius:18px}
 #moresheet .mgrid a:active,#moresheet .mgrid a.cur{background:var(--sf2)}
@@ -1747,12 +1747,12 @@ const sh=document.createElement('div');sh.id='moresheet';document.body.appendChi
 const name=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return a?a.childNodes[0].textContent.trim():({widget:'Виджет',pet:'Питомец'}[id]||id)};
 const visible=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return!a||a.style.display!='none'};
 const build=()=>{const cur=location.hash.slice(1)||'games';sh.innerHTML='<div class="ms"><div class="lqgrab"></div>'+GROUPS.map(([h,ids])=>{const L=ids.filter(visible);return L.length?`<div class="lqh">${h}</div><div class="mgrid">${L.map(id=>`<a href="#${id}" class="${id==cur?'cur':''}"><i>${IC[id]||'•'}</i>${name(id)}</a>`).join('')}</div>`:''}).join('')+'</div>'};
-const open=o=>{if(o)build();sh.classList.toggle('open',o);bar.querySelector('[data-more]').classList.toggle('on',o||!MAIN.some(m=>m[0]==(location.hash.slice(1)||'games'))&&!o&&false)};
+const open=o=>{if(o)build();sh.classList.toggle('open',o);bar.querySelector('[data-more]').classList.toggle('lqon',o||!MAIN.some(m=>m[0]==(location.hash.slice(1)||'games'))&&!o&&false)};
 bar.querySelector('[data-more]').onclick=()=>open(!sh.classList.contains('open'));
 sh.onclick=e=>{if(e.target===sh||e.target.closest('.mgrid a'))open(false)};
 let sy=null;sh.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});sh.addEventListener('touchend',e=>{if(sy!=null&&e.changedTouches[0].clientY-sy>70&&sh.querySelector('.ms').scrollTop<=0)open(false);sy=null},{passive:true});
 const GAMES=['cards','truth','who','never','coupons','play','mini'];
-const mark=()=>{const cur=location.hash.slice(1)||'games';const main=MAIN.find(m=>m[0]==cur||(m[0]=='games'&&GAMES.includes(cur)));bar.querySelectorAll('[data-t]').forEach(a=>a.classList.toggle('on',main&&a.dataset.t==main[0]));bar.querySelector('[data-more]').classList.toggle('on',!main)};
+const mark=()=>{const cur=location.hash.slice(1)||'games';const main=MAIN.find(m=>m[0]==cur||(m[0]=='games'&&GAMES.includes(cur)));bar.querySelectorAll('[data-t]').forEach(a=>a.classList.toggle('lqon',main&&a.dataset.t==main[0]));bar.querySelector('[data-more]').classList.toggle('lqon',!main)};
 addEventListener('hashchange',()=>{mark();open(false)});mark();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&sh.classList.contains('open'))open(false)});
 })();
