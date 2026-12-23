@@ -1778,12 +1778,12 @@ html[data-mode=light] .top{background:color-mix(in srgb,var(--bg) 85%,transparen
 html[data-mode=light] main .chips button{background:#0000000a;border-color:#0000001a}
 #modechips button.on{background:var(--hi);color:#fff}
 /* 6: tour */
-.tour{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#0a0408d9;backdrop-filter:blur(8px);animation:fade3 .3s}
-.tcard{width:min(420px,92vw);background:var(--sf);border-radius:28px;padding:26px 22px 18px;text-align:center;box-shadow:0 20px 60px #000a;color:var(--ink)}
-.tcard .te{font-size:72px;line-height:1;margin-bottom:10px;animation:tbounce 1.6s ease-in-out infinite}@keyframes tbounce{50%{transform:translateY(-8px) rotate(-4deg)}}
-.tcard h2{margin:0 0 8px;font-size:22px}.tcard p{margin:0 0 16px;color:var(--mute);line-height:1.5}
-.tdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}.tdots i{width:8px;height:8px;border-radius:4px;background:#ffffff30;transition:width .3s}.tdots i.on{width:22px;background:var(--hi)}
-.trow{display:flex;gap:8px}.trow button{flex:1}.tskip{background:none!important;color:var(--mute);min-height:0;margin-top:8px;font-size:14px}
+.lqtour{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#0a0408d9;backdrop-filter:blur(8px);animation:fade3 .3s}
+.lqtcard{width:min(420px,92vw);background:var(--sf);border-radius:28px;padding:26px 22px 18px;text-align:center;box-shadow:0 20px 60px #000a;color:var(--ink)}
+.lqtcard .lqte{font-size:72px;line-height:1;margin-bottom:10px;animation:tbounce 1.6s ease-in-out infinite}@keyframes tbounce{50%{transform:translateY(-8px) rotate(-4deg)}}
+.lqtcard h2{margin:0 0 8px;font-size:22px}.lqtcard p{margin:0 0 16px;color:var(--mute);line-height:1.5}
+.lqtdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}.lqtdots i{width:8px;height:8px;border-radius:4px;background:#ffffff30;transition:width .3s}.lqtdots i.on{width:22px;background:var(--hi)}
+.lqtrow{display:flex;gap:8px}.lqtrow button{flex:1}.lqtskip{background:none!important;color:var(--mute);min-height:0;margin-top:8px;font-size:14px}
 </style>
 <div id="offbar">📴 Нет интернета — показываю сохранённое, отправлю, когда появится связь</div>
 <script>
@@ -1809,9 +1809,9 @@ const STEPS=[['💞','Добро пожаловать в LoverQuest!','Это в
  ['🐾','Ваш питомец','Выберите малыша из 26 животных. Кормите, играйте, копите монетки и покупайте ему наряды — он будет расти вместе с вами.'],
  ['🎮','Игры и свидания','Карточки с вопросами, правда или действие, онлайн-игры, идеи свиданий, фильмы и рецепты до 40 €.'],
  ['✨','Готово!','Экскурсию можно пройти снова в Профиле. Приятного времени вдвоём 💖']];
-function tour(){if(document.querySelector('.tour'))return;let i=0;const o=document.createElement('div');o.className='tour';document.body.appendChild(o);
+function tour(){if(document.querySelector('.lqtour'))return;let i=0;const o=document.createElement('div');o.className='lqtour';document.body.appendChild(o);
  const done=()=>{try{localStorage.setItem('va_tour','1')}catch(e){}o.remove()};
- const r=()=>{const [e,h,p]=STEPS[i],last=i==STEPS.length-1;o.innerHTML=`<div class="tcard"><div class="te">${e}</div><h2>${h}</h2><p>${p}</p><div class="tdots">${STEPS.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div><div class="trow">${i?'<button data-b>Назад</button>':''}<button class="pri" data-n>${last?'Начать 💞':'Дальше'}</button></div>${last?'':'<button class="tskip" data-s>Пропустить</button>'}</div>`};
+ const r=()=>{const [e,h,p]=STEPS[i],last=i==STEPS.length-1;o.innerHTML=`<div class="lqtcard"><div class="lqte">${e}</div><h2>${h}</h2><p>${p}</p><div class="lqtdots">${STEPS.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div><div class="lqtrow">${i?'<button data-b>Назад</button>':''}<button class="pri" data-n>${last?'Начать 💞':'Дальше'}</button></div>${last?'':'<button class="lqtskip" data-s>Пропустить</button>'}</div>`};
  o.onclick=e=>{if(e.target.closest('[data-s]'))return done();if(e.target.closest('[data-b]')){i--;r()}if(e.target.closest('[data-n]')){if(i==STEPS.length-1)return done();i++;r()}};
  let sx=null;o.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});o.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(d<-50&&i<STEPS.length-1){i++;r()}else if(d>50&&i>0){i--;r()}sx=null},{passive:true});
  addEventListener('keydown',function k(e){if(!document.body.contains(o))return removeEventListener('keydown',k);if(e.key=='Escape')done();if(e.key=='ArrowRight'&&i<STEPS.length-1){i++;r()}if(e.key=='ArrowLeft'&&i>0){i--;r()}});r()}
