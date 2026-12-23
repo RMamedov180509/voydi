@@ -19,7 +19,7 @@ export const SPECIES=[
  {id:'dragon',n:'Дракончик',e:'🐲',c:[0x6fb7ff,0xd8ecff,0x3a6fd8],ears:'horns',tail:'long',wings:'dragon',spikes:'back',v:'roar',food:[['🌶️','Перчик'],['🍖','Мясо'],['🔥','Угольки'],['🍗','Курочка']]},
  {id:'pig',n:'Свинка',e:'🐷',c:[0xffb3c6,0xffd6e2,0xff8fae],ears:'pig',tail:'curl',pigsnout:1,v:'oink',food:[['🍎','Яблоко'],['🌽','Кукуруза'],['🥔','Картошка'],['🍉','Арбуз']]},
  {id:'cow',n:'Бурёнка',e:'🐮',c:[0xffffff,0xffffff,0x2a2a2a],ears:'cow',tail:'short',spots:1,snout:'cow',hornsSmall:1,v:'moo',food:[['🌾','Сено'],['🌿','Травка'],['🍏','Яблоко'],['🧂','Соль']]},
- {id:'sheep',n:'Овечка',e:'🐑',c:[0x4a3a3a,0xffffff,0xfafafa],ears:'dog',tail:'puff',wool:1,v:'baa',food:[['🌿','Травка'],['🌾','Сено'],['🍀','Клевер'],['🥕','Морковка']]},
+ {id:'sheep',n:'Овечка',e:'🐑',c:[0xfafafa,0xffffff,0x4a3a3a],ears:'dog',tail:'puff',wool:1,v:'baa',food:[['🌿','Травка'],['🌾','Сено'],['🍀','Клевер'],['🥕','Морковка']]},
  {id:'monkey',n:'Обезьянка',e:'🐵',c:[0x9a6a45,0xf2d2b0,0x6b4224],ears:'round',tail:'long',face:1,v:'chitter',food:[['🍌','Банан'],['🥭','Манго'],['🍊','Апельсин'],['🥥','Кокос']]},
  {id:'koala',n:'Коала',e:'🐨',c:[0xa9adb5,0xe9eaee,0x3a3a40],ears:'koala',tail:'none',bignose:1,v:'grunt',food:[['🌿','Эвкалипт'],['🍃','Листики'],['🌱','Росток'],['💧','Роса']]},
  {id:'tiger',n:'Тигрёнок',e:'🐯',c:[0xf59a2e,0xfff3e0,0x2a1a10],ears:'round',tail:'long',stripes:2,snout:1,v:'roar',food:[['🥩','Мясо'],['🍗','Курочка'],['🐟','Рыба'],['🦴','Косточка']]},
@@ -72,7 +72,7 @@ function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),h
  const up=!!sp.upright;
  // body
  const tor=at(S(.62,cb),0,.62,0,1,up?1.15:.92,up?.95:1.05);body.add(tor);
- const belly=at(S(.5,cl),0,up?.58:.55,.2,up?.95:.85,up?1.05:.8,.75);body.add(belly);
+ const belly=at(S(.5,cl),0,up?.6:.55,up?.27:.2,up?.95:.85,up?1.08:.8,up?.8:.75);body.add(belly);
  head.position.set(0,up?1.25:1.42,up?.05:.12);
  const hd=at(S(.6,cb),0,0,0,1.05,.95,.98);head.add(hd);
  // limbs
@@ -120,7 +120,7 @@ function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),h
  else if(sp.pigsnout){const n=at(S(.15,0xff8fae),0,-.12,.1,1.2,.85,.6);face.add(n);for(const s of[-1,1])n.add(at(S(.035,0x8a3050),s*.06,0,.13));mouthY=-.28}
  else if(sp.snout=='cow'){face.add(at(S(.24,0xffc7d6),0,-.2,.06,1.25,.8,.6));for(const s of[-1,1])face.add(at(S(.035,0x6a3040),s*.09,-.17,.2));mouthY=-.32;mouthZ=.15}
  else if(sp.trunk){const tr=new T.Group();tr.position.set(0,-.12,.08);face.add(tr);for(let i=0;i<6;i++){tr.add(at(S(.1-i*.008,cb),0,-i*.08,i*.04+Math.pow(i,2)*.012))}head.userData.trunk=tr;mouthY=-.2;mouthZ=0}
- else if(sp.snout||sp.bignose){const big=sp.snout=='capy'?1.5:sp.snout=='pointy'?.8:1;if(sp.snout&&!sp.bignose)face.add(at(S(.17*big,sp.snout=='capy'?cb:cl),0,-.12,.03,1.2,.85,sp.snout=='pointy'?1.3:.8));const ns=sp.bignose?.11:.05;face.add(at(S(ns,0x2a1a1a),0,-.04,sp.snout=='pointy'?.24:.16,1.3,sp.bignose?1.3:.85,.8));mouthY=-.2;mouthZ=.15}
+ else if(sp.snout||sp.bignose){const big=sp.snout=='capy'?1.15:sp.snout=='pointy'?.8:1;if(sp.snout&&!sp.bignose)face.add(at(S(.17*big,sp.snout=='capy'?cb:cl),0,-.12,.03,1.2,.85,sp.snout=='pointy'?1.3:.8));const ns=sp.bignose?.11:.05;face.add(at(S(ns,0x2a1a1a),0,-.04,sp.snout=='pointy'?.24:.16,1.3,sp.bignose?1.3:.85,.8));mouthY=-.2;mouthZ=.15}
  else{face.add(at(S(.035,sp.id=='bunny'||sp.id=='mouse'||sp.id=='hamster'?0xff8fae:0x2a1a1a),0,-.06,.1,1.3,1,1))}
  if(sp.cheeks)for(const s of[-1,1])face.add(at(S(.18,cl),s*.33,-.16,-.06,1,.8,.7));
  const mouth=new T.Group();mouth.position.set(0,mouthY,mouthZ);face.add(mouth);
@@ -131,9 +131,9 @@ function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),h
  // patterns
  if(sp.stripes){const n=sp.stripes==2?4:3;for(let i=0;i<n;i++){const st=new T.Mesh(new T.TorusGeometry(.6,.025,6,32,Math.PI*.6),M(ca));st.rotation.set(Math.PI/2,0,Math.PI*.2+i*.1);st.position.set(0,.85-i*.13,-.1);st.scale.set(1.02,1.05,1);body.add(st)}for(let i=0;i<3;i++){const st=new T.Mesh(new T.CapsuleGeometry(.022,.12,4,8),M(ca));st.position.set((i-1)*.12,.5,.16);st.rotation.x=-.5;head.add(st)}}
  if(sp.spots){for(const [x,y,z,r] of[[.35,.75,.25,.18],[-.4,.55,.1,.22],[.1,.5,-.5,.25],[-.2,.95,-.3,.16]])body.add(at(S(r,ca),x*1.02,y,z*1.02,1,.8,.6));head.add(at(S(.15,ca),.3,.3,.3,1,1,.5))}
- if(sp.wool){for(let i=0;i<22;i++){const a=i/22*Math.PI*2,y=.45+Math.sin(i*1.7)*.25;body.add(at(S(.22,0xfafafa),Math.cos(a)*.55,y,Math.sin(a)*.6))}for(let i=0;i<7;i++){const a=i/7*Math.PI*2;head.add(at(S(.17,0xfafafa),Math.cos(a)*.35,.45+Math.sin(a)*.08,-.15+Math.sin(a)*.2))}hd.material=M(cb);}
+ if(sp.wool){hd.material=M(ca);for(let i=0;i<34;i++){const a=i*2.4,y=.22+(i%7)/6*.85,rr=Math.sqrt(Math.max(.05,1-Math.pow((y-.62)/.75,2)))*.62;body.add(at(S(.2,0xfafafa),Math.cos(a)*rr,y,Math.sin(a)*rr*1.05))}for(let i=0;i<8;i++){const a=i/8*Math.PI*2;head.add(at(S(.17,0xfafafa),Math.cos(a)*.32,.48+Math.sin(a)*.06,-.12+Math.sin(a)*.18))}}
  if(sp.shell){const sh=at(new T.Mesh(new T.SphereGeometry(.7,32,16,0,Math.PI*2,0,Math.PI/2),M(sp.shell)),0,.62,-.05,1,.85,1.05);body.add(sh);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;body.add(at(S(.14,0x6b4224),Math.cos(a)*.35,.98+(i==0?0:0),Math.sin(a)*.38-.05,1,.35,1))}body.add(at(S(.17,0x6b4224),0,1.17,-.05,1,.4,1))}
- if(sp.spikes){const n=sp.spikes=='hedgehog'?46:7;for(let i=0;i<n;i++){const sk=new T.Mesh(new T.ConeGeometry(sp.spikes=='hedgehog'?.07:.08,sp.spikes=='hedgehog'?.32:.22,8),M(sp.spikes=='hedgehog'?0x5a3a22:ca));if(sp.spikes=='hedgehog'){const u=Math.random()*Math.PI*.9,v=Math.PI*.2+Math.random()*Math.PI*.6;const d=new T.Vector3(Math.cos(u)*Math.sin(v)*.9,Math.cos(v)*.7+.35,-Math.sin(u)*Math.sin(v)*.9-.1).normalize();sk.position.copy(d.clone().multiplyScalar(.62)).add(new T.Vector3(0,.62,-.05));sk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);body.add(sk)}else{sk.position.set(0,1.1-i*.06,-.25-i*.12);sk.rotation.x=-.4-i*.1;body.add(sk)}}if(sp.spikes=='hedgehog')for(let i=0;i<14;i++){const sk=new T.Mesh(new T.ConeGeometry(.06,.25,8),M(0x5a3a22));const a=(i/14)*Math.PI*2;const d=new T.Vector3(Math.cos(a)*.6,Math.abs(Math.sin(a))*.7+.4,-.5).normalize();sk.position.copy(d.clone().multiplyScalar(.55));sk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);head.add(sk)}}
+ if(sp.spikes){const n=sp.spikes=='hedgehog'?46:7;for(let i=0;i<n;i++){const sk=new T.Mesh(new T.ConeGeometry(sp.spikes=='hedgehog'?.07:.08,sp.spikes=='hedgehog'?.32:.22,8),M(sp.spikes=='hedgehog'?0x5a3a22:ca));if(sp.spikes=='hedgehog'){const u=Math.random()*Math.PI*.9,v=Math.PI*.2+Math.random()*Math.PI*.6;const d=new T.Vector3(Math.cos(u)*Math.sin(v)*.9,Math.cos(v)*.7+.35,-Math.sin(u)*Math.sin(v)*.9-.1).normalize();sk.position.copy(d.clone().multiplyScalar(.62)).add(new T.Vector3(0,.62,-.05));sk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);body.add(sk)}else{sk.position.set(0,1.1-i*.06,-.25-i*.12);sk.rotation.x=-.4-i*.1;body.add(sk)}}if(sp.spikes=='hedgehog')for(let i=0;i<14;i++){const sk=new T.Mesh(new T.ConeGeometry(.06,.25,8),M(0x5a3a22));const a=(i/14)*Math.PI*2;const d=new T.Vector3(Math.cos(a)*.7,.75+Math.abs(Math.sin(a))*.3,-.5).normalize();sk.position.copy(d.clone().multiplyScalar(.56));sk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);head.add(sk)}}
  if(sp.wings=='dragon'){for(const s of[-1,1]){const w=new T.Mesh(new T.ConeGeometry(.35,.6,3),M(ca));w.position.set(s*.5,1.05,-.35);w.rotation.set(-.4,0,s*1.1);w.scale.set(1,1,.15);body.add(w);w.userData.dwing=s;legs.push(w)}}
  // tail
  let tail=null;const tg=new T.Group();tg.position.set(0,up?.4:.6,up?-.55:-.62);body.add(tg);
@@ -159,7 +159,7 @@ function accMesh(k){const g=new T.Group();
 export function mount(host,spId){
  const sp=SPECIES.find(s=>s.id==spId)||SPECIES[0];const W=()=>host.clientWidth,H=()=>host.clientHeight;
  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W(),H());r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;host.appendChild(r.domElement);
- const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,W()/H(),.1,50);cam.position.set(0,1.6,5.4);cam.lookAt(0,.95,0);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,W()/H(),.1,50);cam.position.set(0,1.75,5.9);cam.lookAt(0,1.08,0);
  sc.add(new T.HemisphereLight(0xffffff,0x9a7a8a,1.6));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(-2,5,3);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.radius=4;Object.assign(dl.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sc.add(dl);
  const fl=new T.Mesh(new T.CircleGeometry(2.2,48),new T.MeshStandardMaterial({color:0xf3d6e0,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
  const B=build(sp);sc.add(B.root);
