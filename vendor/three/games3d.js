@@ -26,7 +26,7 @@ function aimCtl(ctx,getBall,canShoot,shoot,maxP){const el=ctx.r.domElement,ray=n
  const cue=new T.Mesh(new T.CylinderGeometry(.012,.02,1.3,12),M(0xc99566));cue.visible=false;ctx.sc.add(cue);
  let st=null;const S={power:0,ang:0,active:false};
  el.addEventListener('pointerdown',e=>{if(!canShoot())return;const p=at(e);if(!p)return;st={p};S.active=true;el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!st)return;const p=at(e),b=getBall();if(!p||!b)return;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);S.ang=Math.atan2(dz,dx);S.power=Math.min(1,Math.max(0,(d-.03)/.9));
+ el.addEventListener('pointermove',e=>{if(!st)return;const p=at(e),b=getBall();if(!p||!b)return;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);S.ang=Math.atan2(dz,dx);S.power=Math.min(1,Math.max(0,(d-.03)/.6));
   const L=.3+S.power*1.6;line.visible=true;line.scale.set(L,.012,1);line.position.set(b.x+Math.cos(S.ang)*L/2,.003,b.z+Math.sin(S.ang)*L/2);line.rotation.z=-S.ang;
   cue.visible=true;const back=.06+S.power*.3+.65;cue.position.set(b.x-Math.cos(S.ang)*back,.06,b.z-Math.sin(S.ang)*back);cue.rotation.set(0,0,0);cue.rotation.z=Math.PI/2;cue.rotation.y=-S.ang;cue.rotateZ(-.06)});
  const up=()=>{if(!st)return;st=null;S.active=false;line.visible=false;cue.visible=false;if(S.power>.04)shoot(S.ang,S.power*maxP);S.power=0};
@@ -36,7 +36,7 @@ const PCOL=['#f2c200','#1f5fd1','#d61f2a','#6a2a9a','#f07a12','#1a8a3a','#7a1f1f
 export function newPool(){const balls=[{id:0,x:-.64,z:0,vx:0,vz:0,r:.045,in:false}];let id=1;const order=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];let k=0;for(let row=0;row<5;row++)for(let i=0;i<=row;i++){balls.push({id:order[k++],x:.55+row*.079,z:(i-row/2)*.0915,vx:0,vz:0,r:.045,in:false})}return{balls,score:[0,0],turn:0,n:0,over:false,msg:''}}
 const POOLW=(()=>{const X=1.27,Z=.635,g=.1,gm=.07;return[[-X+g,-Z,-gm,-Z],[gm,-Z,X-g,-Z],[-X+g,Z,-gm,Z],[gm,Z,X-g,Z],[-X,-Z+g,-X,Z-g],[X,-Z+g,X,Z-g],[-X+g,-Z,-X+g-.05,-Z-.08],[-gm,-Z,-gm+.02,-Z-.08],[gm,-Z,gm-.02,-Z-.08],[X-g,-Z,X-g+.05,-Z-.08],[-X+g,Z,-X+g-.05,Z+.08],[-gm,Z,-gm+.02,Z+.08],[gm,Z,gm-.02,Z+.08],[X-g,Z,X-g+.05,Z+.08],[-X,-Z+g,-X-.08,-Z+g-.05],[-X,Z-g,-X-.08,Z-g+.05],[X,-Z+g,X+.08,-Z+g-.05],[X,Z-g,X+.08,Z-g+.05]]})();
 const POOLP=[{x:-1.3,z:-.665,r:.085},{x:0,z:-.69,r:.075},{x:1.3,z:-.665,r:.085},{x:-1.3,z:.665,r:.085},{x:0,z:.69,r:.075},{x:1.3,z:.665,r:.085}];
-export function mountPool(host,api){const C=base(host),{sc,cam,r}=C;const frame=()=>{if(cam.aspect<1){cam.up.set(-1,0,0);cam.position.set(.25,4.3/Math.max(.55,cam.aspect*1.4),0);cam.lookAt(0,0,0)}else{cam.up.set(0,1,0);cam.position.set(0,2.55,1.55);cam.lookAt(0,0,.05)}};frame();new ResizeObserver(()=>setTimeout(frame,30)).observe(host);
+export function mountPool(host,api){const C=base(host),{sc,cam,r}=C;const frame=()=>{if(cam.aspect<1){cam.up.set(-1,0,0);cam.position.set(.25,4.3/Math.max(.55,cam.aspect*1.4),0);cam.lookAt(0,0,0)}else{cam.up.set(0,1,0);const k=Math.max(1,1.75/cam.aspect);cam.position.set(0,2.55*k,1.55*k);cam.lookAt(0,0,.05)}};frame();new ResizeObserver(()=>setTimeout(frame,30)).observe(host);
  const felt=new T.Mesh(new T.PlaneGeometry(2.7,1.42),M(0x1f8a5a));felt.rotation.x=-Math.PI/2;felt.receiveShadow=true;sc.add(felt);
  const wood=M(0x6b3a1f);for(const [w,d,x,z] of[[2.9,.12,0,-.77],[2.9,.12,0,.77],[.12,1.66,-1.39,0],[.12,1.66,1.39,0]]){const m=new T.Mesh(new T.BoxGeometry(w,.1,d),wood);m.position.set(x,.05,z);m.castShadow=true;sc.add(m)}
  const cush=M(0x166b45);for(const [x0,z0,x1,z1] of POOLW.slice(0,6)){const len=Math.hypot(x1-x0,z1-z0),m=new T.Mesh(new T.BoxGeometry(len,.05,.05),cush);m.position.set((x0+x1)/2+(z0==z1?0:Math.sign(x0)*.025),.025,(z0+z1)/2+(z0==z1?Math.sign(z0)*.025:0));m.rotation.y=-Math.atan2(z1-z0,x1-x0);sc.add(m)}
@@ -46,7 +46,7 @@ export function mountPool(host,api){const C=base(host),{sc,cam,r}=C;const frame=
  let S=null,sim=null,lastN=-1,live=true;
  const set=st=>{for(const b of st.balls){if(!meshes[b.id])mk(b);const m=meshes[b.id];m.visible=!b.in;m.position.set(b.x,b.r,b.z)}};
  const canShoot=()=>!sim&&S&&!S.over&&api.myTurn(S);
- const aim=aimCtl(C,()=>S&&S.balls.find(b=>b.id==0),canShoot,(ang,pw)=>{const st=clone(S);const cb=st.balls.find(b=>b.id==0);cb.vx=Math.cos(ang)*pw;cb.vz=Math.sin(ang)*pw;st.n++;runSim(st,{a:ang,p:pw,by:st.turn,n:st.n},true);clack(.5,3000)},3.6);
+ const aim=aimCtl(C,()=>S&&S.balls.find(b=>b.id==0),canShoot,(ang,pw)=>{const st=clone(S);const cb=st.balls.find(b=>b.id==0);cb.vx=Math.cos(ang)*pw;cb.vz=Math.sin(ang)*pw;st.n++;runSim(st,{a:ang,p:pw,by:st.turn,n:st.n},true);clack(.5,3000)},4.6);
  function runSim(st,shot,mine){sim={S:{...st,walls:POOLW,pockets:POOLP,mu:.42,drag:.25,e:.95,we:.72,sunk:[],hits:0,bump:0},shot,mine,acc:0}}
  function finish(){if(!sim.mine&&sim.target){const tg=sim.target;sim=null;S=clone(tg);set(S);lastN=S.n;api.onState(S,null);return}const s=sim.S,sunk=s.sunk,me=s.turn;let foul=sunk.includes(0),pts=sunk.filter(i=>i).length;const st={balls:s.balls.map(b=>({id:b.id,x:+b.x.toFixed(5),z:+b.z.toFixed(5),vx:0,vz:0,r:b.r,in:b.in})),score:s.score.slice(),turn:s.turn,n:s.n,over:false};
   st.score[me]+=pts-(foul?1:0);if(foul){const cb=st.balls.find(b=>b.id==0);cb.in=false;cb.x=-.64;cb.z=0;for(const b of st.balls)if(b.id&&!b.in&&Math.hypot(b.x-cb.x,b.z-cb.z)<.1)cb.z+=.12}
