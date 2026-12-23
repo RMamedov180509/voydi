@@ -1996,11 +1996,13 @@ async function draw(){const el=$('housebox');if(!el||location.hash!='#house')ret
  el.innerHTML=`<div class="wenter"><i>🏡</i><h2>Наш мир</h2><p>Ваш домик, огород, гипермаркет «Уют» с мебелью и едой, кафе и банк. Ходите от первого лица — вместе, онлайн.</p><button class="pri" id="wgo">Войти в мир</button></div>
  <div class="box"><h2 style="margin:0">Как это работает</h2><p class="msg" style="margin:0">💰 Монетки мира: старт 300 🪙, ежедневное письмо в почтовом ящике, огород (купи семена → посади → собери → продай в «Скупке»), банк с ростом 3% в день. Можно перевести монетки из копилки питомца в банке.<br>🛒 В гипермаркете кладёшь товары в корзину и платишь на кассе. Мебель потом ставишь дома, еду ешь из рюкзака или сразу в кафе.</p></div>`;
  $('wgo').onclick=enter}
-async function enter(){if(!WM)WM=await import('./vendor/three/world.js');
+async function enter(){if(ov)return;const b=$('wgo');if(b){b.disabled=true;b.textContent='Загрузка мира…'}
+ try{await enter2()}catch(e){console.warn(e);try{exit()}catch(x){}const el=$('housebox');if(el)el.insertAdjacentHTML('afterbegin',`<div class="box"><b>Не получилось открыть мир 😔</b><p class="msg">${esc(e&&e.message||e)}</p><button class="pri" onclick="location.reload(true)">Обновить страницу</button></div>`)}finally{if(b){b.disabled=false;b.textContent='Войти в мир'}}}
+async function enter2(){if(!WM)WM=await import('./vendor/three/world.js?v='+Date.now().toString(36).slice(0,5));
  ov=document.createElement('div');ov.className='wov';ov.innerHTML=`<div class="wcv"></div><div class="wch"></div><div class="whud"></div><div class="wtop"><button data-a="help">❔</button><button data-a="exit">✕ Выйти</button></div><div class="wbar"><button data-a="bag">🎒 Рюкзак</button><button data-a="cart">🛒 Корзина</button><button data-a="edit">🛠️ Дом</button></div><div class="wprompt"></div><div class="wjoy"><i></i></div><div class="wtoast" style="opacity:0"></div>`;
  document.body.appendChild(ov);document.body.classList.add('lock');try{if(!matchMedia('(pointer:fine)').matches)ov.requestFullscreen&&ov.requestFullscreen().catch(()=>{})}catch(e){}
  const c=ctx();const R=ref();
- if(R){const d=await R.get().catch(()=>null);data=d&&d.exists?d.data():fresh()}else data=lsW()||fresh();
+ if(R){const d=await Promise.race([R.get(),new Promise(r=>setTimeout(()=>r(null),6000))]).catch(()=>null);data=d&&d.exists?d.data():fresh()}else data=lsW()||fresh();
  if(!data.items)data.items=(await import('./vendor/three/house.js')).STARTER.map(x=>({...x}));
  const pd=await (async()=>{if(c.pk&&c.db){const d=await c.db.collection('games').doc(c.pk+'_pet').get().catch(()=>null);return d&&d.exists?d.data():null}try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}})();
  let pet=null;if(pd&&pd.sp){const L=1+Math.floor(Math.sqrt((pd.xp||0)/30));pet={sp:pd.sp,acc:pd.acc||[],g:Math.min(1,(L-1)/11)}}
