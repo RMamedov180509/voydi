@@ -1633,7 +1633,7 @@ async function draw(){const el=$('petbox');if(!el||location.hash!='#pet')return;
   $('pfood').onclick=e=>{const b=e.target.closest('[data-f]');if(b)act('eat',+b.dataset.f)};
   $('pacc').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;const k=b.dataset.ac,acc=new Set(pet.acc||[]);acc.has(k)?acc.delete(k):acc.add(k);const np={...cur(pet),acc:[...acc]};save(np)};
   $('pren').onclick=async()=>{const n=await ask('Как зовут питомца?',pet.name||'');if(n&&n.trim()){save({...cur(pet),name:n.trim().slice(0,24)})}};
-  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true})!0)){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
+  $('pnew').onclick=async()=>{if(await (window.uiAsk?window.uiAsk('Завести другого питомца? Уровень и наряды этого пропадут.',{yes:'Да, другого',danger:true}):true)){const c2=ctx();if(c2.pk&&c2.db)await c2.db.collection('games').doc(c2.pk+'_pet').delete().catch(()=>{});else localStorage.removeItem('va_pet');pet=null;el.dataset.sp='';draw()}};
   lastLv=L}
  $('pnm').textContent=(p.name||sp.n)+' '+sp.e;$('plv').textContent='Ур. '+L;$('pmd').textContent=mtxt;$('psl').textContent=p.sleep?'Разбудить':'Спать';
  $('pxp').style.width=Math.min(100,((p.xp||0)-lvXp(L))/(lvXp(L+1)-lvXp(L))*100)+'%';
