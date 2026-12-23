@@ -81,7 +81,7 @@ const S=(r,c,ws=32)=>new T.Mesh(new T.SphereGeometry(r,ws,ws*3/4|0),M(c));
 const at=(m,x,y,z,sx=1,sy=1,sz=1)=>{m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m};
 const emojiTex=(e,sz=128)=>{const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.font=`${sz*.8}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(e,sz/2,sz/2+sz*.05);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
 const sprite=(e,s=.5)=>{const m=new T.Sprite(new T.SpriteMaterial({map:emojiTex(e),transparent:true,depthTest:false}));m.scale.set(s,s,1);m.renderOrder=10;return m};
-function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);
+export function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);
  const up=!!sp.upright;
  // body
  const tor=at(S(.62,cb),0,.62,0,1,up?1.15:.92,up?.95:1.05);body.add(tor);
@@ -169,7 +169,7 @@ function build(sp){const [cb,cl,ca]=sp.c,root=new T.Group(),body=new T.Group(),h
  const OL=new T.MeshBasicMaterial({color:0x3a1a28,side:T.BackSide});for(const m0 of[tor,hd]){const o=new T.Mesh(m0.geometry,OL);o.scale.setScalar(1.035);m0.add(o)}
  root.traverse(o=>{if(o.isMesh&&o.material!==OL)o.castShadow=true});
  return{root,body,head,hd,eyes,happyE,closedE,brows,smile,open,sad,blush,ears,legs,tg,acc,up}}
-function accMesh(k){const g=new T.Group();
+export function accMesh(k){const g=new T.Group();
  if(k=='bow'){for(const s of[-1,1]){const w=new T.Mesh(new T.ConeGeometry(.12,.2,16),M(0xff4f86));w.rotation.z=s*Math.PI/2;w.position.set(s*.1,0,0);g.add(w)}g.add(new T.Mesh(new T.SphereGeometry(.05,12,10),M(0xff4f86)));g.position.set(.3,.5,.25)}
  if(k=='hat'){const b=new T.Mesh(new T.CylinderGeometry(.38,.38,.03,32),M(0x2a2030));const t=new T.Mesh(new T.CylinderGeometry(.24,.26,.4,32),M(0x2a2030));t.position.y=.2;const r=new T.Mesh(new T.CylinderGeometry(.262,.262,.07,32),M(0xff4f86));r.position.y=.05;g.add(b,t,r);g.position.set(0,.58,0);g.rotation.z=.12}
  if(k=='glasses'){for(const s of[-1,1]){const l=new T.Mesh(new T.TorusGeometry(.1,.022,8,24),M(0x1a1a1a));l.position.x=s*.2;g.add(l);const gl=new T.Mesh(new T.CircleGeometry(.09,20),new T.MeshBasicMaterial({color:0x223344,transparent:true,opacity:.75}));gl.position.set(s*.2,0,-.005);g.add(gl)}const br=new T.Mesh(new T.CylinderGeometry(.015,.015,.12,6),M(0x1a1a1a));br.rotation.z=Math.PI/2;g.add(br);g.position.set(0,.04,.62)}

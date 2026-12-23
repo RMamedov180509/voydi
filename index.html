@@ -238,6 +238,7 @@ textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border
 <section id="contact"><div class="box"><h2 style="margin:0">✉️ Связь</h2><p class="msg">Напиши отзыв, идею или сообщи об ошибке — сообщение придёт владельцу сайта.</p><div class="dd" id="fkind"><button type="button" class="ddb"><span>Род сообщения</span><i>▾</i></button><div class="ddl" hidden></div></div><textarea id="ftext" rows="6" maxlength="2000" placeholder="Сообщение (минимум 20 символов)"></textarea><small id="fcnt" style="text-align:right;color:var(--mute)">0 / 20</small><button class="pri" id="fsend">Отправить</button><p class="msg" id="fmsg"></p></div></section>
 <section id="chat"><div id="chatbox"></div></section>
 <section id="owner"><p class="lead">Видно только тебе. Здесь все пользователи и баны.</p><div class="box" id="own"></div></section>
+<section id="house"><div id="housebox"></div></section>
 <section id="tales"><div id="talebox"></div></section>
 <section id="pet"><div id="petbox"></div></section>
 <section id="widget"><div id="wgbox"></div></section>
@@ -269,8 +270,8 @@ if(TD){new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')trNode
 const $=i=>document.getElementById(i),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('va_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('va_'+k,JSON.stringify(v))}catch(e){}}};
-const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['pet','Наш питомец','кормить, поить, играть'],['tales','Сказки на ночь','добрые сказки перед сном'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
-const NAV=[['',['account','games']],['Для пары',['chat','pair','pet','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes','tales']],['Ещё',['contact','download','owner']]];
+const G=[['account','Профиль','фото, имя, ID, пара'],['contact','Связь','отзывы, идеи, ошибки'],['chat','Чат','сообщения, голосовые, звонки'],['games','Игры','все игры для пары'],['cards','Войди аккуратно','вопросы и задания'],['truth','Правда или действие','до 18+'],['who','Кто из нас?','показываем пальцем'],['never','Я никогда не…','признания'],['coupons','Жребий дня','кто сегодня делает'],['play','Живые игры','челленджи'],['mini','Онлайн-игры','крестики-нолики и другие'],['pair','Наша пара','таймер встречи, дни вместе, вишлисты'],['calendar','Календарь','даты и напоминания'],['album','Фотоальбом','наши фото'],['capsule','Капсула времени','письма в будущее'],['bucket','100 дел и ачивки','цели на жизнь и награды'],['promises','Обещания','что мы обещали друг другу'],['date','Случайное свидание','недорого и рядом'],['movies','Фильмы и сериалы','что посмотреть вдвоём'],['recipes','Рецепты','готовим вместе до 40 €'],['download','Скачать','Android и iPhone'],['pet','Наш питомец','кормить, поить, играть'],['tales','Сказки на ночь','добрые сказки перед сном'],['house','Наш домик','3D-дом, мебель, гости'],['widget','Виджет','дни вместе и встреча'],['owner','Владелец','пользователи и баны']];
+const NAV=[['',['account','games']],['Для пары',['chat','pair','pet','house','calendar','album','capsule','bucket','promises']],['Досуг',['date','movies','recipes','tales']],['Ещё',['contact','download','owner']]];
 const GT=id=>G.find(g=>g[0]==id);
 $('links').innerHTML=NAV.map(([h,ids])=>(h?`<p class="nh">${h}</p>`:'')+ids.map(id=>{const g=GT(id);return `<a href="#${id}" data-g="${id}">${g[1]}<small>${g[2]}</small></a>`}).join('')).join('');document.querySelector('a[data-g="owner"]').style.display='none';
 const GAMEIDS=['cards','truth','who','never','coupons','play','mini'];
@@ -557,7 +558,7 @@ function start(D){
  $('moodbtn').onclick=()=>{if(!me){location.hash='#account';return}const p=$('moodpop');p.hidden=!p.hidden;if(!p.hidden)p.innerHTML=`<p>Твоё настроение${partner()&&part.mood?` · у ${esc(part.nick)}: ${part.mood}`:''}</p><div>${MOODS.map(m=>`<button data-m="${m}">${m}</button>`).join('')}</div>`};
  $('moodpop').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;$('moodpop').hidden=true;try{await U(me).update({mood:b.dataset.m,moodAt:Date.now()})}catch(err){}};
  // ---------- album ----------
- let photos=[],unsubPh=null;
+ let photos=[],unsubPh=null;window.__photos=()=>photos;
  const shrink=async(f,max,q)=>{const img=await createImageBitmap(f),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
  function subPhotos(pk){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(pk)unsubPh=fb.db.collection('photos').where('members','array-contains',me).onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.pair==pk).sort((a,b)=>(b.date||b.at)-(a.date||a.at));window.__drawR&&window.__drawR();drawAlbum()},()=>{});drawAlbum()}
  const CH=600000,b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
@@ -1743,9 +1744,9 @@ main{padding-bottom:110px!important}
 </style>
 <script>
 (()=>{
-const IC={account:'👤',contact:'✉️',chat:'💬',games:'🎮',cards:'🃏',truth:'🔥',who:'👉',never:'🙊',coupons:'🎲',play:'⚡',mini:'🕹️',pair:'💞',calendar:'📅',album:'📸',capsule:'⏳',bucket:'🏆',promises:'🤞',date:'💑',movies:'🎬',recipes:'🍝',download:'📲',owner:'👑',widget:'📱',pet:'🐾',tales:'🌙'};
+const IC={account:'👤',contact:'✉️',chat:'💬',games:'🎮',cards:'🃏',truth:'🔥',who:'👉',never:'🙊',coupons:'🎲',play:'⚡',mini:'🕹️',pair:'💞',calendar:'📅',album:'📸',capsule:'⏳',bucket:'🏆',promises:'🤞',date:'💑',movies:'🎬',recipes:'🍝',download:'📲',owner:'👑',widget:'📱',pet:'🐾',tales:'🌙',house:'🏠'};
 const MAIN=[['games','🏠','Главная'],['chat','💬','Чат'],['pet','🐾','Питомец'],['pair','💞','Пара']];
-const GROUPS=[['Для пары',['calendar','album','capsule','bucket','promises','widget']],['Досуг',['tales','date','movies','recipes']],['Игры',['cards','truth','who','never','coupons','play','mini']],['Ещё',['account','contact','download','owner']]];
+const GROUPS=[['Для пары',['house','calendar','album','capsule','bucket','promises','widget']],['Досуг',['tales','date','movies','recipes']],['Игры',['cards','truth','who','never','coupons','play','mini']],['Ещё',['account','contact','download','owner']]];
 const bar=document.createElement('div');bar.id='tabbar';bar.setAttribute('role','navigation');
 bar.innerHTML='<div class="tb">'+MAIN.map(([id,e,n])=>`<a href="#${id}" data-t="${id}"><i>${e}</i>${n}</a>`).join('')+'<button data-more><i>⋯</i>Ещё</button></div>';
 document.body.appendChild(bar);
@@ -1945,6 +1946,64 @@ function banner(){const games=$('games');if(!games)return;let b=$('dbanner');con
  if(!soon){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='dbanner';games.insertBefore(b,games.firstChild)}
  b.innerHTML=`<i>${TYPES[soon.ty][0]}</i><div><b>${esc(soon.n)} — ${leftTxt(soon.left).toLowerCase()}</b><small>Нажми — идеи подарка и как провести день</small></div>`;b.onclick=()=>ideas(soon.ty,soon.n)}
 setInterval(banner,5000);setTimeout(banner,3000);
+})();
+</script>
+
+<style>
+#housebox{display:grid;gap:10px}
+.hstage{position:relative;height:calc(100dvh - 230px);min-height:380px;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px var(--sh);background:#ffe6ee}
+.htop{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:3}
+.htop button,.hbar button{min-height:0;padding:7px 11px;font-size:13px;background:#ffffffe0;color:#4a1a30;border-radius:12px;box-shadow:0 4px 12px #0002}.htop button.on{background:var(--hi);color:#fff}
+.htop .hc{background:#ffd23f;color:#5a3a00;font-weight:800;padding:6px 10px;border-radius:12px;font-size:13px}
+.hpart{position:absolute;left:10px;bottom:10px;z-index:3;background:#000a;color:#fff;font-size:12px;padding:5px 10px;border-radius:10px}
+.hhint{position:absolute;right:10px;bottom:10px;z-index:3;background:#ffffffd0;color:#4a1a30;font-size:12px;padding:5px 10px;border-radius:10px;max-width:60%}
+.hbar{display:grid;gap:8px;background:var(--sf);border-radius:20px;padding:10px}.hcat{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hcat button{flex:0 0 auto;display:grid;justify-items:center;gap:2px;width:86px;padding:8px 4px;border-radius:16px;background:var(--sf2);min-height:0;font-size:11px}.hcat button i{font-style:normal;font-size:28px}.hcat button b{font-size:11px}
+.hsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hsel span{flex:1;font-weight:700;font-size:14px}
+.hcol{display:flex;gap:8px;flex-wrap:wrap}.hcol button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff4}
+.hph{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.hph button{padding:0;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sf2)}.hph img{width:100%;height:100%;object-fit:cover}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let HM=null,view=null,house=null,petDoc=null,uH=null,uP=null,uHere=null,key=null,mode='walk',selIt=null,meMoveT=0;
+const ctx=()=>window.__petCtx?window.__petCtx():{};
+const lsH=()=>{try{return JSON.parse(localStorage.getItem('va_house'))}catch(e){return null}},lsP=()=>{try{return JSON.parse(localStorage.getItem('va_pet'))}catch(e){return null}};
+async function saveHouse(h){const c=ctx();house=h;if(c.pk&&c.db)await c.db.collection('games').doc(c.pk+'_house').set({...h,members:c.pk.split('+')});else{try{localStorage.setItem('va_house',JSON.stringify(h))}catch(e){}}}
+async function spend(n){const c=ctx();if(c.pk&&c.db){const ref=c.db.collection('games').doc(c.pk+'_pet');return c.db.runTransaction(async tx=>{const d=await tx.get(ref);const co=(d.exists&&d.data().coins)||0;if(co<n)throw'nomoney';tx.update(ref,{coins:co-n})}).then(()=>true).catch(()=>false)}const p=lsP();if(!p||(p.coins||0)<n)return false;p.coins-=n;localStorage.setItem('va_pet',JSON.stringify(p));petDoc=p;return true}
+async function refund(n){const c=ctx();if(c.pk&&c.db){await c.db.collection('games').doc(c.pk+'_pet').update({coins:firebase.firestore.FieldValue.increment(n)}).catch(()=>{})}else{const p=lsP();if(p){p.coins=(p.coins||0)+n;localStorage.setItem('va_pet',JSON.stringify(p));petDoc=p}}}
+function sub(){const c=ctx(),k=(c.pk||'local')+'|'+(c.me||'');if(k===key)return;key=k;[uH,uP,uHere].forEach(u=>u&&u());uH=uP=uHere=null;
+ if(c.pk&&c.db){uH=c.db.collection('games').doc(c.pk+'_house').onSnapshot(d=>{house=d.exists?d.data():null;apply()},()=>{});uP=c.db.collection('games').doc(c.pk+'_pet').onSnapshot(d=>{petDoc=d.exists?d.data():null;coinsUI()},()=>{});
+  uHere=c.db.collection('games').doc(c.pk+'_here').onSnapshot(d=>{const D=d.exists?d.data():{};const now=Date.now();for(const id of c.pk.split('+')){if(id==c.me)continue;const p=D[id];const fresh=p&&now-p.at<20000;view&&view.setPartner(id,fresh?p:null,{name:c.nb||'💞',col:0x4aa8ff,hair:0x2a1a12});const el=$('hpart');if(el){el.hidden=!fresh;el.textContent=`💞 ${c.nb||'Партнёр'} сейчас в домике`}}},()=>{})}
+ else{house=lsH();petDoc=lsP();apply();coinsUI()}}
+function coinsUI(){const e=$('hcoin');if(e)e.textContent='🪙 '+((petDoc&&petDoc.coins)||0)}
+function apply(){if(!view)return;const h=house||{items:HM.STARTER,frames:[]};view.setItems(h.items||[]);const ph=(window.__photos&&window.__photos())||[];view.setFrames((h.frames||[]).map(id=>{const p=ph.find(x=>x.id==id);return p&&(p.thumb||p.full)||null}));if(h.wall)view.setWallColor(h.wall);if(h.floor)view.setFloorColor(h.floor)}
+async function draw(){const el=$('housebox');if(!el||location.hash!='#house')return;if(view)return;if(!HM)HM=await import('./vendor/three/house.js');const c=ctx();sub();
+ el.innerHTML=`<div class="hstage" id="hst"><div class="htop"><span class="hc" id="hcoin">🪙 0</span><button data-m="edit">🛠️ Обставить</button><button data-m="photos">🖼️ Фото на стены</button><button data-m="colors">🎨 Цвета</button></div><div class="hpart" id="hpart" hidden></div><div class="hhint" id="hhint">Тапни по полу — пойдёшь туда. Тяни — поворот камеры, колёсико/2 пальца — зум. На ПК можно WASD.</div></div><div id="hpanel"></div>`;
+ const pd=petDoc||lsP();let pet=null;if(pd&&pd.sp){const L=1+Math.floor(Math.sqrt((pd.xp||0)/30));pet={sp:pd.sp,acc:pd.acc||[],g:Math.min(1,(L-1)/11)}}
+ try{view=HM.mountHouse($('hst'),{me:{name:c.na||'Я',col:0xff5c9a,hair:0x5a3a2a},pet,night:document.body.classList.contains('night'),
+  onMove:p=>{const c2=ctx();if(c2.pk&&c2.db)c2.db.collection('games').doc(c2.pk+'_here').set({members:c2.pk.split('+'),[c2.me]:{...p,at:Date.now()}},{merge:true}).catch(()=>{})},
+  onPlace:async it=>{const f=HM.FURN.find(f=>f[0]==it.k);const free=f[3]==0&&!(house&&house.items||[]).some(x=>x.k==it.k);if(!free&&f[3]>0){const ok=await spend(f[3]);if(!ok){hint('Не хватает монет 🪙 — заработай их в «Питомце»');return}}const h={...(house||{items:HM.STARTER.slice(),frames:[]})};h.items=[...(h.items||[]),it];view.cancelGhost();await saveHouse(h);apply();coinsUI();hint(`${f[2]} ${f[1]} поставлен${f[3]?` (−${f[3]} 🪙)`:''}. Выбери, чтобы подвинуть или повернуть`);panel()},
+  onSelect:it=>{selIt=it;panel()},onChange:async items=>{const h={...(house||{frames:[]}),items};await saveHouse(h)}})}catch(e){$('hst').innerHTML='<p class="msg" style="padding:20px">3D не запустилось на этом устройстве 😢</p>';return}
+ apply();coinsUI();
+ el.querySelector('.htop').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=mode==b.dataset.m?'walk':b.dataset.m;el.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==mode));view.setEdit(mode=='edit');selIt=null;panel()};
+ panel()}
+function hint(t){const e=$('hhint');if(e){e.textContent=t;e.hidden=false}}
+function panel(){const p=$('hpanel');if(!p)return;const h=house||{items:HM.STARTER,frames:[]};
+ if(mode=='walk'){p.innerHTML='';return}
+ if(mode=='edit'){const owned=k=>(h.items||[]).some(x=>x.k==k);p.innerHTML=`<div class="hbar">${selIt?`<div class="hsel"><span>${HM.FURN.find(f=>f[0]==selIt.k)[2]} ${HM.FURN.find(f=>f[0]==selIt.k)[1]} — тяни, чтобы подвинуть</span><button data-a="rot">↻ Повернуть</button><button data-a="del">🗑️ Убрать</button></div>`:'<p class="msg" style="margin:0">Выбери вещь ниже и тапни по полу, чтобы поставить. Или тапни на мебель в доме, чтобы её подвинуть.</p>'}
+  <div class="hcat">${HM.FURN.map(([k,n,e,pr])=>`<button data-k="${k}"><i>${e}</i><b>${n}</b>${pr&&!(pr==0)?pr+' 🪙':owned(k)?'есть':'бесплатно'}</button>`).join('')}</div><div class="row"><button data-a="rotg">↻ Повернуть</button><button data-a="cancel">Отмена</button><button class="pri" data-a="done">Готово</button></div></div>`;
+  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){view.startGhost(b.dataset.k);hint('Тапни по полу, куда поставить. ↻ — повернуть');return}
+   const a=b.dataset.a;if(a=='rot'||a=='rotg')view.rotateGhost();if(a=='cancel'){view.cancelGhost();hint('Отменено')}if(a=='done'){mode='walk';view.setEdit(false);document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel();hint('Готово! Гуляй по домику 🏠')}
+   if(a=='del'&&selIt){const it=view.removeSel();if(it){const f=HM.FURN.find(f=>f[0]==it.k);if(f[3])await refund(Math.round(f[3]/2));hint(`Убрано${f[3]?`, вернул ${Math.round(f[3]/2)} 🪙`:''}`)}selIt=null;panel()}};return}
+ if(mode=='photos'){const ph=(window.__photos&&window.__photos())||[];const fr=(h.frames||[]).slice();let slot=fr.length<6?fr.length:0;
+  p.innerHTML=`<div class="hbar"><p class="msg" style="margin:0">${ph.length?'Выбери рамку и фото из вашего альбома. Всего 6 рамок на стенах.':'В альбоме пока нет фото — добавь их в «Фотоальбом».'}</p><div class="chips" id="hslots">${[0,1,2,3,4,5].map(i=>`<button data-s="${i}" class="${i==slot?'on':''}">Рамка ${i+1}${fr[i]?' ✓':''}</button>`).join('')}</div><div class="hph">${ph.filter(x=>!x.video).map(x=>`<button data-p="${esc(x.id)}"><img src="${esc(x.thumb)}" alt="" loading="lazy"></button>`).join('')}</div><div class="row"><button data-clr>Очистить рамку</button><button class="pri" data-ok>Готово</button></div></div>`;
+  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){slot=+b.dataset.s;p.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));return}if(b.dataset.p||b.hasAttribute('data-clr')){const f=(house&&house.frames||[]).slice();while(f.length<6)f.push(null);f[slot]=b.dataset.p||null;await saveHouse({...(house||{items:HM.STARTER}),frames:f});apply();slot=(slot+1)%6;panel();return}if(b.hasAttribute('data-ok')){mode='walk';document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel()}};return}
+ if(mode=='colors'){const WC=['#fff3e6','#ffe0ea','#e6f0ff','#e8ffe6','#f3e6ff','#fff8d6','#3a2f4a'],FC=['#e8c9a6','#c99566','#8a5a3a','#d9d9e0','#f6dfa4','#b9a3d6','#2a2030'];
+  p.innerHTML=`<div class="hbar"><b>Стены</b><div class="hcol">${WC.map(c=>`<button data-w="${c}" style="background:${c}"></button>`).join('')}</div><b>Пол гостиной</b><div class="hcol">${FC.map(c=>`<button data-f="${c}" style="background:${c}"></button>`).join('')}</div><div class="row"><button class="pri" data-ok>Готово</button></div></div>`;
+  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){view.setWallColor(b.dataset.w);await saveHouse({...(house||{items:HM.STARTER,frames:[]}),wall:b.dataset.w})}if(b.dataset.f){view.setFloorColor(b.dataset.f);await saveHouse({...(house||{items:HM.STARTER,frames:[]}),floor:b.dataset.f})}if(b.hasAttribute('data-ok')){mode='walk';document.querySelectorAll('.htop [data-m]').forEach(x=>x.classList.remove('on'));panel()}}}}
+addEventListener('hashchange',()=>{if(location.hash=='#house')draw();else if(view){const c=ctx();if(c.pk&&c.db)c.db.collection('games').doc(c.pk+'_here').set({members:c.pk.split('+'),[c.me]:{x:0,z:0,r:0,at:0}},{merge:true}).catch(()=>{});view.dispose();view=null;mode='walk';const el=$('housebox');if(el)el.innerHTML=''}});
+setTimeout(()=>{if(location.hash=='#house')draw()},1500);
 })();
 </script>
 
