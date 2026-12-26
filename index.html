@@ -564,12 +564,13 @@ function start(D){
  // ---------- album ----------
  let photos=[],unsubPh=null;window.__photos=()=>photos;
  const shrink=async(f,max,q)=>{const img=await createImageBitmap(f),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
- function subPhotos(pk){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(pk)unsubPh=fb.db.collection('photos').where('members','array-contains',me).onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.pair==pk).sort((a,b)=>(b.date||b.at)-(a.date||a.at));window.__drawR&&window.__drawR();drawAlbum()},()=>{});drawAlbum()}
+ function subPhotos(pk){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(pk)unsubPh=fb.db.collection('photos').where('members','array-contains',me).onSnapshot(s=>{photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>{if(p.pair==pk)return true;const ids=String(p.pair||'').split('+');if(ids.includes('demo-partner')&&ids.includes(me)){if(!pk.includes('demo-partner')&&p.by==me){const mem=pk.split('+');if(!p.url){if(p.video)for(let i=0;i<(p.chunks||0);i++)fb.db.collection('photoFull').doc(p.id+'_'+i).update({members:mem}).catch(()=>{});else fb.db.collection('photoFull').doc(p.id).update({members:mem}).catch(()=>{})}fb.db.collection('photos').doc(p.id).update({pair:pk,members:mem}).catch(()=>{})}return true}return false}).sort((a,b)=>(b.date||b.at)-(a.date||a.at));window.__drawR&&window.__drawR();drawAlbum()},()=>{});drawAlbum()}
  const CH=600000,b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
  const vThumb=f=>new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
   const done=d=>{URL.revokeObjectURL(u);res(d)};v.onloadeddata=()=>{v.currentTime=Math.min(.5,(v.duration||1)/2)};v.onseeked=()=>{const k=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.7))};v.onerror=()=>done('');setTimeout(()=>done(''),8000)});
  const R2W='https://loverquest-turn.ramalmamedov1805.workers.dev';
  async function r2Up(blob){try{if(!fb||!fb.auth.currentUser)return null;const t=await fb.auth.currentUser.getIdToken();const r=await fetch(R2W+'/up',{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':blob.type||'application/octet-stream'},body:blob});if(!r.ok)return null;return (await r.json()).url||null}catch(e){return null}}
+ window.__r2Up=r2Up;
  async function r2Del(url){try{if(!url||!url.startsWith(R2W))return;const t=await fb.auth.currentUser.getIdToken();fetch(R2W+'/del',{method:'POST',headers:{Authorization:'Bearer '+t},body:url.split('/m/')[1]}).catch(()=>{})}catch(e){}}
  const dataBlob=async d=>(await fetch(d)).blob();
  async function squeeze(f,prog){if(!f.type.startsWith('video/'))return f;try{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.muted=true;v.playsInline=true;await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});
@@ -1187,7 +1188,7 @@ body.lite #ring3d{height:auto;perspective:none;overflow-x:auto;touch-action:pan-
 #hwrap{position:relative;width:210px;height:190px}#heart3d{position:relative;z-index:1;width:210px;height:190px;touch-action:none;cursor:grab}
 #heart3d:active{cursor:grabbing}
 .h3hint{color:var(--mute);font-size:13px;margin:-4px 0 0}
-#ring3d{position:relative;width:100%;height:190px;perspective:1000px;touch-action:pan-y;cursor:grab;overflow:hidden}
+#ring3d{position:relative;width:100%;height:auto;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}#ring3d::-webkit-scrollbar{display:none}#ring3d .rg{position:static!important;width:auto!important;height:auto!important;transform:none!important;display:flex;gap:12px;padding:8px 18px 14px}#ring3d .ri{position:static!important;transform:none!important;flex:0 0 118px;height:132px;opacity:1!important;filter:none!important;scroll-snap-align:center;transition:transform .2s}#ring3d .ri:hover{transform:translateY(-4px)!important}
 #ring3d .rg{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 #ring3d .ri{position:absolute;left:-62px;top:-72px;width:124px;height:144px;border-radius:24px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:10px;color:#fff;text-decoration:none;background:linear-gradient(150deg,var(--acc2),color-mix(in srgb,var(--sf) 70%,var(--hi)));border:1px solid color-mix(in srgb,var(--hi) 35%,transparent);backface-visibility:hidden;transition:opacity .4s}
 #ring3d .ri i{font-style:normal;font-size:40px;line-height:1}
@@ -1253,7 +1254,7 @@ requestAnimationFrame(bgLoop);
 // ===== hero on home =====
 const games=document.getElementById('games'),hub=$('hub');if(!games||!hub)return;
 const hero=document.createElement('div');hero.id='hero3d';
-hero.innerHTML='<div id="hwrap"><canvas id="heart3d" aria-label="3D-сердце: крути пальцем"></canvas></div><p class="h3hint">'+(LITE?'Листай разделы':'Крути сердце · листай разделы')+'</p><div id="ring3d"><div class="rg"></div></div>';
+hero.innerHTML='<div id="hwrap" style="display:none"><canvas id="heart3d"></canvas></div><p class="h3hint">Листай разделы →</p><div id="ring3d"><div class="rg"></div></div>';
 games.insertBefore(hero,hub);
 
 // ===== 2. 3D heart =====
@@ -1286,16 +1287,15 @@ window.__hst={rx,ry,beat};hx.clearRect(0,0,HW,HH);if(HG){HG.render()}else{
   hx.fillStyle=hx.strokeStyle=`rgb(${col(r)},${col(g*.55)},${col(b*.6)})`;hx.lineWidth=.7;
   hx.beginPath();hx.moveTo(P[f[0]][0],P[f[0]][1]);hx.lineTo(P[f[1]][0],P[f[1]][1]);hx.lineTo(P[f[2]][0],P[f[2]][1]);hx.lineTo(P[f[3]][0],P[f[3]][1]);hx.closePath();hx.fill();hx.stroke()}}
  sparks=sparks.filter(p=>(p.l-=.025)>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;hx.fillStyle=`rgba(${r},${g},${b},${p.l})`;heartPath(hx,p.x,p.y,p.s)}}
-let HG=null;if(!LITE)new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:2500})).then(()=>import('./vendor/three/heart.js')).then(M=>{try{HG=M.mount($('hwrap'),HW,HH,()=>window.__hst,()=>{const [r,g,b]=hex(css('--hi'));return `rgb(${r},${g},${b})`})}catch(e){HG=null}}).catch(()=>{});
-requestAnimationFrame(heartLoop);
+let HG=null;if(false)new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:2500})).then(()=>import('./vendor/three/heart.js')).then(M=>{try{HG=M.mount($('hwrap'),HW,HH,()=>window.__hst,()=>{const [r,g,b]=hex(css('--hi'));return `rgb(${r},${g},${b})`})}catch(e){HG=null}}).catch(()=>{});
 
-// ===== 3. 3D section carousel =====
+// ===== 3. section carousel =====
 const ITEMS=[['chat','💬','Чат'],['cards','🃏','Войди аккуратно'],['truth','🔥','Правда или действие'],['movies','🎬','Фильмы'],['recipes','🍝','Рецепты'],['date','💑','Свидание'],['mini','🎮','Онлайн-игры'],['pair','❤️','Наша пара'],['album','📸','Фотоальбом'],['calendar','📅','Календарь'],['play','⚡','Живые игры'],['who','👉','Кто из нас?'],['never','🙊','Я никогда не…'],['coupons','🎲','Жребий дня'],['capsule','⏳','Капсула'],['bucket','🏆','100 дел'],['promises','🤞','Обещания']];
 const ring=$('ring3d'),rg=ring.querySelector('.rg'),n=ITEMS.length,step=360/n,R=Math.round(70/Math.tan(Math.PI/n));
 rg.innerHTML=ITEMS.map(([id,e,t],i)=>`<a class="ri" href="#${id}" data-i="${i}" style="transform:rotateY(${i*step}deg) translateZ(${R}px)"><i>${e}</i><b>${t}</b></a>`).join('');
 const els=[...rg.children];let ang=0,av=0,rd=null,target=null;
 let lastA=null,lastFi=-1;const setR=()=>{if(lastA!==null&&Math.abs(ang-lastA)<.01)return;lastA=ang;rg.style.transform=`translateZ(${-R}px) rotateY(${ang.toFixed(2)}deg)`;const fi=((Math.round(-ang/step)%n)+n)%n;if(fi==lastFi)return;lastFi=fi;els.forEach((el,i)=>{const d=Math.abs(((i-fi+n)%n+n/2)%n-n/2);el.classList.toggle('front',i==fi);el.classList.toggle('far',d>n/4);el.classList.toggle('side',d>=1)})};
-ring.addEventListener('pointerdown',e=>{if(LITE)return;rd={x:e.clientX,y:e.clientY,m:0,cap:false,id:e.pointerId};av=0;target=null});
+ring.addEventListener('pointerdown',e=>{if(true)return;rd={x:e.clientX,y:e.clientY,m:0,cap:false,id:e.pointerId};av=0;target=null});
 ring.addEventListener('pointermove',e=>{if(!rd)return;const dx=e.clientX-rd.x;if(!rd.cap){if(Math.abs(e.clientY-rd.y)>Math.abs(dx)+4&&rd.m<8){rd=null;return}if(Math.abs(dx)>6){rd.cap=true;try{ring.setPointerCapture(rd.id)}catch(x){}}}rd.m+=Math.abs(dx);av=dx*.13;ang+=av;rd.x=e.clientX});
 const rup=()=>{if(rd&&rd.m>8){ring.dataset.drag='1';setTimeout(()=>delete ring.dataset.drag,50)}rd=null};
 ring.addEventListener('pointerup',rup);ring.addEventListener('pointercancel',rup);
@@ -1755,7 +1755,7 @@ const bar=document.createElement('div');bar.id='tabbar';bar.setAttribute('role',
 bar.innerHTML='<div class="tb">'+MAIN.map(([id,e,n])=>`<a href="#${id}" data-t="${id}"><i>${e}</i>${n}</a>`).join('')+'<button data-more><i>⋯</i>Ещё</button></div>';
 document.body.appendChild(bar);
 const sh=document.createElement('div');sh.id='moresheet';document.body.appendChild(sh);
-const name=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return a?a.childNodes[0].textContent.trim():({widget:'Виджет',pet:'Питомец'}[id]||id)};
+const name=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);const t=a?a.childNodes[0].textContent.trim():'';if(t&&t!=id)return t;let g=null;try{g=(typeof G!=='undefined'?G:[]).find(x=>x[0]==id)}catch(e){}return g?g[1]:({widget:'Виджет',pet:'Питомец',house:'Наш домик',g3d:'3D-игры',tales:'Сказки'}[id]||id)};
 const visible=id=>{const a=document.querySelector(`#links a[data-g="${id}"]`);return!a||a.style.display!='none'};
 const build=()=>{const cur=location.hash.slice(1)||'games';sh.innerHTML='<div class="ms"><div class="lqgrab"></div>'+GROUPS.map(([h,ids])=>{const L=ids.filter(visible);return L.length?`<div class="lqh">${h}</div><div class="mgrid">${L.map(id=>`<a href="#${id}" class="${id==cur?'cur':''}"><i>${IC[id]||'•'}</i>${name(id)}</a>`).join('')}</div>`:''}).join('')+'</div>'};
 const open=o=>{if(o)build();sh.classList.toggle('open',o);bar.querySelector('[data-more]').classList.toggle('lqon',o||!MAIN.some(m=>m[0]==(location.hash.slice(1)||'games'))&&!o&&false)};
@@ -1866,6 +1866,10 @@ const bg=$('backupgo');if(bg)bg.onclick=backup;
 .trin .te2{font-size:80px;text-align:center;margin:10px 0}.trin h1{font:800 26px/1.2 Unbounded,sans-serif;text-align:center;margin:0 0 6px;color:#fff}.trin .tm{text-align:center;opacity:.6;font-size:14px;margin-bottom:24px}
 .trin p{font-size:var(--tfs,19px);line-height:1.75;margin:0 0 1em;color:#e9e2ff}.trin p.speak{background:#ffffff12;border-radius:10px;box-shadow:0 0 0 6px #ffffff12}
 .trend{text-align:center;margin-top:30px;font-size:30px;opacity:.8}
+.tvo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,94vw);z-index:102;background:#1a1430f2;border:1px solid #ffffff22;border-radius:22px;padding:14px;color:#f3ecff;box-shadow:0 20px 50px #000a;backdrop-filter:blur(10px)}
+.tvo h3{margin:0 0 8px;color:#fff;font-size:17px}.tvo .vr{display:flex;align-items:center;gap:8px;background:#ffffff10;border-radius:14px;padding:10px;margin-bottom:8px}.tvo .vr b{flex:1;font-size:14px}.tvo .vr small{display:block;opacity:.65;font-weight:500}
+.tvo button{min-height:0;padding:8px 12px;font-size:14px;border-radius:12px;background:#ffffff18;color:#fff}.tvo button.pri{background:var(--hi)}.tvo .rec{background:#e63946!important;animation:wpul2 1s infinite alternate}@keyframes wpul2{to{box-shadow:0 0 0 8px #e6394640}}
+.tvo .msg{color:#cfc4ee;font-size:13px;margin:4px 0 0}
 .tsleep{position:fixed;inset:0;z-index:101;background:#000;display:grid;place-items:center;color:#6a5a8a;font-size:15px;animation:fade3 2s}
 </style>
 <script>
@@ -1876,26 +1880,50 @@ const CN={calm:'Убаюкивающая',love:'Романтичная',magic:'�
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},lw=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=()=>ST?Promise.resolve(ST):fetch('vendor/stories.json').then(r=>r.json()).then(d=>ST=d);
 const dayIdx=()=>{const d=new Date(),n=d.getFullYear()*372+d.getMonth()*31+d.getDate();return(n*7919)%ST.length};
-async function draw(){const el=$('talebox');if(!el||location.hash!='#tales')return;await load();const fav=ls('va_tfav',[]),rd=ls('va_tread',[]),td=ST[dayIdx()];
+async function draw(){const el=$('talebox');if(!el||location.hash!='#tales')return;await load();if(!VD)await vload();const VR=(VD||{}).rec||{},cme=VC().me;const fav=ls('va_tfav',[]),rd=ls('va_tread',[]),td=ST[dayIdx()];
  const L=ST.filter(s=>cat=='all'||(cat=='fav'?fav.includes(s.id):s.c==cat));
  el.innerHTML=`<div class="tday" data-id="${td.id}"><small>🌙 Сказка на сегодня</small><h2>${esc(td.t)}</h2><p>${CN[td.c]} · ${td.m} мин · нажми, чтобы читать</p><i>${td.e}</i></div>
  <div class="chips">${CATS.map(([k,n])=>`<button data-c="${k}" class="${k==cat?'on':''}">${n}</button>`).join('')}</div>
- <p class="msg" style="margin:0">${ST.length} сказок · прочитано ${rd.length}. Нажми 🔊 в сказке — её прочитают вслух, можно поставить таймер сна.</p>
- <div class="tlist">${L.map(s=>`<button class="titem ${rd.includes(s.id)?'rd':''}" data-id="${s.id}">${fav.includes(s.id)?'<span class="tf">❤️</span>':''}<i>${s.e}</i><b>${esc(s.t)}</b><small>${CN[s.c]} · ${s.m} мин${rd.includes(s.id)?' · ✓':''}</small></button>`).join('')||'<p class="msg">Тут пока пусто. Нажми ❤️ в сказке, чтобы добавить её в избранное.</p>'}</div>`;
+ <p class="msg" style="margin:0">${ST.length} сказок · прочитано ${rd.length}. Нажми 🎙️ в сказке — запиши её своим голосом для половинки. 🎙️ на карточке — половинка уже записала.</p>
+ <div class="tlist">${L.map(s=>`<button class="titem ${rd.includes(s.id)?'rd':''}" data-id="${s.id}">${fav.includes(s.id)?'<span class="tf">❤️</span>':''}${Object.keys(VR[s.id]||{}).some(u=>u!=cme)?'<span class="tf" style="right:34px">🎙️</span>':''}<i>${s.e}</i><b>${esc(s.t)}</b><small>${CN[s.c]} · ${s.m} мин${rd.includes(s.id)?' · ✓':''}</small></button>`).join('')||'<p class="msg">Тут пока пусто. Нажми ❤️ в сказке, чтобы добавить её в избранное.</p>'}</div>`;
  el.onclick=e=>{const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;draw();return}const t=e.target.closest('[data-id]');if(t)read(+t.dataset.id)}}
 let speaking=false,sleepT=null;
+// ---- partner voices ----
+const VC=()=>window.__petCtx?window.__petCtx():{};let VD=null,vRec=null,vAud=null;
+const vref=()=>{const c=VC();return c.pk&&c.db?c.db.collection('games').doc(c.pk+'_tales'):null};
+async function vload(){const R=vref();if(!R)return{};try{const d=await R.get();VD=d.exists?d.data():{};}catch(e){VD=VD||{}}return VD}
+function voiceStop(all){try{if(vRec&&vRec.state=='recording'){vRec.onstop=null;vRec.stop()}}catch(e){}vRec=null;if(all&&vAud){vAud.pause();vAud=null}const p=document.querySelector('.tvo');if(all&&p)p.remove()}
+async function voicePanel(o,s){const c=VC();let p=o.querySelector('.tvo');if(p){p.remove();return}p=document.createElement('div');p.className='tvo';o.appendChild(p);
+ if(!c.pk||!c.db){p.innerHTML='<h3>🎙️ Голоса</h3><p class="msg">Чтобы записывать сказки своим голосом, войдите в профиль и станьте парой.</p><button data-vx>Закрыть</button>';p.onclick=e=>{if(e.target.closest('[data-vx]'))p.remove()};return}
+ p.innerHTML='<p class="msg">Загружаю…</p>';await vload();const ids=c.pk.split('+'),pid=ids.find(x=>x!=c.me);
+ const R2=()=>{const rec=((VD||{}).rec||{})[s.id]||{};const row=(uid,nm,mine)=>{const r=rec[uid];return`<div class="vr"><b>${mine?'🎙️ Мой голос':'💞 Голос '+esc(nm||'половинки')}<small>${r?`записано ${new Date(r.at).toLocaleDateString('ru-RU')} · ${Math.round((r.d||0)/60)||'<1'} мин`:(mine?'ещё не записано':'ещё не записал(а)')}</small></b>${r?`<button class="pri" data-vp="${uid}">▶ Слушать</button>`:''}${mine?`<button data-vr>${r?'Перезаписать':'⏺ Записать'}</button>${r?'<button data-vd>🗑</button>':''}`:''}</div>`};
+  p.innerHTML=`<h3>🎙️ Сказка голосом любимого человека</h3>${row(pid,c.nb,false)}${row(c.me,c.na,true)}<p class="msg">Запиши, как ты читаешь эту сказку, — половинка сможет слушать её перед сном твоим голосом, даже когда вы далеко.</p><div class="row" style="margin-top:8px"><button data-vx>Закрыть</button></div>`};
+ R2();
+ p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-vx')){voiceStop(true);return}
+  if(b.dataset.vp){const r=(((VD||{}).rec||{})[s.id]||{})[b.dataset.vp];if(!r)return;if(vAud&&!vAud.paused&&vAud.dataset.u==r.u){vAud.pause();b.textContent='▶ Слушать';return}if(vAud)vAud.pause();stopSpeak();vAud=new Audio(r.u);vAud.dataset.u=r.u;vAud.play().catch(()=>{});b.textContent='⏸ Пауза';vAud.onended=()=>{b.textContent='▶ Слушать'};return}
+  if(b.hasAttribute('data-vd')){if(!await (window.uiAsk?window.uiAsk('Удалить запись?',{yes:'Удалить',danger:true}):Promise.resolve(confirm('Удалить запись?'))))return;const R=vref();await R.set({members:c.pk.split('+'),rec:{[s.id]:{[c.me]:firebase.firestore.FieldValue.delete()}}},{merge:true}).catch(()=>{});await vload();R2();return}
+  if(b.hasAttribute('data-vr')){let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(x){p.querySelector('.msg').textContent='Нет доступа к микрофону — разреши его в браузере.';return}
+   stopSpeak();const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';const chunks=[];vRec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:48000}:{});const t0=Date.now();vRec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+   p.innerHTML=`<h3>⏺ Идёт запись…</h3><p class="msg">Читай сказку вслух не спеша и листай текст. Запись до 25 минут.</p><div class="row" style="margin-top:8px;align-items:center"><button class="rec" data-vs>⏹ Готово</button><span id="vtm" style="font-weight:800">0:00</span><button data-vc>Отмена</button></div>`;
+   const tmI=setInterval(()=>{const sec=Math.floor((Date.now()-t0)/1000);const el=p.querySelector('#vtm');if(el)el.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=1500&&vRec&&vRec.state=='recording')vRec.stop()},500);
+   let cancel=false;p.querySelector('[data-vc]').onclick=()=>{cancel=true;vRec&&vRec.stop()};p.querySelector('[data-vs]').onclick=()=>vRec&&vRec.stop();
+   vRec.onstop=async()=>{clearInterval(tmI);st.getTracks().forEach(t=>t.stop());vRec=null;if(cancel){R2();return}const blob=new Blob(chunks,{type:mt.split(';')[0]||'audio/webm'});const d=(Date.now()-t0)/1000;p.innerHTML='<p class="msg">Сохраняю запись…</p>';const u=window.__r2Up?await window.__r2Up(blob):null;if(!u){p.innerHTML='<p class="msg">Не получилось сохранить запись. Проверь интернет и попробуй ещё раз.</p><button data-vx>Закрыть</button>';return}
+    const R=vref();await R.set({members:c.pk.split('+'),rec:{[s.id]:{[c.me]:{u,at:Date.now(),d}}}},{merge:true}).catch(()=>{});await vload();R2();try{window.__chatX&&0}catch(x){}};
+   vRec.start(1000);return}}}
 function stopSpeak(){speaking=false;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.trin p.speak').forEach(p=>p.classList.remove('speak'));const b=document.querySelector('[data-tts]');if(b){b.classList.remove('on');b.textContent='🔊 Вслух'}}
 function read(id){const s=ST.find(x=>x.id==id);if(!s)return;stopSpeak();const fav=ls('va_tfav',[]);let fs=ls('va_tfs',19);
  const o=document.createElement('div');o.className='trd';o.style.setProperty('--tfs',fs+'px');
- o.innerHTML=`<div class="trbar"><button data-x>←</button><span class="sp"></span><button data-tts>🔊 Вслух</button><button data-tmr>⏲️</button><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-fav class="${fav.includes(id)?'on':''}">❤️</button></div><div class="trprog"><i></i></div>
+ o.innerHTML=`<div class="trbar"><button data-x>←</button><span class="sp"></span><button data-voice>🎙️ Голос</button><button data-tts>🔊 Вслух</button><button data-tmr>⏲️</button><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-fav class="${fav.includes(id)?'on':''}">❤️</button></div><div class="trprog"><i></i></div>
  <div class="trin"><div class="te2">${s.e}</div><h1>${esc(s.t)}</h1><div class="tm">${CN[s.c]} · ${s.m} мин</div>${s.x.split(/\n\n+/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}<div class="trend">🌙 ✨ 💤</div><p style="text-align:center;opacity:.6;font-size:15px">Сладких снов</p></div>`;
  document.body.appendChild(o);document.body.classList.add('lock');
- const close=()=>{stopSpeak();clearTimeout(sleepT);o.remove();document.body.classList.remove('lock');draw()};
+ const close=()=>{stopSpeak();clearTimeout(sleepT);voiceStop(true);o.remove();document.body.classList.remove('lock');draw()};
  const prog=o.querySelector('.trprog i');o.onscroll=()=>{const k=o.scrollTop/(o.scrollHeight-o.clientHeight||1);prog.style.width=Math.min(100,k*100)+'%';if(k>.92){const rd=ls('va_tread',[]);if(!rd.includes(id)){rd.push(id);lw('va_tread',rd)}}};
  o.querySelector('.trbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-x'))return close();
   if(b.dataset.fs){fs=Math.max(15,Math.min(28,fs+ +b.dataset.fs*2));lw('va_tfs',fs);o.style.setProperty('--tfs',fs+'px')}
   if(b.hasAttribute('data-fav')){let f=ls('va_tfav',[]);f=f.includes(id)?f.filter(x=>x!=id):[...f,id];lw('va_tfav',f);b.classList.toggle('on',f.includes(id))}
+  if(b.hasAttribute('data-voice'))return voicePanel(o,s);
   if(b.hasAttribute('data-tts')){if(speaking)return stopSpeak();speak(o,b)}
   if(b.hasAttribute('data-tmr')){const opts=[0,10,20,30,60],cur=b.dataset.m?+b.dataset.m:0,nx=opts[(opts.indexOf(cur)+1)%opts.length];b.dataset.m=nx;b.textContent=nx?'⏲️ '+nx+' мин':'⏲️';b.classList.toggle('on',!!nx);clearTimeout(sleepT);if(nx)sleepT=setTimeout(()=>{stopSpeak();const d=document.createElement('div');d.className='tsleep';d.textContent='💤 Сладких снов. Нажми, чтобы вернуться';d.onclick=()=>d.remove();document.body.appendChild(d)},nx*60e3)}};
  addEventListener('keydown',function k(e){if(!document.body.contains(o))return removeEventListener('keydown',k);if(e.key=='Escape')close()})}
