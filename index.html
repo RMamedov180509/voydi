@@ -2307,7 +2307,7 @@ async function start(g){const el=$('g3dbox'),c=ctx();if(!G)G=await import('./ven
  if(mode=='online'){const ids=c.pk.split('+').sort();myIdx=ids.indexOf(c.me);names=ids.map(id=>id==c.me?(c.na||'Я'):(c.nb||'Партнёр'))}else{myIdx=-1;names=['Игрок 1','Игрок 2']}
  el.innerHTML=`<div class="g3hud"><div class="pl" id="g3p0"></div><div class="pl" id="g3p1"></div></div><div class="g3stage" id="g3st"><div class="g3msg" id="g3msg"></div><div class="g3tip">Зажми и тяни назад от шара · отпусти — удар</div>${g=='golf'?'<div class="g3card" id="g3card"></div>':''}</div><div class="row"><button id="g3back">← Игры</button><button id="g3new">🔄 Новая партия</button></div>`;
  const api={names,myTurn:S=>mode=='local'||S.turn===myIdx,onState:(S,shot)=>{hud(S);if(mode=='online'&&shot){const c2=ctx();c2.db.collection('games').doc(c2.pk+'_g3d_'+game).set({members:c2.pk.split('+'),st:S,shot,at:Date.now()}).catch(()=>{})}}};
- try{view=g=='pool'?G.mountPool($('g3st'),api):G.mountGolf($('g3st'),api)}catch(e){$('g3st').innerHTML='<p class="msg" style="padding:20px;color:#fff">3D не запустилось на этом устройстве 😢</p>';return}
+ try{view=g=='pool'?G.mountPool($('g3st'),api):G.mountGolf($('g3st'),api)}catch(e){console.error('g3d',e&&e.stack||e);$('g3st').innerHTML='<p class="msg" style="padding:20px;color:#fff">3D не запустилось на этом устройстве 😢</p>';return}
  const fresh=()=>g=='pool'?G.newPool():G.newGolf();
  $('g3back').onclick=()=>{stop();draw()};
  $('g3new').onclick=async()=>{if(!await window.uiAsk('Начать новую партию?',{yes:'Да'}))return;const st=fresh();view.setState(st);hud(st);if(mode=='online'){const c2=ctx();c2.db.collection('games').doc(c2.pk+'_g3d_'+game).set({members:c2.pk.split('+'),st,shot:null,at:Date.now()}).catch(()=>{})}};
